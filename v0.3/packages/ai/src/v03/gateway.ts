@@ -1,5 +1,5 @@
 import {DomainError} from '../../../domain/src/index.js';
-export interface GatewayResult {value:unknown;model:string;usage:null|{input:number;output:number}}
+export interface GatewayResult {value:unknown;model:string;usage:null|{input:number;output:number;cacheHit?:number;cacheMiss?:number}}
 export interface Gateway {generate(context:any,signal:AbortSignal):Promise<GatewayResult>}
 const finite=(env:NodeJS.ProcessEnv,key:string,fallback:number,max:number)=>{
  const raw=env[key]?.trim();
@@ -90,7 +90,9 @@ export class DeepSeekGateway implements Gateway {
   const jsonText=(fenced?fenced[1]:trimmed).trim();
   let value:unknown;try{value=JSON.parse(jsonText);}catch{throw new DomainError('AI_INVALID_OUTPUT','模型输出不是有效 JSON。',422);}
   const u=body.usage;
-  const usage=u&&Number.isSafeInteger(u.prompt_tokens)&&u.prompt_tokens>=0&&Number.isSafeInteger(u.completion_tokens)&&u.completion_tokens>=0?{input:u.prompt_tokens,output:u.completion_tokens}:null;
+  const usage=u&&Number.isSafeInteger(u.prompt_tokens)&&u.prompt_tokens>=0&&Number.isSafeInteger(u.completion_tokens)&&u.completion_tokens>=0?{input:u.prompt_tokens,output:u.completion_tokens,
+    ...(Number.isSafeInteger(u.prompt_cache_hit_tokens)&&u.prompt_cache_hit_tokens>=0?{cacheHit:u.prompt_cache_hit_tokens}:{}),
+    ...(Number.isSafeInteger(u.prompt_cache_miss_tokens)&&u.prompt_cache_miss_tokens>=0?{cacheMiss:u.prompt_cache_miss_tokens}:{})}:null;
   return {value,model:typeof body.model==='string'?body.model:c.model,usage};
  }
 }

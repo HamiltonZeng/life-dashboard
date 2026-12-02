@@ -1,3 +1,4 @@
+import {diagnosticPath} from './diagnostics.js';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {z} from 'zod';
@@ -23,7 +24,17 @@ export function parseDto<T=any>(name:string,value:unknown):T {
 }
 export function parseDecision(value:unknown):Decision {
  const validate=ajv.getSchema(decisionSchema.$id);
- if(!validate(value))throw new z.ZodError([{code:'custom',path:[],message:'Invalid decision: '+ajv.errorsText(validate.errors)}]);
+ if(!validate(value)){
+  // AJV can include arbitrary object keys or user text. Report only schema-owned path components.
+  let path:(string|number)[]=[];
+  for(const issue of validate.errors??[]){
+    const parts=String(issue.instancePath??'').split('/').filter(Boolean);
+    if(issue.keyword==='required')parts.push(String(issue.params?.missingProperty??''));
+    const safe=diagnosticPath(parts);
+    if(safe.length>path.length)path=safe;
+  }
+  throw new z.ZodError([{code:'custom',path,message:'Invalid decision schema'}]);
+ }
  return value as Decision;
 }
 export const pageInput=z.strictObject({limit:z.coerce.number().int().min(1).max(100).default(30),offset:z.coerce.number().int().min(0).max(100000).default(0)});

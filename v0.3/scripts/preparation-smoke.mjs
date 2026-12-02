@@ -14,7 +14,7 @@ try {
  for(const path of ['me','capabilities','home','profile','task-templates','task-instances','achievement-series','achievement-summary','wallet','export','reports','report-schedules','ai/config','ai/usage']) {
   const response=await fetch(base+'/api/v1/'+path,{headers:{Cookie:cookie}});
   assert.equal(response.status,200,path); const body=await response.json();
-  if(path==='capabilities'){assert.equal(body.data.app_version,'0.3.0-phase2');assert.equal(body.data.cloud_ai,false);}
+  if(path==='capabilities'){assert.equal(body.data.app_version,'0.5.0');assert.equal(body.data.cloud_ai,false);}
   checks.push({path:'/api/v1/'+path,status:response.status});
  }
 } finally {

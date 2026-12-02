@@ -1,0 +1,27 @@
+name: life-dashboard-v05
+services:
+  app:
+    image: life-dashboard:local-v05
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    env_file: .secrets/development.env
+    environment:
+      API_HOST: 127.0.0.1
+      APP_ORIGIN: http://127.0.0.1:${DASHBOARD_PORT:-18385}
+      V03_LOCAL_AI_KEY_FILE: /run/dashboard-ai-vault/master-key
+      V03_LOCAL_AI_STORE_DIR: /workspace/.runtime/ai-vault
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-18385}:8080"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - app-state:/workspace/.runtime
+      - vault-master:/run/dashboard-ai-vault
+    tmpfs: [/tmp]
+volumes:
+  postgres-data:
+  app-state:
+  vault-master:

@@ -18,6 +18,7 @@ import {
   renderSettingsAiSection
 } from './ai-views.js';
 import {
+  getTodayInZone,
   buildFallbackHomeFromBootstrap,
   renderDisabledAiContainer,
   renderHomePanel,
@@ -213,7 +214,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
     countsByModule[t.module_id] = (countsByModule[t.module_id] ?? 0) + 1;
   }
 
-  const today = getTodayIsoDate();
+  const today = getTodayInZone(state.profile?.timezone ?? 'Asia/Shanghai');
   const filtered = allTasks.filter(t => {
     if (p.moduleId && t.module_id !== p.moduleId) return false;
     // Combination filter bar checks
@@ -244,6 +245,15 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
     return true;
   });
 
+  const taskGroup = (t: TaskRow) => {
+    if (['completed', 'cancelled', 'skipped', 'ended'].includes(t.status)) return 2;
+    if (t.period) {
+      const now = Date.now();
+      return Date.parse(t.period.start) <= now && (!t.period.end || now < Date.parse(t.period.end)) ? 0 : 1;
+    }
+    return t.definition.business_date && t.definition.business_date > today ? 1 : 0;
+  };
+  filtered.sort((a, b) => taskGroup(a) - taskGroup(b) || (a.definition.business_date ?? '').localeCompare(b.definition.business_date ?? ''));
   const cardsHtml = filtered.length === 0
     ? renderEmptyState({
         icon: 'flag',
@@ -256,7 +266,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
       })
     : `<div class="ld-card-list">
         ${filtered
-          .map(t => {
+          .map((t, index) => {
             const mod = findModule(data, t.module_id);
             const statusMeta = TASK_STATUS_META[t.status] ?? { label: t.status, tone: 'neutral' };
             const modeMeta = COMPLETION_MODE_META[t.definition.completion_mode] ?? {
@@ -288,10 +298,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
               if (t.definition.completion_mode === 'record_required') {
                 primaryButtons = `<button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="task-go-record" data-task-id="${escapeHtml(t.id)}">去记录</button>`;
               } else if (t.definition.completion_mode === 'record_optional') {
-                primaryButtons = `
-                  <button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="task-go-record" data-task-id="${escapeHtml(t.id)}">完成并记录</button>
-                  ${t.status !== 'completed' ? `<button type="button" class="ld-btn ld-btn-sm ld-btn-success" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}">标记完成</button>` : ''}
-                `;
+                primaryButtons = `<button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="task-go-record" data-task-id="${escapeHtml(t.id)}">去记录</button>`;
               } else {
                 primaryButtons =
                   t.status !== 'completed'
@@ -300,7 +307,10 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
               }
             }
 
-            return `<article class="ld-card ${isSelected ? 'is-selected' : ''} ${t.needs_review ? 'is-needs-review' : ''}" data-task-card="${escapeHtml(t.id)}" data-task-status="${escapeHtml(t.status)}" data-task-category="${escapeHtml(t.category ?? 'main')}">
+            const group = taskGroup(t);
+            const heading = index === 0 || taskGroup(filtered[index-1]!) !== group
+              ? `<h2 class="ld-group-heading">${['今天与待办','即将开始','已完成与已结束'][group]}</h2>` : '';
+            return `${heading}<article class="ld-card ${isSelected ? 'is-selected' : ''} ${t.needs_review ? 'is-needs-review' : ''}" data-task-card="${escapeHtml(t.id)}" data-task-status="${escapeHtml(t.status)}" data-task-category="${escapeHtml(t.category ?? 'main')}">
               <div class="ld-card-top">
                 <div style="display:flex;flex-direction:column;gap:6px;">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -337,6 +347,8 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   ${primaryButtons}
+                  <details class="ld-task-more"><summary>更多</summary>
+                  ${!isClosedTask && t.status!=='completed' && t.definition.completion_mode==='record_optional' ? `<button class="ld-btn ld-btn-sm" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}">仅手动确认</button>` : ''}
                   ${
                     canRevokeManual
                       ? `<button type="button" class="ld-btn ld-btn-sm ld-btn-warning" data-action="open-revoke-task" data-task-id="${escapeHtml(t.id)}">撤回手动完成</button>`
@@ -352,7 +364,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
                       ? `<button type="button" class="ld-btn ld-btn-sm" data-action="${pinState.pinKind === 'template' ? 'task-toggle-typed-pin' : 'home-toggle-pin-task'}" data-pin-kind="${pinState.pinKind}" data-pin-id="${escapeHtml(pinState.pinId)}" data-task-id="${escapeHtml(t.id)}">${pinState.isPinned ? '取消首页固定' : '📌 固定首页'}</button>`
                       : ''
                   }
-                  <button type="button" class="ld-btn ld-btn-sm" data-action="open-task-detail" data-task-id="${escapeHtml(t.id)}">查看详情</button>
+                  <button type="button" class="ld-btn ld-btn-sm" data-action="open-task-detail" data-task-id="${escapeHtml(t.id)}">查看详情</button></details>
                 </div>
               </div>
             </article>`;
@@ -465,7 +477,12 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
       primaryActionData: 'data-action="open-create-record"'
     });
   } else {
-    const renderRecordCard = (r: RecordRow) => {
+    filtered.sort((a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at));
+    const zone = state.profile?.timezone ?? 'Asia/Shanghai';
+    const dayOf = (r: RecordRow) => getTodayInZone(zone, new Date(r.occurred_at));
+    const renderRecordCard = (r: RecordRow, index: number) => {
+      const day = dayOf(r);
+      const heading = index === 0 || dayOf(filtered[index-1]!) !== day ? `<h2 class="ld-group-heading">${escapeHtml(day)}</h2>` : '';
       const mod = findModule(data, r.module_id);
       const tpl = findTemplate(data, r.record_type_id);
       const linkedTasks = data.tasks.filter(t => r.task_ids.includes(t.id));
@@ -487,7 +504,7 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
         </div>`;
       });
 
-      return `<article class="ld-card ${isSelected ? 'is-selected' : ''} ${p.subTab === 'timeline' ? 'ld-timeline-item' : ''}" data-record-card="${escapeHtml(r.id)}">
+      return `${heading}<article class="ld-card ${isSelected ? 'is-selected' : ''} ${p.subTab === 'timeline' ? 'ld-timeline-item' : ''}" data-record-card="${escapeHtml(r.id)}">
         <div class="ld-card-top">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${renderModuleBadge(mod, true)}
@@ -829,10 +846,10 @@ export function renderAchievementsPanel(state: AppState, data: BootstrapData): s
   </div>`;
 }
 
-export function renderSettingsPanel(state: AppState, data: BootstrapData): string {
+export function renderSettingsPanel(state: AppState, data: BootstrapData, renderAi?:()=>string): string {
   const p = state.panels.settings;
   const aiEnabled = state.capabilities?.legacy_ai_generation === true;
-  if (p.subTab === 'ai' && !aiEnabled) p.subTab = 'modules';
+  if (p.subTab === 'ai' && !aiEnabled && !renderAi) p.subTab = 'modules';
   const subTab = p.subTab || 'modules';
   const pendingConfigOps = Object.values(loadAllPendingConfigMutations());
 
@@ -970,7 +987,7 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData): strin
       </div>
     </div>`;
   } else if (subTab === 'ai') {
-    sectionHtml = renderSettingsAiSection(state, data);
+    sectionHtml = (renderAi?.() ?? '') + (aiEnabled ? renderSettingsAiSection(state, data) : '');
   } else if (subTab === 'display') {
     const isMinimal = Boolean(state.homePreferences?.minimal_mode);
     sectionHtml = `<div class="ld-card-list">
@@ -1148,15 +1165,8 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData): strin
     <div class="ld-subfilter-bar">
       <div class="ld-tab-group" role="tablist" aria-label="设置分组">
         ${[
-          { key: 'profile', label: '个人信息详情' },
-          { key: 'wallet', label: '🪙 代币钱包与流水' },
-          { key: 'modules', label: '模块管理' },
-          { key: 'dependencies', label: '内容配置与依赖' },
-          { key: 'ai', label: 'AI 设置与自动填充' },
-          { key: 'display', label: '显示与反馈' },
-          { key: 'account', label: '账户与数据' }
-        ]
-          .filter(t => t.key !== 'ai' || aiEnabled)
+          {key:'profile',label:'个人资料'}, {key:'display',label:'显示'}, {key:'ai',label:'AI'}, {key:'account',label:'账户与数据'}
+        ].filter(t=>t.key!=='ai'||aiEnabled||renderAi)
           .map(
             t =>
               `<button type="button" class="ld-tab-btn ${subTab === t.key ? 'is-active' : ''}" data-action="panel-subtab" data-subtab="${t.key}">${escapeHtml(t.label)}</button>`
@@ -1164,6 +1174,9 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData): strin
           .join('')}
       </div>
     </div>
+    <details class="ld-card" ${['wallet','modules','dependencies'].includes(subTab)?'open':''}><summary>模块、模板与钱包</summary>
+      ${[['modules','模块管理'],['dependencies','内容与依赖'],['wallet','代币钱包与流水']].map(([key,label])=>`<button class="ld-btn" data-action="panel-subtab" data-subtab="${key}">${label}</button>`).join(' ')}
+    </details>
     ${sectionHtml}
   </div>`;
 }

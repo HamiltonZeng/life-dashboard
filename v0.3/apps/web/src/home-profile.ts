@@ -261,6 +261,20 @@ function computeEffectiveHomeWarnings(home: HomeData): HomeWarning[] {
   return combined;
 }
 
+
+export function renderRecentRecords(data: BootstrapData | null, timezone: string): string {
+  const rows = (data?.records ?? []).filter(r => r.status === 'confirmed' && !r.deleted_at)
+    .sort((a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at)).slice(0, 5);
+  if (!rows.length) return '<p>还没有已确认的记录。</p>';
+  const time = new Intl.DateTimeFormat('zh-CN', {timeZone: timezone, month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  return rows.map(r => {
+    const type = data?.record_types.find(t => t.id === r.record_type_id);
+    const fields = (type?.fields ?? []).filter(f => r.values[f.key] != null && r.values[f.key] !== '').slice(0, 2);
+    const value = fields.map(f => `${f.label} ${typeof r.values[f.key] === 'boolean' ? (r.values[f.key] ? '是' : '否') : r.values[f.key]}${f.unit ?? ''}`).join(' · ');
+    return `<button class="ld-recent-row" data-action="open-record-detail" data-record-id="${escapeHtml(r.id)}"><span><strong>${escapeHtml(type?.name ?? '记录')}</strong> ${escapeHtml(value)}</span><time datetime="${escapeHtml(r.occurred_at)}">${escapeHtml(time.format(new Date(r.occurred_at)))}</time></button>`;
+  }).join('');
+}
+
 export function renderHomePanel(
   state: AppState,
   data: BootstrapData | null,
@@ -285,7 +299,7 @@ export function renderHomePanel(
   const pinnedMetricIds = prefs.pinned_metric_ids ?? [];
   const pinnedTaskIds = prefs.pinned_task_ids ?? [];
   const displayedMetrics: MetricRow[] = home.metrics.slice(0, 4);
-  const displayedTasks: TaskRow[] = home.tasks.slice(0, 5);
+  const displayedTasks: TaskRow[] = home.tasks;
   const displayedAchievements: HomeAchievementRow[] = home.recent_achievements.slice(0, 3);
 
   const warningsBanner =
@@ -327,8 +341,8 @@ export function renderHomePanel(
     displayedMetrics.length === 0
       ? renderEmptyState({
           icon: 'dumbbell',
-          title: '暂无可展示的个人数值',
-          description: '首页只展示基于已确认记录计算的真实数值，不生成示例数值。前往数值面板创建数值定义或录入记录。',
+          title: '还没有个人数值',
+          description: '选择记录字段后，即可计算总量或平均值。',
           primaryActionLabel: '前往数值面板',
           primaryActionData: 'data-action="nav-route" data-route="/metrics"'
         })
@@ -406,65 +420,31 @@ export function renderHomePanel(
       ? renderEmptyState({
           icon: 'flag',
           title: '今日暂无待办或固定任务',
-          description: '首页展示当地自然日今日任务与已固定任务（自动去重）。前往任务面板创建或固定任务。',
+          description: '可以添加今天要做的事，或固定已有任务。',
           primaryActionLabel: '前往任务面板',
           primaryActionData: 'data-action="nav-route" data-route="/tasks"'
         })
       : `<div class="ld-card-list">
           ${displayedTasks
             .map(t => {
-              const mod = findModule(data, t.module_id);
               const statusMeta = TASK_STATUS_META[t.status] ?? { label: t.status, tone: 'neutral' };
-              const modeMeta = COMPLETION_MODE_META[t.definition.completion_mode] ?? {
-                label: t.definition.completion_mode,
-                badge: '',
-                actionLabel: '去记录'
-              };
               const pinState = isTaskOrTemplatePinned(state, t);
               const isPinned = pinnedTaskIds.includes(t.id) || pinState.isPinned;
               const pinIdx = pinnedTaskIds.indexOf(t.id);
-              const catMeta = t.category ? TASK_CATEGORY_META[t.category] : undefined;
-              const statusBadgeClass =
-                t.status === 'completed'
-                  ? 'ld-badge-success'
-                  : t.status === 'partial' || t.status === 'ended'
-                    ? 'ld-badge-warning'
-                    : 'ld-badge-info';
-
-              return `<article class="ld-card ${t.needs_review ? 'is-needs-review' : ''}" data-home-task-card="${escapeHtml(t.id)}" data-pinned="${String(isPinned)}">
-                <div class="ld-card-top">
-                  <div style="display:flex;flex-direction:column;gap:4px;">
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                      ${renderModuleBadge(mod, true)}
-                      ${catMeta ? `<span class="ld-badge ld-badge-info">${escapeHtml(catMeta.shortLabel)}</span>` : ''}
-                      ${t.color ? renderColorSwatchBadge(t.color) : ''}
-                      <span class="ld-badge">${escapeHtml(modeMeta.label)}</span>
-                      <span class="ld-badge">${t.period ? `周期: ${escapeHtml(t.period.start.slice(0, 10))}${t.period.end ? ` ~ ${escapeHtml(t.period.end.slice(0, 10))}` : ''}` : t.definition.business_date ? `日期: ${escapeHtml(t.definition.business_date)}` : '不限日期'}</span>
-                      ${isPinned ? '<span class="ld-badge ld-badge-success">📌 已固定</span>' : ''}
-                    </div>
-                    <h4 class="ld-card-title">${escapeHtml(t.definition.title)}</h4>
-                    ${
-                      t.progress && t.progress.target
-                        ? `<div class="ld-card-meta"><span>当前周期进度：<strong>${escapeHtml(String(t.progress.value ?? '0'))} / ${escapeHtml(t.progress.target)}</strong>（来源记录 ${t.progress.source_record_ids.length} 条）</span></div>`
-                        : ''
-                    }
-                    ${t.reward_summary ? renderTaskRewardPill(t.reward_summary, t.category) : ''}
-                  </div>
-                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                    ${t.needs_review ? `<span class="ld-badge ld-badge-warning">⚠ 待复核</span>` : ''}
-                    <span class="ld-badge ${statusBadgeClass}">${escapeHtml(statusMeta.label)}</span>
-                  </div>
-                </div>
-                <div class="ld-card-footer">
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button type="button" class="ld-btn ld-btn-sm" data-action="home-task-detail" data-task-id="${escapeHtml(t.id)}">查看任务来源</button>
-                    ${
+              return `<article class="ld-card" data-home-task-card="${escapeHtml(t.id)}" data-pinned="${String(isPinned)}">
+                <div class="ld-card-top"><div><strong>${escapeHtml(t.definition.title)}</strong>
+                  <p class="ld-card-meta">${escapeHtml(statusMeta.label)}${t.needs_review?' · 待复核':''}${isPinned?' · 已固定':''}
+                    ${t.progress?.target ? ` · ${escapeHtml(String(t.progress.value??'0'))} / ${escapeHtml(t.progress.target)} ${t.locked_rule?.kind==='sum'?escapeHtml(t.locked_rule.unit):''}`:''}</p></div>
+                  <div>                    ${
                       t.definition.completion_mode !== 'manual' && t.status !== 'cancelled' && t.status !== 'skipped'
                         ? `<button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="home-task-go-record" data-task-id="${escapeHtml(t.id)}">去记录</button>`
-                        : ''
+                        : t.definition.completion_mode === 'manual' && ['pending','in_progress','partial'].includes(t.status)
+                          ? `<button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}">标记完成</button>`
+                          : ''
                     }
-                  </div>
-                  <div style="display:flex;gap:4px;align-items:center;">
+                  </div></div>
+                <details class="ld-task-more"><summary>更多</summary><button class="ld-btn" data-action="home-task-detail" data-task-id="${escapeHtml(t.id)}">查看任务来源</button>
+                  ${t.reward_summary?renderTaskRewardPill(t.reward_summary,t.category):''}
                     ${
                       isPinned && pinIdx > 0
                         ? `<button type="button" class="ld-btn ld-btn-sm" data-action="home-move-pin-task" data-task-id="${escapeHtml(t.id)}" data-dir="up" title="前移">↑</button>`
@@ -478,8 +458,7 @@ export function renderHomePanel(
                     <button type="button" class="ld-btn ld-btn-sm" data-action="home-toggle-pin-task" data-task-id="${escapeHtml(t.id)}">
                       ${isPinned ? '取消固定' : '📌 固定'}
                     </button>
-                  </div>
-                </div>
+                </details>
               </article>`;
             })
             .join('')}
@@ -552,7 +531,7 @@ export function renderHomePanel(
             )
             .join('')}
         </div>`
-      : `<div class="ld-card-meta">当前 <code>pinned_trends = []</code>，尚未固定数值趋势图（最多可固定 2 张）。可前往数值面板选择任意数值趋势并点击「📌 固定趋势到首页」，绝不生成虚构趋势折线。</div>`;
+      : `<div class="ld-card-meta">还没有固定趋势。可从数值页选择最多两张图。</div>`;
 
   const hasRealWallet = Boolean(home.wallet || state.wallet);
   const walletFooterHtml = hasRealWallet
@@ -572,14 +551,14 @@ export function renderHomePanel(
       ${warningsBanner}
       <header class="ld-panel-header">
         <div class="ld-panel-title-group">
-          <h1 class="ld-panel-title">个人主页 · ${escapeHtml(profile.nickname)}</h1>
-          <p class="ld-panel-subtitle">基于真实确认事实的一致性读取快照（cursor = ${escapeHtml(String(home.cursor))} · 时区 ${escapeHtml(profile.timezone)}）</p>
+          <h1 class="ld-panel-title">今天</h1>
+          <p class="ld-panel-subtitle">${escapeHtml(getTodayInZone(profile.timezone))} · ${escapeHtml(profile.nickname)} · ${escapeHtml(profile.timezone)}</p>
         </div>
         <div class="ld-panel-actions">
           <button type="button" class="ld-btn" data-action="toggle-minimal-mode" id="ld-home-minimal-toggle-btn">
             进入极简模式
           </button>
-          <button type="button" class="ld-btn ld-btn-primary" data-action="home-open-profile">
+          <button type="button" class="ld-btn" data-action="home-open-profile">
             个人信息详情
           </button>
         </div>
@@ -588,31 +567,45 @@ export function renderHomePanel(
       <div class="ld-home-grid">
         <div class="ld-home-col">
           ${planning.render('home')}
-
-          <section class="ld-card" id="ld-home-metrics" data-home-section="metrics">
+          <section class="ld-card" id="ld-home-tasks" data-home-section="tasks">
             <div class="ld-card-top">
               <div>
-                <h3 class="ld-card-title">个人数值 (${home.metrics.length})</h3>
-                <p class="ld-panel-subtitle">按固定顺序优先展示（最多固定 4 项）；无数据时显示「暂无数据」，绝不填假 0</p>
+                <h3 class="ld-card-title">今日与固定任务 (${home.tasks.length})</h3>
+                <p class="ld-panel-subtitle">${escapeHtml(getTodayInZone(profile.timezone))} · 含已固定的任务</p>
               </div>
-              <button type="button" class="ld-btn ld-btn-sm" data-action="nav-route" data-route="/metrics">查看全部 (${home.metrics.length})</button>
+              <button type="button" class="ld-btn ld-btn-sm" data-action="nav-route" data-route="/tasks">查看全部</button>
             </div>
-            ${metricsHtml}
+            ${tasksHtml}
           </section>
-
+          <section class="ld-card" id="ld-home-recent" aria-labelledby="ld-recent-title">
+            <div class="ld-card-top"><h2 class="ld-card-title" id="ld-recent-title">最近记录</h2>
+              <button class="ld-btn ld-btn-sm" data-action="nav-route" data-route="/records">全部记录</button></div>
+            ${renderRecentRecords(data, profile.timezone)}
+          </section>
+          ${renderReports?.() ?? ''}
+        </div>
+        <div class="ld-home-col">
           <section class="ld-card" id="ld-home-trends" data-home-section="trends">
             <div class="ld-card-top">
               <div>
-                <h3 class="ld-card-title">数值趋势固定区 (${homeTrends.length}/2)</h3>
-                <p class="ld-panel-subtitle">与数值面板同源计算四时间范围等权日均折线图（最多固定 2 张）；缺失日断线、0 值保留</p>
+                <h3 class="ld-card-title">固定趋势 (${homeTrends.length}/2)</h3>
+                <p class="ld-panel-subtitle">选择有记录的日期，查看当天的来源</p>
               </div>
               <button type="button" class="ld-btn ld-btn-sm" data-action="nav-route" data-route="/metrics">管理趋势固定</button>
             </div>
             ${trendsSectionHtml}
           </section>
-        </div>
-
-        <div class="ld-home-col">
+          <section class="ld-card" id="ld-home-metrics" data-home-section="metrics">
+            <div class="ld-card-top">
+              <div>
+                <h3 class="ld-card-title">个人数值 (${home.metrics.length})</h3>
+                <p class="ld-panel-subtitle">最多显示四项固定数值</p>
+              </div>
+              <button type="button" class="ld-btn ld-btn-sm" data-action="nav-route" data-route="/metrics">查看全部 (${home.metrics.length})</button>
+            </div>
+            ${metricsHtml}
+          </section>
+          <details class="ld-card ld-home-secondary"><summary>个人资料、钱包与成就</summary>
           ${renderStaticAvatarSlot({
             characterId: profile.id,
             nickname: profile.nickname,
@@ -620,7 +613,6 @@ export function renderHomePanel(
             reducedMotion: state.reducedMotion,
             modelAssetRef: home.avatar.model_asset_ref
           })}
-
           <section class="ld-card ld-profile-summary-card" id="ld-home-profile-summary" data-home-section="profile-summary">
             <div class="ld-card-top">
               <div>
@@ -635,20 +627,7 @@ export function renderHomePanel(
             ${moduleFieldsSummary}
             ${!hasRealWallet ? walletFooterHtml : ''}
           </section>
-
           ${hasRealWallet ? walletFooterHtml : ''}
-
-          <section class="ld-card" id="ld-home-tasks" data-home-section="tasks">
-            <div class="ld-card-top">
-              <div>
-                <h3 class="ld-card-title">今日与固定任务 (${home.tasks.length})</h3>
-                <p class="ld-panel-subtitle">当前周期委托实例、当地今日 (${escapeHtml(getTodayInZone(profile.timezone))}) 任务与已固定任务去重（最多固定 5 项）</p>
-              </div>
-              <button type="button" class="ld-btn ld-btn-sm" data-action="nav-route" data-route="/tasks">查看全部</button>
-            </div>
-            ${tasksHtml}
-          </section>
-
           <section class="ld-card" id="ld-home-achievements" data-home-section="achievements">
             <div class="ld-card-top">
               <div>
@@ -659,10 +638,10 @@ export function renderHomePanel(
             </div>
             ${achievementsHtml}
           </section>
+          </details>
         </div>
       </div>
     </div>
-    ${renderReports?.() ?? ''}
   </main>`;
 }
 

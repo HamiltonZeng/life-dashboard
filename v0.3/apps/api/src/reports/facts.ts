@@ -1,3 +1,4 @@
+import {DomainError} from '../../../../packages/domain/src/index.js';
 import {randomUUID} from 'node:crypto';
 import {DateTime} from 'luxon';
 import {Decimal} from 'decimal.js';
@@ -35,13 +36,13 @@ export async function reportFacts(c:Client,user:string,request:any,modules:strin
 export function snapshotDataHash(facts:any){return digest({facts:facts.facts,module_ids:facts.module_ids,start_at:facts.start_at,end_at:facts.end_at});}
 export function narrativeValue(value:unknown,facts:any){
  const n=parseSchema<any>('report-narrative',value),ids=new Set<string>(facts.facts.map((f:any)=>f.fact_id));
- if(n.snapshot_id!==facts.snapshot_id)throw new Error('Narrative snapshot mismatch');
- for(const id of [...n.selected_fact_ids,...[...n.highlights,...n.concerns,...n.suggestions].flatMap((v:any)=>v.fact_refs)])if(!ids.has(id))throw new Error('Narrative references unknown fact');
+ if(n.snapshot_id!==facts.snapshot_id)throw new DomainError('INVALID_REPORT','Narrative snapshot mismatch');
+ for(const id of [...n.selected_fact_ids,...[...n.highlights,...n.concerns,...n.suggestions].flatMap((v:any)=>v.fact_refs)])if(!ids.has(id))throw new DomainError('INVALID_REPORT','Narrative references unknown fact');
  for(const item of [n.summary,...[...n.highlights,...n.concerns,...n.suggestions].map((x:any)=>x.text),...n.limitations]){
-  const placeholders=[...item.matchAll(/\{\{([^}]+)\}\}/g)].map(m=>m[1].replace(/^fact:/,''));if(placeholders.some(id=>!ids.has(id)))throw new Error('Unknown quantitative placeholder');
-  if(/(?:相比|较上|比昨天|比上周|增长|下降|翻倍|超过目标|完成目标)/.test(item)&&!facts.facts.some((f:any)=>f.previous_fact_id))throw new Error('Unsupported comparison without a baseline');
-  if(/[0-9０-９一二三四五六七八九十百千万亿两]+\s*(?:%|％|币|天|次|条|项|分钟|小时|公斤|公里|克|千卡)|\d/.test(item.replace(/\{\{[^}]+\}\}/g,'')))throw new Error('Unbound numeric prose');
+  const placeholders=[...item.matchAll(/\{\{([^}]+)\}\}/g)].map(m=>m[1].replace(/^fact:/,''));if(placeholders.some(id=>!ids.has(id)))throw new DomainError('INVALID_REPORT','Unknown quantitative placeholder');
+  if(/(?:相比|较上|比昨天|比上周|增长|下降|翻倍|超过目标|完成目标)/.test(item)&&!facts.facts.some((f:any)=>f.previous_fact_id))throw new DomainError('INVALID_REPORT','Unsupported comparison without a baseline');
+  if(/[0-9０-９一二三四五六七八九十百千万亿两]+\s*(?:%|％|币|天|次|条|项|分钟|小时|公斤|公里|克|千卡)|\d/.test(item.replace(/\{\{[^}]+\}\}/g,'')))throw new DomainError('INVALID_REPORT','Unbound numeric prose');
  }
- for(const item of [...n.highlights,...n.concerns,...n.suggestions,{text:n.summary,fact_refs:n.selected_fact_ids}])for(const match of item.text.matchAll(/\{\{(?:fact:)?([^}]+)\}\}/g))if(!item.fact_refs.includes(match[1]))throw new Error('Quantitative placeholder is not cited by its claim');
+ for(const item of [...n.highlights,...n.concerns,...n.suggestions,{text:n.summary,fact_refs:n.selected_fact_ids}])for(const match of item.text.matchAll(/\{\{(?:fact:)?([^}]+)\}\}/g))if(!item.fact_refs.includes(match[1]))throw new DomainError('INVALID_REPORT','Quantitative placeholder is not cited by its claim');
  return n;
 }

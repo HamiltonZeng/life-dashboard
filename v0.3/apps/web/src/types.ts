@@ -11,7 +11,7 @@ import type {
   SubmissionStateKind
 } from '../../../packages/ui/src/index.js';
 
-export type PanelRoute = '/' | '/tasks' | '/metrics' | '/achievements' | '/records' | '/settings';
+export type PanelRoute = '/' | '/tasks' | '/metrics' | '/achievements' | '/records' | '/settings' | '/reports' | '/review';
 
 export interface UserProfile {
   id: string;

@@ -1387,4 +1387,69 @@ html, body {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+:root, [data-theme="dark"] {
+  --ld-bg-base:#17242b; --ld-bg-panel:#1d2d34; --ld-bg-card:#22353d;
+  --ld-bg-card-hover:#2a3e45; --ld-bg-elevated:#293c43; --ld-bg-input:#19292f;
+  --ld-text-primary:#f2f4f2; --ld-text-secondary:#c7d5d4; --ld-text-muted:#a9bfbe;
+  --ld-accent:#91d9cd; --ld-accent-hover:#b2e6dd; --ld-accent-soft:rgba(127,207,193,.16);
+  --ld-button:#23645f; --ld-button-hover:#194e4a; --ld-warning:#f6cb7b; --ld-danger:#ffaea8; --ld-success:#94d8b5;
+}
+[data-theme="light"] {
+  --ld-bg-base:#f7f7f2; --ld-bg-panel:#fff; --ld-bg-card:#fff; --ld-bg-elevated:#f1f4ef;
+  --ld-bg-card-hover:#edf3ef; --ld-bg-input:#fff;
+  --ld-text-primary:#182b35; --ld-text-secondary:#394e53; --ld-text-muted:#485e62;
+  --ld-accent:#23645f; --ld-accent-hover:#194e4a; --ld-accent-soft:#e5f0ed;
+  --ld-button:#23645f; --ld-button-hover:#194e4a; --ld-warning:#795000; --ld-danger:#9e302a; --ld-success:#20634b;
+}
+body {font-size:16px; font-variant-numeric:tabular-nums;}
+button, input, textarea, select {font:inherit;}
+.ld-btn-primary,.ld-btn-primary:hover {background:var(--ld-button);color:white;border-color:var(--ld-button);}
+.ld-btn-primary:hover {background:var(--ld-button-hover);}
+.ld-btn-success,.ld-btn-danger,.ld-btn-warning {color:var(--ld-text-primary);background:var(--ld-bg-elevated);}
+html[data-theme] body,.ld-app-shell {color:var(--ld-text-primary);background-color:var(--ld-bg-base);}
+.ld-panel-title {letter-spacing:normal;color:var(--ld-text-primary);}
+.ld-group-heading,.ld-home-col h2 {font-size:1.25rem;margin:.5rem 0;}
+.ld-home-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start;gap:20px;}
+.ld-home-col,.ld-panel-container,.ld-card,.ld-planning {min-width:0;overflow-wrap:anywhere;}
+.ld-home-secondary > summary,.ld-task-more > summary,details[data-report-section] > summary {cursor:pointer;font-weight:600;padding:.5rem 0;}
+.ld-task-more[open] button {display:block;margin:.35rem 0;}
+.ld-home-col [data-home-task-card],[data-task-card]{box-shadow:none;border-width:0 0 1px;border-radius:0;}
+.ld-recent-row {display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;padding:.7rem .25rem;text-align:left;cursor:pointer;color:var(--ld-text-primary);border:0;border-bottom:1px solid var(--ld-border-strong);background:transparent;}
+.ld-recent-row time {color:var(--ld-text-secondary);white-space:nowrap;font-size:.85rem;}
+.ld-submitted-text,.ld-save-receipt {color:var(--ld-text-secondary);overflow-wrap:anywhere;}
+.ld-save-receipt {margin:.7rem 1rem;padding:.75rem;background:var(--ld-bg-card);border-left:3px solid var(--ld-success);}
+:focus-visible {outline:3px solid var(--ld-accent);outline-offset:2px;}
+.ld-modal {max-height:90dvh;overflow:auto;overscroll-behavior:contain;}
+.ld-planning textarea,.ld-modal input {scroll-margin-block:20vh;}
+@media(max-width:800px) {
+  .ld-home-grid {grid-template-columns:minmax(0,1fr);}
+  .ld-main,.ld-panel-container,.ld-home-col {max-width:100%;}
+  .ld-app-shell {min-height:100dvh;}
+  .ld-btn,.ld-dock-btn,.ld-recent-row,summary {min-height:44px;}
+  .ld-mobile-dock {padding-bottom:env(safe-area-inset-bottom);}
+  .ld-modal {max-height:85dvh;}
+  .ld-card-top,.ld-panel-actions,.ld-card-footer {flex-wrap:wrap;}
+  .ld-panel-container input,.ld-panel-container select,.ld-modal input,.ld-modal select {max-width:100%;}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+
+.ld-brand-emblem {background:var(--ld-button);color:#fff;}
+[data-home-trend-card] .ld-trend-svg {height:auto;aspect-ratio:300 / 132;}
+[data-home-trend-card] .ld-trend-tooltip {font-size:.875rem;gap:.4rem;}
+[data-home-trend-card] .ld-trend-tooltip button {align-self:flex-start;}
+.ld-home-grid .ld-empty-state {padding:16px;min-height:0;border-style:solid;gap:6px;}
+.ld-home-grid .ld-empty-icon {display:none;}
+@media(max-width:800px){
+  .ld-home-grid {display:flex;flex-direction:column;}
+  .ld-home-col {display:contents;}
+  .ld-home-grid > .ld-home-col > * {width:100%;order:6;}
+  .ld-home-grid [data-planning-root] {order:0;}
+  .ld-home-grid #ld-home-tasks {order:1;}
+  .ld-home-grid #ld-home-trends {order:2;}
+  .ld-home-grid #ld-home-recent {order:3;}
+  .ld-home-grid #ld-home-metrics {order:4;}
+}
 `;

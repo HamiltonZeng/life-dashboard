@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "人生面板 v0.3 phase two API",
-    "version": "0.3.0-phase2"
+    "title": "人生面板 v0.5 API",
+    "version": "0.5.0"
   },
   "servers": [
     {
@@ -5638,6 +5638,58 @@
       }
     },
     "/api/v1/records/{id}/sources": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User-scoped projection, no provider call"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "404": {
+            "description": "Unknown identity"
+          }
+        }
+      }
+    },
+    "/api/v1/records/{id}/history": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User-scoped projection, no provider call"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "404": {
+            "description": "Unknown identity"
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/ledger/{id}": {
       "get": {
         "parameters": [
           {

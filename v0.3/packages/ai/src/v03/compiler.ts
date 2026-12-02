@@ -1,3 +1,5 @@
+import {ZodError} from 'zod';
+import {locateAction} from './harness.js';
 import {randomUUID,createHash} from 'node:crypto';
 import {canonicalJson} from '../../../db/src/backup.js';
 import {PHASE1_ACTIONS,parseDecision,type Decision,type Action} from '../../../contracts/src/v03/index.js';
@@ -27,7 +29,12 @@ export function effectiveIntent(context:{original_text:string;answers?:string[];
 export function compileDecision(raw:unknown,context:any):{decision:Decision;actions:CompiledAction[];counts:any;confirmation_required:boolean}{
  const intent=effectiveIntent(context);
  requireThat(intent.mode!=='cancelled','CANCELLED','用户已取消本次请求。',409);
- let decision=parseDecision(raw);
+ let decision:Decision;
+ try{decision=parseDecision(raw);}catch(error){
+  if(error instanceof ZodError){const path=error.issues[0]?.path??[];
+   if(path[0]==='actions'&&typeof path[1]==='number')locateAction(error,path[1],(raw as any)?.actions?.[path[1]]?.action_type);}
+  throw error;
+ }
  if(/连续/.test(context.original_text)&&!context.answers?.some((a:string)=>/累计/.test(a))&&decision.actions.some(a=>a.action_type==='achievement_series.create'&&a.data.aggregation==='distinct_days')){
   decision={...decision,actions:[],intent:'clarify',clarification:{question:'第一阶段支持累计不同学习日，暂不支持连续天数。是否改为累计学习日？',choices:['改为累计学习日','先不创建'],blocking_fields:['achievement_series.aggregation']}};
  }
@@ -60,6 +67,7 @@ export function compileDecision(raw:unknown,context:any):{decision:Decision;acti
  const actions:CompiledAction[]=[];
  const milestoneRefs=new Set(refs.keys());
  for(const a of sorted){
+  try {
   requireThat(a.evidence_refs.every(e=>context.evidence_refs.includes(e)),'INVALID_REFERENCE','来源不在授权消息中');
   const data=inspect(a.data,a),type=a.action_type.split('.')[0];let id:string=randomUUID(),reused=false;
   if(a.action_type==='task_template.change')id=data.template_ref;
@@ -81,6 +89,7 @@ export function compileDecision(raw:unknown,context:any):{decision:Decision;acti
    if(same){id=same.id;reused=true;}
   }
   mapping.set(a.local_ref,{id,entity_type:type});actions.push({local_ref:a.local_ref,entity_type:type,id,data,reused,action_type:a.action_type});
+  } catch (error) { locateAction(error,decision.actions.indexOf(a),a.action_type); throw error; }
  }
  const counts={objects:actions.filter(a=>!a.reused).length+actions.reduce((n,a)=>n+(a.data.milestones?.length??0),0),tasks:actions.filter(a=>a.entity_type==='task_template').length,metrics:actions.filter(a=>a.entity_type==='metric'&&!a.reused).length,series:actions.filter(a=>a.entity_type==='achievement_series').length};
  const over=counts.objects>context.preferences.auto_config_objects_limit||counts.tasks>4||counts.metrics>2||counts.series>1||actions.some(a=>(a.data.milestones?.length??0)>5);

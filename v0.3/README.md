@@ -1,4 +1,13 @@
-# 人生面板 v0.3 · 第二阶段
+# 人生面板 v0.5
+
+```powershell
+node scripts/init.mjs
+docker compose -f compose.local.yaml up -d --build --wait
+```
+
+打开 [本机预览](http://127.0.0.1:18385/)。运行目录沿用 `v0.3/`。部署、登录、升级、备份恢复及验收命令见[开发与运维交接](../design/v0.5/开发与运维交接.md)。
+
+## v0.3 第二阶段历史记录
 
 ## 2026-10-24 单镜像暂存
 

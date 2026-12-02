@@ -510,6 +510,9 @@ export const api = {
     );
   },
 
+  getRecordHistory(id: string) { return request<import('./record-history.js').RecordHistory>('GET', `/records/${encodeURIComponent(id)}/history`); },
+  getLedgerEntry(id: string) { return request<import('./types.js').WalletLedgerEntry>('GET', `/wallet/ledger/${encodeURIComponent(id)}`); },
+
   createRecord(
     input: Omit<RecordInput, 'id'> & { id?: string },
     idempotencyKey?: string

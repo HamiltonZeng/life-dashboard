@@ -1,3 +1,5 @@
+import {captureFocus,installDialogKeys} from './focus.js';
+import {mountRecordHistory} from './record-history.js';
 import {reports} from './report-ui.js';
 import {planning} from './planning-ui.js';
 import {handleTaskEvent} from './task-events.js';
@@ -252,10 +254,13 @@ export function renderModalRegionOnly(preserveInput = false): void {
   const modalLayer = document.getElementById('ld-modal-layer');
   if (!modalLayer || !state.bootstrap) return;
   const snapshot = preserveInput ? captureActiveFormSnapshot() : null;
+  const restoreFocus=captureFocus(modalLayer);
   modalLayer.innerHTML = renderActiveModal(state, state.bootstrap);
   if (snapshot) {
     restoreActiveFormSnapshot(snapshot);
   }
+  restoreFocus();
+  mountRecordHistory();
   bindDynamicModalControllers(
     state,
     () => renderModalRegionOnly(false),
@@ -488,11 +493,11 @@ function renderLoginScreen(): string {
   </div>`;
 }
 
+let lastRecordReceipt: {account:string; id:string; version:number; draft:boolean} | null = null;
 function renderShellAndMain(): string {
   const data = state.bootstrap;
   const navItems: Array<{
     route: PanelRoute;
-    key: PanelKey;
     label: string;
     shortLabel: string;
     icon: string;
@@ -501,7 +506,6 @@ function renderShellAndMain(): string {
   }> = [
     {
       route: '/tasks',
-      key: 'tasks',
       label: '任务面板',
       shortLabel: '任务',
       icon: 'flag',
@@ -509,8 +513,14 @@ function renderShellAndMain(): string {
       warning: data ? data.tasks.some(t => t.needs_review) : false
     },
     {
+      route: '/records',
+      label: '记录面板',
+      shortLabel: '记录',
+      icon: 'book',
+      count: data ? data.records.length : undefined
+    },
+    {
       route: '/metrics',
-      key: 'metrics',
       label: '数值面板',
       shortLabel: '数值',
       icon: 'dumbbell',
@@ -518,38 +528,34 @@ function renderShellAndMain(): string {
     },
     {
       route: '/achievements',
-      key: 'achievements',
       label: '成就面板',
       shortLabel: '成就',
       icon: 'trophy',
       count: state.achievementSummary?.effective_awards_count ?? (data ? data.achievement_awards.filter(a => a.state === 'unlocked').length : undefined),
       warning: Boolean(state.achievementSummary?.needs_review_count || (data ? data.achievement_awards.some(a => a.state === 'needs_review') : false))
     },
-    {
-      route: '/records',
-      key: 'records',
-      label: '记录面板',
-      shortLabel: '记录',
-      icon: 'book',
-      count: data ? data.records.length : undefined
-    },
+    {route:'/reports', label:'报告', shortLabel:'报告', icon:'book'},
     {
       route: '/settings',
-      key: 'settings',
       label: '设置面板',
       shortLabel: '设置',
       icon: 'sparkles'
     }
   ];
 
+  const dock: Array<{route:PanelRoute; shortLabel:string; icon:string}> = [
+    {route:'/',shortLabel:'今天',icon:'home'}, {route:'/tasks',shortLabel:'任务',icon:'flag'},
+    {route:'/records',shortLabel:'记录',icon:'book'}, {route:'/review',shortLabel:'回顾',icon:'chart'},
+    {route:'/settings',shortLabel:'更多',icon:'sparkles'}
+  ];
   const currentPanelTitle =
     state.route === '/'
-      ? '首页'
+      ? '今天' : state.route === '/review' ? '复盘'
       : navItems.find(n => n.route === state.route)?.label ?? '人生面板';
 
   let mainContentHtml = '';
   if (state.route === '/') {
-    mainContentHtml = renderHomePanel(state, data, state.home, () => reports.render());
+    mainContentHtml = renderHomePanel(state, data, state.home, () => '<button class="ld-btn" data-action="nav-route" data-route="/reports">查看报告</button>' );
   } else if (!data) {
     mainContentHtml = `<main class="ld-main"><div class="ld-panel-container"><div class="ld-card">正在加载面板数据...</div></div></main>`;
   } else if (state.route === '/tasks') {
@@ -560,18 +566,25 @@ function renderShellAndMain(): string {
     mainContentHtml = `<main class="ld-main">${planning.render('achievements')}${renderAchievementsPanel(state, data)}</main>`;
   } else if (state.route === '/records') {
     mainContentHtml = `<main class="ld-main">${planning.render('records')}${renderRecordsPanel(state, data)}</main>`;
+  } else if (state.route === '/reports') {
+    mainContentHtml = `<main class="ld-main"><div class="ld-panel-container">${reports.render()}</div></main>`;
+  } else if (state.route === '/review') {
+    mainContentHtml = `<main class="ld-main"><div class="ld-panel-container"><h1>复盘</h1>
+      <button class="ld-recent-row" data-action="nav-route" data-route="/reports">阅读报告</button>
+      <button class="ld-recent-row" data-action="nav-route" data-route="/metrics">数值与趋势</button>
+      <button class="ld-recent-row" data-action="nav-route" data-route="/achievements">成就与来源</button></div></main>`;
   } else if (state.route === '/settings') {
-    mainContentHtml = `<main class="ld-main">${planning.render('settings')}${planning.renderSettings()}${reports.render(true)}${renderSettingsPanel(state, data)}</main>`;
+    mainContentHtml = `<main class="ld-main">${renderSettingsPanel(state, data,()=>planning.renderSettings())}</main>`;
   }
 
   return `<div class="ld-app-shell">
     <aside class="ld-sidebar" aria-label="主导航">
       <button type="button" class="ld-brand-link ${state.route === '/' ? 'is-active' : ''}" data-action="nav-route" data-route="/">
         <span class="ld-brand-emblem">L</span>
-        <span>人生面板</span>
+        <span>今天</span>
       </button>
       <nav class="ld-nav-list">
-        ${navItems
+        ${navItems.filter(n=>n.route!=='/settings')
           .map(
             item => `<button type="button" class="ld-nav-btn ${state.route === item.route ? 'is-active' : ''}" data-action="nav-route" data-route="${item.route}">
               <span class="ld-nav-btn-left">
@@ -587,7 +600,7 @@ function renderShellAndMain(): string {
           )
           .join('')}
       </nav>
-      <div class="ld-sidebar-footer">
+      <div class="ld-sidebar-footer"><button class="ld-btn" data-action="nav-route" data-route="/settings">设置</button>
         <div class="ld-user-pill">
           <span>👤 ${escapeHtml(state.profile?.nickname ?? state.user?.name ?? '本地用户')}</span>
           <button type="button" class="ld-btn ld-btn-sm" data-action="toggle-theme" title="切换深浅主题">
@@ -608,15 +621,16 @@ function renderShellAndMain(): string {
     </header>
 
     <div id="ld-main-region" style="flex:1;min-width:0;display:flex;flex-direction:column;">
+      ${lastRecordReceipt?.account === state.user?.id && lastRecordReceipt && (state.route==='/' || state.route==='/records') ? `<div class="ld-save-receipt" role="status">${lastRecordReceipt.draft?'服务器已保存草稿（不计入统计）':'服务器已保存记录'} · 第${lastRecordReceipt.version}版 <button class="ld-btn ld-btn-sm" data-action="open-record-detail" data-record-id="${escapeHtml(lastRecordReceipt.id)}">查看记录详情</button></div>` : ''}
       ${state.phase2LoadError?`<div class="ld-error-banner" role="alert">${escapeHtml(state.phase2LoadError)}<button class="ld-btn" data-action="retry-phase2">重试</button></div>`:''}
     ${state.periodicSync?.status==='syncing'?'<div role="status" data-periodic-status="syncing">正在确认完整当期任务集合…</div>':state.periodicSync?.status==='error'?`<div class="ld-error-banner" role="alert" data-periodic-status="error">当期任务尚未确认：${escapeHtml(state.periodicSync.message??'刷新失败')}<button type="button" class="ld-btn" data-action="task-materialize-current">重试周期刷新</button></div>`:''}
     ${mainContentHtml}
     </div>
 
     <nav class="ld-mobile-dock" aria-label="移动端五面板导航">
-      ${navItems
+      ${dock
         .map(
-          item => `<button type="button" class="ld-dock-btn ${state.route === item.route ? 'is-active' : ''}" data-action="nav-route" data-route="${item.route}">
+          item => `<button type="button" class="ld-dock-btn ${(state.route === item.route || (item.route==='/review' && ['/metrics','/achievements','/reports'].includes(state.route))) ? 'is-active' : ''}" data-action="nav-route" data-route="${item.route}">
             ${renderIcon(item.icon, 18)}
             <span>${escapeHtml(item.shortLabel)}</span>
           </button>`
@@ -649,9 +663,11 @@ export function renderApp(options: { preserveModalInput?: boolean } = {}): void 
   const credentialEdit = state.route === '/settings' && account && account === planning.account
     ? planning.captureCredentialEdit(root)
     : null;
+  if (lastRecordReceipt && lastRecordReceipt.account !== account) lastRecordReceipt=null;
   planning.setAccount(account,state.bootstrap?.modules??[]);
   planning.changed=()=>planning.mount();
   planning.refresh=async()=>{await refreshBootstrapAndNotify(undefined,false,true);};
+  const restoreFocus=captureFocus(root);
   root.innerHTML = renderShellAndMain();
   void planning.load();reports.changed=()=>reports.mount();void reports.load(state.user?.id??'');
   if (snapshot) {
@@ -659,6 +675,8 @@ export function renderApp(options: { preserveModalInput?: boolean } = {}): void 
   }
   planning.restoreCredentialEdit(root,credentialEdit);
   syncAvatarRendererLifecycle();
+  restoreFocus();
+  mountRecordHistory();
   bindDynamicModalControllers(
     state,
     () => renderModalRegionOnly(false),
@@ -1804,7 +1822,7 @@ function setupEventDelegation(): void {
         label: `来自首页任务「${task.definition.title}」`
       };
       const tplId =
-        task.definition.record_type_id ??
+        task.locked_rule?.record_type_id ?? task.definition.record_type_id ??
         data.record_types.find(rt => rt.module_id === task.module_id)?.id ??
         '';
       navigateTo('/records', { preserveReturnContext: true });
@@ -1969,7 +1987,7 @@ function setupEventDelegation(): void {
         label: `来自任务「${task.definition.title}」`
       };
       const tplId =
-        task.definition.record_type_id ??
+        task.locked_rule?.record_type_id ?? task.definition.record_type_id ??
         data.record_types.find(rt => rt.module_id === task.module_id)?.id ??
         '';
       navigateTo('/records', { preserveReturnContext: true });
@@ -2050,11 +2068,18 @@ function setupEventDelegation(): void {
       return;
     }
 
+    if (action === 'retry-record-history') { mountRecordHistory(); return; }
+    if (action === 'report-wallet-source') {
+      const entry=await api.getLedgerEntry(target.dataset.ledgerId!);
+      state.walletLedgerTaskFilter=entry.task_id;state.walletLedgerOffset=0;
+      await syncPhase2DomainQuietly();state.activeModal={kind:'wallet-ledger',taskId:entry.task_id};renderApp();
+      document.querySelector<HTMLElement>(`[data-ledger-entry="${CSS.escape(entry.id)}"]`)?.scrollIntoView({block:'nearest'});return;
+    }
     if (action === 'open-record-detail') {
       const recordId = target.getAttribute('data-record-id') ?? '';
       state.panels.records.selectedId = recordId;
       state.modalError = null;
-      state.activeModal = { kind: 'record-detail', recordId };
+      state.activeModal = { kind: 'record-detail', recordId, sourceVersion:Number(target.dataset.sourceVersion??0) };
       renderApp();
       return;
     }
@@ -2576,6 +2601,27 @@ function setupEventDelegation(): void {
               task_ids: draft.taskIds
             };
 
+      if (draft.mode==='edit' && !getPendingMutation(draft.draftKey) && form.dataset.reviewedSignature!==signature) {
+        const original=data.records.find(r=>r.id===draft.recordId);
+        if(original) {
+          const changes:Array<[string,unknown,unknown]>=[];
+          const add=(label:string,before:unknown,after:unknown)=>{
+            if(String(before??'')!==String(after??''))changes.push([label,before,after]);
+          };
+          const template=data.record_types.find(rt=>rt.id===draft.recordTypeId);
+          for(const field of template?.fields??[])add(field.label,original.values[field.key],draft.values[field.key]);
+          if(Date.parse(original.occurred_at)!==Date.parse(draft.occurredAt))add('发生时间',original.occurred_at,draft.occurredAt);
+          add('时区',original.timezone,draft.timezone);add('状态',original.status==='confirmed'?'已确认':'草稿',draft.status==='confirmed'?'已确认':'草稿');
+          const taskNames=(ids:string[])=>[...ids].sort().map(id=>data.tasks.find(t=>t.id===id)?.definition.title??id).join('、');
+          add('关联任务',taskNames(original.task_ids),taskNames(draft.taskIds));
+          form.querySelector('[data-edit-diff]')?.remove();
+          if(!changes.length){pushToast('内容未改变','没有需要保存的修改。','info');return;}
+          const panel=document.createElement('section');panel.className='ld-card';panel.dataset.editDiff='true';
+          panel.innerHTML=`<h3>确认修改</h3><p>保存后将按新值重算关联任务、数值与成就。</p><ul>${changes.map(([label,before,after])=>`<li>${escapeHtml(label)}：${escapeHtml(String(before??'未填写'))} → ${escapeHtml(String(after??'未填写'))}</li>`).join('')}</ul><button type="submit" class="ld-btn ld-btn-primary">确认保存修改</button>`;
+          form.querySelector('.ld-modal-footer')?.before(panel);form.dataset.reviewedSignature=signature;
+          panel.querySelector('button')!.focus();return;
+        }
+      }
       const prepared = prepareRecordMutationEnvelope({
         draftKey: draft.draftKey,
         mode: draft.mode,
@@ -2670,6 +2716,7 @@ function setupEventDelegation(): void {
         renderApp();pushToast('上次提交已确认','当前修改仍是草稿，请核对后保存到同一条记录。','info');return;
       }
       clearPendingMutation(draft.draftKey);clearRecordDraft(draft.draftKey);
+      lastRecordReceipt={account:state.user!.id,id:confirmed.id,version:confirmed.version,draft:confirmed.status==='draft'};
       state.recordForm.submissionStatus='confirmed_server';state.activeModal=null;
       try{await refreshBootstrapAndNotify('服务器已确认保存记录',true);}catch{renderApp();pushToast('记录已确认，列表刷新失败','记录已经保存；请刷新列表，无需重新创建。','warning');}
       return;
@@ -3299,13 +3346,13 @@ export type Phase2EventContext=ReturnType<typeof phase2Context>;
 setupEventDelegation();
 void initializeApp();
 
-planning.install();reports.install();
+installDialogKeys();planning.install();reports.install();
 document.addEventListener('planning-entity',async(event)=>{
  const {kind,id}=(event as CustomEvent).detail;
  await syncPhase2DomainQuietly();
- if(kind==='report'){navigateTo('/');await reports.open(id);return;}
+ if(kind==='report'){navigateTo('/reports');await reports.open(id);return;}
  if(kind==='profile_field'){navigateTo('/settings');return;}
- if(kind==='report_schedule'){navigateTo('/settings');return;}
+ if(kind==='report_schedule'){navigateTo('/reports');return;}
  if(kind==='module'){navigateTo('/settings');return;}
  if(kind==='achievement_series'){state.activeModal={kind:'series-detail',seriesId:id};renderApp();return;}
  if(kind==='metric'){state.activeModal={kind:'metric-detail',metricId:id};renderApp();return;}

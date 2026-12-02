@@ -30,7 +30,7 @@ try {
 
 const pool = createPool();
 try {
-  const result = await restoreUserData(pool, raw);
+  const result = await restoreUserData(pool, raw, flag('--legacy-date-timezone'));
   console.log(`Restored user ${result.user_id} into ${databaseName} (cursor=${result.cursor}).`);
   console.log(`Restored tables: ${Object.entries(result.counts).filter(([, n]) => n > 0).map(([table, n]) => `${table}=${n}`).join(', ')}`);
   console.log('Sessions are not restored; log in again with the local development secret after restarting the API if needed.');

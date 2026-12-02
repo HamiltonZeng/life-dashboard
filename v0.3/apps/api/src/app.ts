@@ -100,7 +100,7 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
     contract_version:CONTRACT_VERSION,profile,stage:profile==='mvp'?'v0.3-phase2':'T2/T3-ai',sync:false,
     cloud_ai:profile==='mvp'?currentAI.enabled:ai?.configSummary().cloud_ai??false,ai_planning:profile==='mvp'?currentAI.enabled:false,legacy_ai_generation:ai!==null,ai_generation:profile==='mvp'?currentAI.enabled:ai!==null,ai_provider:profile==='mvp'?(currentAI.enabled?'deepseek':'disabled'):ai?.configSummary().provider??'disabled',
     ai_schema_version:'1.0',ai_preview:ai!==null,
-    app_version:'0.3.0-phase2',home:true,home_preferences:true,profile_fields:true,ai_chat:profile==='mvp'?currentAI.enabled:false,ai_recording:currentAI.enabled,ai_profile_update:currentAI.enabled,ai_reward_pricing:currentAI.enabled&&currentAI.reward_pricing,reports:true,report_schedules:true,daily_statistics:true,avatar_renderer:false,avatar_redemption:false,
+    app_version:'0.5.0',home:true,home_preferences:true,profile_fields:true,ai_chat:profile==='mvp'?currentAI.enabled:false,ai_recording:currentAI.enabled,ai_profile_update:currentAI.enabled,ai_reward_pricing:currentAI.enabled&&currentAI.reward_pricing,reports:true,report_schedules:true,daily_statistics:true,avatar_renderer:false,avatar_redemption:false,
     recurring_tasks:true,trends:true,achievement_milestones:true,token_wallet:true,profile_observations:true,observation_binding_precondition:true,ai_task_generation:currentAI.enabled,ai_metric_analysis:currentAI.enabled,ai_achievement_generation:currentAI.enabled,professional_ledger:false,local_session:true,user_export:true,user_restore:'cli',
     aggregations:['count','sum','avg','latest'],windows:['day','week','month','all_time']
   }};});
@@ -121,6 +121,28 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
   app.post('/api/v1/tasks/:id/cancel',async req=>service.mutate(req.accountId,idempotency(req),'POST',`tasks/${z.object({id:uuid}).parse(req.params).id}/cancel`,req.body));
   app.post('/api/v1/tasks/:id/revoke',async req=>service.mutate(req.accountId,idempotency(req),'POST',`tasks/${z.object({id:uuid}).parse(req.params).id}/revoke`,req.body));
   app.post('/api/v1/achievement-series',async req=>service.mutate(req.accountId,idempotency(req),'POST','achievement-series',req.body));
+  app.get('/api/v1/records/:id/history', async req => {
+    const {id} = z.object({id:uuid}).parse(req.params);
+    const result = await pool.query(`SELECT r.version, r.deleted_at, t.name, t.fields,
+      to_jsonb(r) AS current_snapshot,
+      coalesce((SELECT jsonb_agg(jsonb_build_object('version',h.version,'saved_at',h.saved_at,
+          'snapshot',h.snapshot) ORDER BY h.version DESC) FROM record_revisions h
+        WHERE h.user_id=r.user_id AND h.record_id=r.id),'[]') AS revisions,
+      coalesce((SELECT jsonb_agg(jsonb_build_object('version',s.version,'time_basis',s.time_basis,
+          'time_precision',s.time_precision,'provenance',s.provenance,'estimated_values',s.estimated_values)
+          ORDER BY s.version DESC) FROM record_sources s
+        WHERE s.user_id=r.user_id AND s.record_id=r.id),'[]') AS sources
+      FROM records r JOIN record_types t ON t.user_id=r.user_id AND t.id=r.record_type_id
+      WHERE r.user_id=$1 AND r.id=$2`, [req.accountId, id]);
+    requireThat(result.rows[0], 'NOT_FOUND', '记录不存在。', 404);
+    return {data:result.rows[0]};
+  });
+  app.get('/api/v1/wallet/ledger/:id', async req => {
+    const {id} = z.object({id:uuid}).parse(req.params);
+    const row = (await pool.query('SELECT * FROM wallet_ledger WHERE user_id=$1 AND id=$2',[req.accountId,id])).rows[0];
+    requireThat(row,'NOT_FOUND','没有找到这笔流水。',404);
+    return {data:row};
+  });
   app.get('/api/v1/bootstrap',async req=>({data:await service.snapshot(req.accountId)}));
   app.get('/api/v1/export',async req=>({data:await exportUserData(pool,req.accountId)}));
   app.get('/api/v1/ai/config',async req=>({data:profile==='development'?ai?.configView():await planning.configView(req.accountId)}));

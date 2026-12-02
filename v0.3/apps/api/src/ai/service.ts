@@ -1,3 +1,5 @@
+import { canRetry, failureInfo, locateAction, MissingInput, planningPurpose, PROMPT_VERSION, purposeExamples, repairHint, type Stage } from '../../../../packages/ai/src/v03/harness.js';
+import { checkTemplateChoice, missingCriterion } from './criteria.js';
 import {reportFacts} from '../reports/facts.js';
 import {compensatable,compensationState,compensate} from './compensation.js';
 import {ReportsService} from '../reports/service.js';
@@ -6,7 +8,7 @@ import {quoteActions} from './reward-quotes.js';
 import {extendContext,boundedModelInput} from './query-context.js';
 import {TaskRuleValidationError} from '../phase2-tasks.js';
 import {bindingFingerprint} from '../observation-binding.js';
-import {supplierCall} from './budget.js';
+import {reserveAttempt,supplierCall} from './budget.js';
 import {randomUUID,randomBytes} from 'node:crypto';
 import type pg from 'pg';
 import type {Client} from '../../../../packages/db/src/client.js';
@@ -21,15 +23,6 @@ const STATIC_PLANNING_INSTRUCTIONS='Return JSON only, matching this schema: '+j(
 const STATIC_PLANNING_EXAMPLE='\nExample JSON answer (replace text, set context_ref to input.id, and use only current authorized context): '+j({schema_version:'ai-decision/1.0',context_ref:'00000000-0000-0000-0000-000000000000',intent:'answer',summary:'请描述希望创建的目标。',assumptions:[],clarification:null,actions:[]});
 const TASK_RULE_GUIDANCE='\nTask completion: manual requires rule:null. record_optional and record_required require a rule with an authorized template in the same module. Example manual task fields: {"completion_mode":"manual","rule":null}. Example recorded duration fields (when the user specified 20 minutes and the template supports it): {"completion_mode":"record_required","rule":{"kind":"sum","record_type_ref":{"kind":"local","local_ref":"study_log"},"threshold":"20","filters":[],"field_key":"duration_minutes","unit":"分钟"}}. Include the reference in depends_on. For changes, preserve existing fields unless the user asks to change them. If a required threshold, unit, or choice of completion mode is ambiguous, return a clarification with no actions. Never invent a target to make a rule pass. If retry_hint is present, use it to correct the rejected rule without expanding the original request.';
 const STATIC_PLANNING_PROMPT=STATIC_PLANNING_INSTRUCTIONS+TASK_RULE_GUIDANCE+STATIC_PLANNING_EXAMPLE;
-const taskRuleFeedback:Record<TaskRuleValidationError['reason'],string>={
- manual_has_rule:'The proposed manual task has a record rule. Preserve the requested completion mode and return null for its rule if manual was requested.',
- missing_rule:'The proposed record-based task is missing its rule. Use the authorized template and the criterion requested by the user, or ask for clarification with no actions.',
- nonpositive_threshold:'A task rule uses a nonpositive threshold. Use a positive target supported by the original request, or ask for clarification with no actions.'
-};
-const sanitizeValidationHint=(e:unknown)=>{
- const raw=e instanceof DomainError?`${e.code}: ${e.message}`:e instanceof Error?e.message:'Schema validation failed';
- return raw.replace(/Bearer\s+\S+/gi,'Bearer [REDACTED]').replace(/sk-[A-Za-z0-9_-]+/g,'sk-[REDACTED]').replace(/\s+/g,' ').trim().slice(0,300);
-};
 const safeBaseOrigin=(baseUrl:string)=>{try{return new URL(baseUrl).origin;}catch{return '';}};
 const friendly:Record<string,string>={INVALID_MILESTONES:'成就里程碑设置不合法，尚未保存。请调整需求后重试。',INVALID_BINDING:'方案中的记录字段或单位不匹配，尚未保存。',INVALID_METRIC:'数值配置与记录模板不匹配，尚未保存。',INVALID_RULE:'任务验收规则不合法，尚未保存。'};
 const error=(e:any)=>({code:e instanceof DomainError?e.code:'AI_INVALID_OUTPUT',message:e instanceof DomainError?(e instanceof TaskRuleValidationError?e.message+'方案尚未保存。':friendly[e.code]??e.message):'方案校验失败，请缩小或调整需求后重试。',retryable:['AI_TIMEOUT','AI_RATE_LIMIT','AI_UNAVAILABLE'].includes(e?.code),retry_after_ms:null});
@@ -134,7 +127,12 @@ export class PlanningService {
   const ids=modules.map(m=>m.id),types=(await c.query('SELECT id,module_id,name,fields,schema_version FROM record_types WHERE user_id=$1 AND module_id=ANY($2::uuid[]) AND archived_at IS NULL ORDER BY created_at DESC LIMIT 30',[r.user_id,ids])).rows;
   const metrics=(await c.query('SELECT id,module_id,record_type_id,definition,version FROM metric_definitions WHERE user_id=$1 AND module_id=ANY($2::uuid[]) AND archived_at IS NULL ORDER BY created_at DESC LIMIT 30',[r.user_id,ids])).rows;
   const goals=(await c.query('SELECT id,module_id,definition,version,source_message_id FROM goals WHERE user_id=$1 AND module_id=ANY($2::uuid[]) AND archived_at IS NULL ORDER BY created_at DESC LIMIT 20',[r.user_id,ids])).rows;
-  const history=(await c.query('SELECT id,body FROM ai_messages WHERE user_id=$1 AND conversation_id=$2 AND seq<=(SELECT seq FROM ai_messages WHERE user_id=$1 AND id=$3) ORDER BY seq DESC LIMIT 6',[r.user_id,r.conversation_id,r.message_id])).rows.reverse();
+  const history=(await c.query(`SELECT m.id,m.body FROM ai_messages m WHERE m.user_id=$1 AND m.conversation_id=$2
+    AND m.seq<=(SELECT seq FROM ai_messages WHERE user_id=$1 AND id=$3)
+    AND (m.id=$3 OR EXISTS (SELECT 1 FROM ai_runs ar JOIN ai_context_snapshots cs ON cs.user_id=ar.user_id AND cs.run_id=ar.id
+      WHERE ar.user_id=m.user_id AND ar.message_id=m.id AND (cs.context->'preferences'->>'version')::int=$4
+      AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(cs.context->'modules') sm WHERE NOT ((sm->>'id')::uuid=ANY($5::uuid[])))))
+    ORDER BY m.seq DESC LIMIT 6`,[r.user_id,r.conversation_id,r.message_id,p.version,ids])).rows.reverse();
   const entities=[...modules.map(m=>({...m,entity_type:'module'})),...types.map(m=>({...m,version:m.schema_version,entity_type:'record_type'})),...metrics.map(m=>({...m,entity_type:'metric'})),...goals.map(m=>({...m,entity_type:'goal'}))];
   const zone=(await c.query('SELECT timezone FROM users WHERE id=$1',[r.user_id])).rows[0].timezone;
   const answers=r.detail.answers??[];
@@ -157,7 +155,9 @@ export class PlanningService {
  async validateBatch(c:Client,user:string,p:any,context:any){await c.query('SAVEPOINT planning_validation');try{await this.executeBatch(c,user,p,context);await c.query('ROLLBACK TO SAVEPOINT planning_validation');}catch(e){await c.query('ROLLBACK TO SAVEPOINT planning_validation');throw e;}finally{await c.query('RELEASE SAVEPOINT planning_validation');}}
  async executeBatch(c:Client,user:string,p:any,context:any){
   const created:CompiledAction[]=[],goalIds:string[]=[];
-  for(const a of p.compiled as CompiledAction[]){const d=a.data;if(a.reused)continue;
+  for(const [index,a] of (p.compiled as CompiledAction[]).entries()){const d=a.data;if(a.reused)continue;
+   try {
+   checkTemplateChoice(a, context);
    if(await executeExtended(this,c,user,a,context,p.run_id)){created.push(a);continue;}
    if(a.entity_type==='goal'){
     await this.core.module(c,user,d.module_ref);await c.query('INSERT INTO goals(user_id,id,module_id,definition,source_message_id) VALUES($1,$2,$3,$4,$5)',[user,a.id,d.module_ref,j(d),context.message_id??null]);await c.query('INSERT INTO goal_revisions(user_id,goal_id,version,snapshot) VALUES($1,$2,1,$3)',[user,a.id,j(d)]);await this.core.event(c,user,'goal',a.id,1,d);goalIds.push(a.id);
@@ -170,6 +170,7 @@ export class PlanningService {
     requireThat(route,'FEATURE_DISABLED','未知动作');await this.core.executeInTransaction(c,user,'POST',route,payload);
    }
    created.push(a);
+   } catch (error) { locateAction(error, index, a.action_type); throw error; }
   }
   const adjustedGoals=(await c.query("SELECT DISTINCT p.goal_id FROM plan_objects o JOIN plan_versions p ON p.user_id=o.user_id AND p.id=o.plan_id WHERE o.user_id=$1 AND o.entity_type='task_template' AND o.entity_id=ANY($2::uuid[])",[user,p.compiled.filter((a:any)=>a.action_type==='task_template.change').map((a:any)=>a.id)])).rows.map(r=>r.goal_id);
   for(const goalId of new Set<string>([...adjustedGoals,...(p.compiled as CompiledAction[]).flatMap(a=>a.entity_type==='goal'?[a.id]:a.data.goal_ref?[a.data.goal_ref]:[])])){
@@ -261,10 +262,11 @@ export class PlanningService {
   await this.core.recompute(c,user);
   await c.query('UPDATE ai_applications SET undone_at=now(),version=version+1,undo_hash=NULL WHERE user_id=$1 AND id=$2',[user,id]);return {application_id:id,status:'undone',...plan};
  });}
- async authorizeRunContext(user:string,runId:string,owner:string,context:any){
-  const live=await this.runRow(user,runId),prefs=await this.preferences(user),ids=context.modules.map((m:any)=>m.id);
-  const active=(await this.pool.query("SELECT count(*)::int n FROM modules WHERE user_id=$1 AND id=ANY($2::uuid[]) AND status='enabled'",[user,ids])).rows[0].n;
+ async authorizeRunContext(user:string,runId:string,owner:string,context:any,db:Pick<Client,'query'>=this.pool){
+  const live=await this.runRow(user,runId,db),prefs=await this.preferences(user,db),ids=context.modules.map((m:any)=>m.id);
+  const active=(await db.query("SELECT count(*)::int n FROM modules WHERE user_id=$1 AND id=ANY($2::uuid[]) AND status='enabled'",[user,ids])).rows[0].n;
   requireThat(prefs.version===context.preferences.version&&ids.every((id:string)=>prefs.readable_module_ids.includes(id))&&active===ids.length,'AI_NOT_AUTHORIZED','授权范围或模块状态已变化，已停止发送旧上下文。',409);
+  requireThat(new Date(live.deadline_at)>this.core.now(),'AI_TIMEOUT','整个作业已超时。',503);
   requireThat(live.status==='running'&&live.lease_owner===owner&&new Date(live.lease_until).getTime()>Date.now()&&!live.cancel_requested,'CANCELLED','作业已取消或执行租约已变化。',409);
  }
  async tick():Promise<boolean>{
@@ -289,7 +291,12 @@ export class PlanningService {
     await setup.query('COMMIT');
    }catch(e){await setup.query('ROLLBACK');throw e;}finally{setup.release();}
    let input:any={id:context.id,received_at:context.received_at,timezone:context.timezone,modules:context.modules,record_types:context.record_types,metrics:context.metrics,goals:context.goals,messages:context.messages,answers:context.answers,effective_intent:context.effective_intent,evidence_refs:context.evidence_refs,evidence:context.evidence,records:context.records,task_templates:context.task_templates,tasks:context.tasks,profile_fields:context.profile_fields,summaries:context.summaries};
-   const prompt=STATIC_PLANNING_PROMPT;
+   const purpose=planningPurpose(context.original_text);
+   const prompt=STATIC_PLANNING_PROMPT+'\n'+purposeExamples[purpose];
+   input.records=input.records.map(({id,module_id,record_type_id,occurred_at,values,version,task_ids}:any)=>
+     ({id,module_id,record_type_id,occurred_at,values,version,task_ids}));
+   input.profile_fields=input.profile_fields.map(({id,module_id,key,label,type,kind,unit,options,binding}:any)=>
+     ({id,module_id,key,label,type,kind,unit,options,binding}));
    input=boundedModelInput(input,prompt,this.config.maxInput,context.selected_refs);
    let result=r.detail.gateway_result;
    const preflight=async(candidate:ReturnType<typeof compileDecision>)=>{
@@ -307,11 +314,16 @@ export class PlanningService {
    };
    let prepared:ReturnType<typeof compileDecision>|undefined;
    if(result){
-    try{prepared=await preflight(compileDecision(result.value,context));}
-    catch(e){
-     if(!(e instanceof TaskRuleValidationError)||r.attempts>=this.config.maxAttempts)throw e;
-     input.retry_hint=taskRuleFeedback[e.reason];
-     result=null;
+    let stage:Stage='compile';
+    try{
+     const candidate=compileDecision(result.value,context);
+     stage='preflight';prepared=await preflight(candidate);
+    }catch(e){
+     const info=failureInfo(e,stage,r.attempts,this.config.model);
+     await this.event(this.pool,r.user_id,r.id,'validation.failed',info);
+     if(e instanceof TaskRuleValidationError){const question=missingCriterion(context,e.reason);if(question)throw question;}
+     if(r.attempts>=this.config.maxAttempts||!canRetry(info))throw e;
+     input.retry_hint=repairHint(info);input.validation_feedback=info;result=null;
     }
    }
    while(!result){
@@ -320,40 +332,40 @@ export class PlanningService {
     const estimated=Buffer.byteLength(prompt+j(input),'utf8');requireThat(estimated<=this.config.maxInput,'AI_BUDGET_EXCEEDED','所选上下文过大，请减少模块范围。',409);
     const reserved=await this.pool.connect();try{await reserved.query('BEGIN');await reserved.query('SELECT seq FROM user_sync_clock WHERE user_id=$1 FOR UPDATE',[r.user_id]);
      const live=await this.runRow(r.user_id,r.id,reserved);const permission=await this.preferences(r.user_id,reserved);requireThat(permission.version===context.preferences.version,'AI_NOT_AUTHORIZED','授权已变化，已停止发送旧上下文。',409);requireThat(live.lease_owner===owner&&!live.cancel_requested,'CANCELLED','作业已取消。',409);requireThat(live.attempts<2,'AI_INVALID_OUTPUT','模型尝试次数已用尽。',422);
-     const totals=(await reserved.query("SELECT count(DISTINCT coalesce(parent_id,run_id))::int jobs,coalesce(sum(coalesce(input_tokens,reserved_input)),0)::int input,coalesce(sum(coalesce(output_tokens,reserved_output)),0)::int output,bool_or(run_id=$2) has_run FROM ai_usage WHERE user_id=$1 AND day=(now() AT TIME ZONE 'UTC')::date",[r.user_id,r.id])).rows[0];
-     requireThat((totals.has_run||totals.jobs<this.config.dailyJobs)&&totals.input+estimated<=this.config.dailyInput&&totals.output+this.config.maxOutput<=this.config.dailyOutput,'AI_BUDGET_EXCEEDED','今日模型作业或 token 额度不足。',409);
-     r.attempts=live.attempts+1;await reserved.query('UPDATE ai_runs SET attempts=$3 WHERE user_id=$1 AND id=$2',[r.user_id,r.id,r.attempts]);
-     await reserved.query("INSERT INTO ai_usage(user_id,run_id,attempt,day,reserved_input,reserved_output,provider,model,purpose,parent_id) VALUES($1,$2,$3,(now() AT TIME ZONE 'UTC')::date,$4,$5,'deepseek',$6,$7,$2)",[r.user_id,r.id,r.attempts,estimated,this.config.maxOutput,this.config.model,/记|跑了|体重|吃了|纠正/.test(context.original_text)?'extract':'plan']);await reserved.query('COMMIT');
+     r.attempts=await reserveAttempt(reserved,r.user_id,r.id,r.id,purpose,this.config,estimated,'ai-decision/1.0');
+     await reserved.query('UPDATE ai_runs SET attempts=$3 WHERE user_id=$1 AND id=$2',[r.user_id,r.id,r.attempts]);
+     await reserved.query('COMMIT');
     }catch(e){await reserved.query('ROLLBACK');throw e;}finally{reserved.release();}
     const ms=Math.max(1,Math.min(this.config.attemptMs,new Date(r.deadline_at).getTime()-this.core.now().getTime()));
-    let checkingDomain=false;
+    let stage:Stage='provider';
     try{
      const signal=AbortSignal.any([abort.signal,AbortSignal.timeout(ms)]);
      // Race enforces a deadline even if an injected or faulty adapter ignores AbortSignal.
      let timer:ReturnType<typeof setTimeout>|undefined;
-     try{result=await Promise.race([supplierCall(this.pool,this.gateway,{purpose:/记|跑了|体重|吃了|纠正/.test(context.original_text)?'extract':'plan',instructions:prompt,input},signal,ms,()=>this.authorizeRunContext(r.user_id,r.id,owner,context)),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new DomainError('AI_TIMEOUT','模型调用超时。',503)),ms);})]);}finally{clearTimeout(timer);}
+     try{result=await Promise.race([supplierCall(this.pool,this.gateway,{purpose:purpose,instructions:prompt,input},signal,ms,()=>this.authorizeRunContext(r.user_id,r.id,owner,context)),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new DomainError('AI_TIMEOUT','模型调用超时。',503)),ms);})]);}finally{clearTimeout(timer);}
      await this.pool.query('UPDATE ai_usage SET status=$4,input_tokens=$5,output_tokens=$6,model=$7 WHERE user_id=$1 AND run_id=$2 AND attempt=$3',[r.user_id,r.id,r.attempts,result.usage?'known':'unknown',result.usage?.input??null,result.usage?.output??null,result.model]);
-     // Keep original compiler error retry behavior. Retry only typed task-rule errors
-     // from the additional transactional checks, never infrastructure or authority errors.
+     stage='compile';
      const candidate=compileDecision(result.value,context);
-     checkingDomain=true;
+     stage='preflight';
      prepared=await preflight(candidate);
-     r.detail={...r.detail,gateway_result:result,task_rule_repaired:Boolean(input.retry_hint)};await this.pool.query('UPDATE ai_runs SET detail=$3 WHERE user_id=$1 AND id=$2 AND lease_owner=$4',[r.user_id,r.id,j(r.detail),owner]);
+     r.detail={...r.detail,gateway_result:result,task_rule_repaired:input.validation_feedback?.stage==='preflight'||Boolean(r.detail.task_rule_repaired)};await this.pool.query('UPDATE ai_runs SET detail=$3 WHERE user_id=$1 AND id=$2 AND lease_owner=$4',[r.user_id,r.id,j(r.detail),owner]);
     }catch(e){prepared=undefined;result=null;await this.pool.query("UPDATE ai_usage SET status='unknown' WHERE user_id=$1 AND run_id=$2 AND attempt=$3 AND status='reserved'",[r.user_id,r.id,r.attempts]);
-     if(r.attempts>=2||['AI_AUTH','AI_QUOTA','AI_BAD_REQUEST','AI_NOT_CONFIGURED','AI_NOT_AUTHORIZED','CANCELLED','FEATURE_DISABLED','CLARIFICATION_REQUIRED'].includes((e as any).code))throw e;
-     if(e instanceof TaskRuleValidationError){
-      input.retry_hint=taskRuleFeedback[e.reason];
-     }else{
-      if(checkingDomain)throw e;
-      // Existing compiler/gateway retry. Do not copy raw model replies into the prompt.
-      input.answers=[...context.answers,`上次响应未通过校验（${sanitizeValidationHint(e)}）。请返回符合 JSON Schema 的完整结果，修正引用或字段格式；不要增加动作或权限。`];
+     const info=failureInfo(e,stage,r.attempts,this.config.model);
+     await this.event(this.pool,r.user_id,r.id,'validation.failed',info);
+     if(e instanceof TaskRuleValidationError && r.attempts<this.config.maxAttempts){
+      const question=missingCriterion(context,e.reason);
+      if(question)throw question;
      }
+     if(r.attempts>=this.config.maxAttempts||!canRetry(info))throw e;
+     input.retry_hint=repairHint(info);
+     input.validation_feedback=info;
     }
    }
    requireThat(prepared,'AI_INVALID_OUTPUT','方案未通过预检。');
    if(r.detail.task_rule_repaired)prepared.confirmation_required=true;
    if(prepared.actions.length)await quoteActions(this,r.user_id,r.id,prepared.actions,context,owner);
    const final=await this.pool.connect();try{await final.query('BEGIN');await final.query('SELECT seq FROM user_sync_clock WHERE user_id=$1 FOR UPDATE',[r.user_id]);const live=await this.runRow(r.user_id,r.id,final);requireThat(live.lease_owner===owner&&!live.cancel_requested,'CANCELLED','作业已取消。',409);
+    await this.authorizeRunContext(r.user_id,r.id,owner,context,final);
     const compiled=prepared,decision=compiled.decision;
     if(decision.clarification){const detail={...r.detail,gateway_result:undefined,context_id:undefined,execution_remaining_ms:Math.max(0,new Date(r.deadline_at).getTime()-this.core.now().getTime()),answer:decision.summary,clarification:{question_id:randomUUID(),...decision.clarification}};await this.setState(final,r,'needs_clarification',detail);await final.query('UPDATE ai_runs SET deadline_at=NULL WHERE user_id=$1 AND id=$2',[r.user_id,r.id]);await this.event(final,r.user_id,r.id,'clarification.required',detail.clarification);}
     else if(!decision.actions.length){await this.setState(final,r,'completed',{...r.detail,gateway_result:undefined,answer:decision.summary});}
@@ -369,7 +381,7 @@ export class PlanningService {
   }catch(e){
    const fail=await this.pool.connect();try{await fail.query('BEGIN');await fail.query('SELECT seq FROM user_sync_clock WHERE user_id=$1 FOR UPDATE',[r.user_id]);const live=await this.runRow(r.user_id,r.id,fail);
     if(live.status!=='cancelled'&&live.status!=='completed'&&live.lease_owner===owner){
-     if((e as any).code==='CLARIFICATION_REQUIRED'&&live.attempts<2){const saved=live.detail.context_id?(await fail.query('SELECT context FROM ai_context_snapshots WHERE user_id=$1 AND id=$2',[r.user_id,live.detail.context_id])).rows[0]?.context:null;const options=(saved?.records??[]).slice(0,5).map((record:any,index:number)=>({id:record.id,version:record.version,label:`记录${index+1}：${new Date(record.occurred_at).toISOString().slice(0,10)} ${j(record.values).slice(0,180)}`}));const clarification={question_id:randomUUID(),question:(e as any).message,choices:options.map((v:any)=>v.label),blocking_fields:['source_selection']};await this.setState(fail,live,'needs_clarification',{...live.detail,gateway_result:undefined,context_id:undefined,execution_remaining_ms:Math.max(0,new Date(live.deadline_at).getTime()-this.core.now().getTime()),selection_options:options,clarification});await fail.query('UPDATE ai_runs SET deadline_at=NULL WHERE user_id=$1 AND id=$2',[r.user_id,r.id]);await this.event(fail,r.user_id,r.id,'clarification.required',clarification);}
+     if((e as any).code==='CLARIFICATION_REQUIRED'&&live.attempts<2){const saved=live.detail.context_id?(await fail.query('SELECT context FROM ai_context_snapshots WHERE user_id=$1 AND id=$2',[r.user_id,live.detail.context_id])).rows[0]?.context:null;const options=(e instanceof MissingInput?[]:saved?.records??[]).slice(0,5).map((record:any,index:number)=>({id:record.id,version:record.version,label:`记录${index+1}：${new Date(record.occurred_at).toISOString().slice(0,10)} ${j(record.values).slice(0,180)}`}));const clarification={question_id:randomUUID(),question:(e as any).message,choices:options.map((v:any)=>v.label),blocking_fields:[e instanceof MissingInput?e.field:'source_selection']};await this.setState(fail,live,'needs_clarification',{...live.detail,gateway_result:undefined,context_id:undefined,execution_remaining_ms:Math.max(0,new Date(live.deadline_at).getTime()-this.core.now().getTime()),selection_options:options,clarification});await fail.query('UPDATE ai_runs SET deadline_at=NULL WHERE user_id=$1 AND id=$2',[r.user_id,r.id]);await this.event(fail,r.user_id,r.id,'clarification.required',clarification);}
      else{await this.setState(fail,live,'failed',{...live.detail,gateway_result:undefined,error:error(e)});await this.event(fail,r.user_id,r.id,'run.failed',error(e));}
     }
     await fail.query('COMMIT');
