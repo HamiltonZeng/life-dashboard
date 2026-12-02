@@ -1,6 +1,18 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createPool } from './client.js';
+export function migrationChecksums(sql:string){
+  const lf=sql.replace(/\r\n/g,'\n');
+  const hash=(text:string)=>createHash('sha256').update(text).digest('hex');
+  return [hash(lf),hash(lf.replace(/\n/g,'\r\n'))];
+}
+export async function sameMigration(a:{name:string;checksum:string},b:{name:string;checksum:string}){
+  if(a.name!==b.name)return false;
+  if(a.checksum===b.checksum)return true;
+  if(!/^\d{4}_[a-z0-9_]+\.sql$/.test(a.name))return false;
+  const hashes=migrationChecksums(await readFile(new URL('../migrations/'+a.name,import.meta.url),'utf8'));
+  return hashes.includes(a.checksum)&&hashes.includes(b.checksum);
+}
 export async function migrate(pool = createPool()) {
   const c = await pool.connect();
   try {
@@ -10,10 +22,11 @@ export async function migrate(pool = createPool()) {
     const root = new URL('../migrations/', import.meta.url);
     for (const name of (await readdir(root)).filter(n=>n.endsWith('.sql')).sort()) {
       const sql = await readFile(new URL(name, root), 'utf8');
-      const checksum = createHash('sha256').update(sql).digest('hex');
+      const checksums=migrationChecksums(sql);
+      const checksum=checksums[0];
       const existing = await c.query('SELECT checksum FROM schema_migrations WHERE name=$1', [name]);
       if (existing.rows.length) {
-        if (existing.rows[0].checksum !== checksum) throw new Error(`Migration changed after application: ${name}`);
+        if (!checksums.includes(existing.rows[0].checksum)) throw new Error(`Migration changed after application: ${name}`);
         continue;
       }
       await c.query(sql);

@@ -160,7 +160,7 @@ export interface AppState {
         defaultTaskIds: string[];
         fromTaskId?: string;
       }
-    | { kind: 'record-detail'; recordId: string }
+    | { kind: 'record-detail'; recordId: string; sourceVersion?:number }
     | { kind: 'create-metric'; defaultModuleId: string | null }
     | { kind: 'metric-detail'; metricId: string }
     | { kind: 'create-achievement'; defaultModuleId: string | null }
@@ -325,7 +325,7 @@ export function createInitialState(): AppState {
       },
       settings: {
         moduleId: null,
-        subTab: 'modules',
+        subTab: 'profile',
         selectedId: null,
         scrollY: 0
       }
@@ -381,6 +381,8 @@ export function parseRouteFromLocation(pathname: string): PanelRoute {
     clean === '/metrics' ||
     clean === '/achievements' ||
     clean === '/records' ||
+    clean === '/reports' ||
+    clean === '/review' ||
     clean === '/settings'
   ) {
     return clean;

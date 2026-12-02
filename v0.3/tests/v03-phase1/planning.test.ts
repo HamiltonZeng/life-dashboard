@@ -136,8 +136,8 @@ test('R1 static system prompt, INVALID_REFERENCE retry with sanitized hint, AI_B
   assert.equal(prompts[0],prompts[1]);
   assert.ok(prompts[0].includes('00000000-0000-0000-0000-000000000000'));
   assert.ok(!prompts[0].includes(seenInputs[0].id));
-  assert.equal(seenInputs[1].answers.length,1);
-  assert.match(seenInputs[1].answers[0],/INVALID_REFERENCE/);
+  assert.deepEqual(seenInputs[1].answers,[]);
+  assert.equal(seenInputs[1].validation_feedback.reason,'INVALID_REFERENCE');
 
   const b=await f.send();await f.service.tick();
   assert.equal(prompts[2],prompts[0]);
@@ -151,11 +151,11 @@ test('R1 static system prompt, INVALID_REFERENCE retry with sanitized hint, AI_B
   const turnD=await f.ok('GET','ai/runs/'+d.run_id);
   assert.equal(turnD.status,'completed',JSON.stringify(turnD));
   assert.equal(leakCalls,2);
-  assert.ok(!leakInputs[1].answers[0].includes('secret_tok_123'));
-  assert.ok(!leakInputs[1].answers[0].includes('sk-abc123456789'));
-  assert.ok(leakInputs[1].answers[0].includes('Bearer [REDACTED]'));
-  assert.ok(leakInputs[1].answers[0].includes('sk-[REDACTED]'));
-  assert.ok(leakInputs[1].answers[0].length<380);
+  assert.deepEqual(leakInputs[1].answers,[]);
+  assert.doesNotMatch(JSON.stringify(leakInputs[1]),/secret_tok_123|sk-abc123456789/);
+  assert.equal(leakInputs[1].validation_feedback.reason,'AI_INVALID_OUTPUT');
+  assert.equal(leakInputs[1].validation_feedback.stage,'provider');
+  assert.ok(leakInputs[1].retry_hint.length<380);
 
   let badCalls=0;
   const badGateway={generate:async()=>{badCalls++;throw new DomainError('AI_BAD_REQUEST','bad model',422);}};

@@ -185,7 +185,7 @@ export const SUBMISSION_STATE_META: Record<
   saved_local: {
     label: '已保存本机草稿',
     tone: 'info',
-    description: '输入已保存在当前浏览器本机草稿，刷新页面可恢复，尚未提交至服务器'
+    description: '草稿只存在这台设备，刷新后可继续填写。'
   },
   submitting: {
     label: '等待服务器确认',
@@ -195,7 +195,7 @@ export const SUBMISSION_STATE_META: Record<
   unknown_network: {
     label: '网络结果未知（待重试）',
     tone: 'warning',
-    description: '网络中断或超时，未收到服务器回执；直接点击重试将沿用同一 operation_id 与完整载荷，避免重复记账'
+    description: '尚未收到服务器回执。查询上次提交会沿用同一笔请求。'
   },
   confirmed_server: {
     label: '服务器已确认',

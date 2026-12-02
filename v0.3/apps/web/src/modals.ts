@@ -666,10 +666,18 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
 
   if (modal.kind === 'record-detail') {
     const r = data.records.find(x => x.id === modal.recordId);
-    if (!r) return '';
+    const history = `<section data-record-history="${escapeHtml(modal.recordId)}" data-source-version="${modal.sourceVersion??0}" aria-live="polite">正在读取修订…</section>`;
+    if (!r) return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop"><div class="ld-modal" id="ld-modal-record-detail"><h2>来源记录</h2>${history}<button class="ld-btn" data-action="close-modal">关闭</button></div></div>`;
     const mod = findModule(data, r.module_id);
     const tpl = findTemplate(data, r.record_type_id);
     const linkedTasks = data.tasks.filter(t => r.task_ids.includes(t.id));
+    const awards = data.achievement_awards.filter(a=>a.evidence.source_record_ids.includes(r.id)||a.original_evidence.source_record_ids.includes(r.id)).map(a=>
+      `<button class="ld-btn" data-action="home-achievement-detail" data-achievement-id="${escapeHtml(a.achievement_id)}">${escapeHtml(data.achievement_definitions.find(d=>d.id===a.achievement_id)?.definition.name??'成就')} · ${a.state==='unlocked'?'已达成':'待复核'}</button>`);
+    for(const series of state.achievementSeries??[])for(const milestone of series.milestones){
+      const award=milestone.award;
+      if(award && [award.evidence,award.original_evidence].some(e=>e.source_record_ids.includes(r.id)))
+        awards.push(`<button class="ld-btn" data-action="home-achievement-detail" data-series-id="${escapeHtml(series.id)}">${escapeHtml(milestone.label)} · ${award.state==='unlocked'?'已达成':'待复核'}</button>`);
+    }
 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <div class="ld-modal" id="ld-modal-record-detail">
@@ -707,9 +715,14 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
             ${
               linkedTasks.length === 0
                 ? '<span class="ld-card-meta">无关联任务</span>'
-                : linkedTasks.map(t => `<span class="ld-badge" style="margin:2px;">${escapeHtml(t.definition.title)}</span>`).join(' ')
+                : linkedTasks.map(t => `<button class="ld-btn ld-btn-sm" data-action="open-task-detail" data-task-id="${escapeHtml(t.id)}">${escapeHtml(t.definition.title)}</button>`).join(' ')
             }
           </div>
+          ${history}
+          <section><h3>受影响的数值与成就</h3>
+            ${data.metrics.filter(m=>m.computed?.source_record_ids.includes(r.id)).map(m=>`<button class="ld-btn" data-action="open-metric-detail" data-metric-id="${escapeHtml(m.id)}">${escapeHtml(m.definition.name)}</button>`).join('') || '<span>暂无数值引用。 </span>'}
+            ${awards.join('') || '<span>暂无成就引用。</span>'}
+          </section>
           <div class="ld-card-meta" style="color:var(--ld-warning);">
             提示：软删除该记录后，服务端会在同一事务内保留历史审计快照，并重新计算关联任务、统计数值与已授予成就（若失去唯一完成依据将标记为「待复核」）。
           </div>

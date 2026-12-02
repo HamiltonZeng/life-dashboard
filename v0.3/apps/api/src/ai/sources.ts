@@ -2,7 +2,9 @@ import {DateTime} from 'luxon';
 import {verifiedQuantity} from './quantity-source.js';
 import {requireThat} from '../../../../packages/domain/src/index.js';
 import {digest} from '../../../../packages/ai/src/v03/compiler.js';
-export function explicitFact(text:string){return !/[“”「」『』"`？?]|(?:打算|计划|明天|后天|如果|假如|例如|听说|能否|是否|怎么|如何|预计|准备|将要|不要|先不|只看|预览)/.test(text)&&/(?:记一下|记录|记下|保存|跑了|吃了|喝了|学了|完成了|体重|今天|昨天|刚刚)/.test(text);}
+export function explicitFact(text:string){
+ if(/预览/.test(text)&&!/(?:跑了|吃了|喝了|学了|完成了|实际|实测)/.test(text))return false;
+ return !/[“”「」『』"`？?]|(?:打算|计划|明天|后天|如果|假如|例如|听说|能否|是否|怎么|如何|预计|准备|将要|不要|先不|只看)/.test(text)&&/(?:记一下|记录|记下|保存|跑了|吃了|喝了|学了|完成了|体重|今天|昨天|刚刚)/.test(text);}
 export function verifyValue(value:any,p:any,context:any,field?:any){
  const source=context.evidence?.find((e:any)=>e.ref===p.evidence_ref);requireThat(source,'INVALID_REFERENCE','字段来源不存在。');
  requireThat(typeof p.quote==='string'&&p.quote.trim().length>0&&source.text.includes(p.quote),'INVALID_PROVENANCE','字段原文无法定位。');

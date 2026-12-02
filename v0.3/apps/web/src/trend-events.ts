@@ -102,8 +102,10 @@ export async function handleTrendEvent(action:string|null,target:HTMLElement,ctx
       const metricId = target.getAttribute('data-metric-id') ?? '';
       const bucketKey = target.getAttribute('data-point-key') ?? '';
       const m = data.metrics.find(x => x.id === metricId);
-      const trend = state.metricTrends[metricId];
-      const bucket = trend?.buckets.find(b => `${b.start_date}..${b.end_date}` === (bucketKey||state.metricTrendControls[metricId]?.selectedPointKey)) ?? trend?.buckets.at(-1);
+      const trend = target.closest('[data-home-trend-card]')
+        ? state.home?.trends?.find(entry => entry.pin.metric_id === metricId)?.result
+        : state.metricTrends[metricId];
+      const bucket = trend?.buckets.find(b => `${b.start_date}..${b.end_date}` === bucketKey);
       if (!m || !bucket) return true;
       saveCurrentScroll();
       state.returnContext = {
@@ -112,6 +114,9 @@ export async function handleTrendEvent(action:string|null,target:HTMLElement,ctx
         savedFilter: { ...state.panels.metrics },
         label: `来自数值趋势「${m.definition.name} · ${bucket.start_date} ~ ${bucket.end_date}」的来源记录`
       };
+      state.panels.records.subTab = 'list';
+      state.panels.records.recordStatus = 'all';
+      state.panels.records.recordTaskId = null;
       state.panels.records.moduleId = m.module_id;
       state.panels.records.recordTemplateId = m.record_type_id;
       state.panels.records.sourceRecordIds = [...bucket.source_record_ids];

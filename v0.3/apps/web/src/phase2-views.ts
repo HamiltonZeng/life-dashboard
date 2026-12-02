@@ -535,6 +535,8 @@ export function renderAchievementSeriesList(state: AppState, data: BootstrapData
           const tpl = data.record_types.find(rt => rt.id === s.record_type_id);
           const unlockedCount = s.milestones.filter(m => m.award?.state === 'unlocked').length;
           const reviewCount = s.milestones.filter(m => m.award?.state === 'needs_review').length;
+          const next=s.milestones.find(m=>m.award?.state!=='unlocked');
+          const last=s.milestones.map(m=>m.award?.unlocked_at).filter((v):v is string=>Boolean(v)).sort().at(-1);
           const aggLabel =
             s.definition.aggregation === 'distinct_days'
               ? '不同自然日天数 (distinct_days)'
@@ -555,6 +557,8 @@ export function renderAchievementSeriesList(state: AppState, data: BootstrapData
             <div>
               <h4 class="ld-card-title">${escapeHtml(s.definition.name)}</h4>
               <div class="ld-card-meta" style="margin-top:4px;">
+                ${next && s.progress.value!=null ? `<span>距「${escapeHtml(next.label)}」还差 ${escapeHtml(String(Math.max(0,Number((Number(next.threshold)-Number(s.progress.value)).toPrecision(12)))))} ${escapeHtml(s.definition.unit)}</span>` : ''}
+                ${last?`<span>最近解锁 ${escapeHtml(new Date(last).toLocaleDateString('zh-CN',{timeZone:s.definition.timezone}))}</span>`:''}
                 <span>当前真实累计进度：<strong>${escapeHtml(s.progress.value)} ${escapeHtml(s.definition.unit)}</strong></span>
                 <span>· 来源记录：<strong>${s.progress.source_record_ids.length} 条</strong></span>
                 <span>· 覆盖不同自然日：<strong>${s.progress.distinct_dates.length} 天</strong></span>
@@ -633,12 +637,13 @@ export function buildLocalFallbackTrend(
 
 export function renderTrendSvgChart(
   trend: MetricTrendData,
-  selectedPointKey: string | null = null
+  selectedPointKey: string | null = null,
+  compact = false
 ): string {
   const buckets = trend.buckets;
-  const width = 640;
-  const height = 180;
-  const padLeft = 44;
+  const width = compact ? 300 : 640;
+  const height = compact ? 132 : 180;
+  const padLeft = compact ? 30 : 44;
   const padRight = 20;
   const padTop = 20;
   const padBottom = 32;
@@ -693,13 +698,15 @@ export function renderTrendSvgChart(
       if (b.value === null || b.value === undefined) {
         const cy = (padTop + plotH / 2).toFixed(1);
         return `<g class="ld-trend-point is-null" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: 暂无数据 (null)" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-null="true">
+          <circle cx="${cx}" cy="${cy}" r="12" fill="transparent" pointer-events="all" />
           <circle cx="${cx}" cy="${cy}" r="${isSelected ? '5.5' : '4'}" fill="var(--ld-bg-card)" stroke="var(--ld-text-muted)" stroke-dasharray="2,2" stroke-width="1.5" />
         </g>`;
       }
       const n = Number(b.value);
       const cy = yOf(Number.isFinite(n) ? n : 0).toFixed(1);
       return `<g class="ld-trend-point" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: 显示值 ${escapeHtml(String(b.display_value))} ${escapeHtml(trend.unit)}（未舍入原值 ${escapeHtml(String(b.value))}）" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-value="${escapeHtml(String(b.value))}" data-point-display="${escapeHtml(String(b.display_value))}">
-        <circle cx="${cx}" cy="${cy}" r="${isSelected ? '6.5' : '4.5'}" fill="${b.incomplete ? 'var(--ld-warning)' : 'var(--ld-accent)'}" stroke="var(--ld-bg-card)" stroke-width="2" />
+        <circle cx="${cx}" cy="${cy}" r="12" fill="transparent" pointer-events="all" />
+          <circle cx="${cx}" cy="${cy}" r="${isSelected ? '6.5' : '4.5'}" fill="${b.incomplete ? 'var(--ld-warning)' : 'var(--ld-accent)'}" stroke="var(--ld-bg-card)" stroke-width="2" />
       </g>`;
     })
     .join('');
@@ -708,7 +715,7 @@ export function renderTrendSvgChart(
     buckets.find(b => `${b.start_date}..${b.end_date}` === selectedPointKey) ??
     buckets[buckets.length - 1];
 
-  const tooltipHtml = selectedBucket
+  const detailTooltip = selectedBucket
     ? `<div class="ld-trend-tooltip" data-trend-point-detail="${escapeHtml(`${selectedBucket.start_date}..${selectedBucket.end_date}`)}">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <div>
@@ -735,14 +742,25 @@ export function renderTrendSvgChart(
       </div>`
     : '';
 
+  let tooltipHtml = detailTooltip;
+  if (compact && selectedBucket) {
+    const b = selectedBucket;
+    const day = b.start_date === b.end_date ? b.start_date : b.start_date + ' 至 ' + b.end_date;
+    const value = b.display_value === null ? '暂无数据' : b.display_value + ' ' + trend.unit;
+    tooltipHtml = `<div class="ld-trend-tooltip" data-trend-point-detail="${escapeHtml(b.start_date + '..' + b.end_date)}">
+      <strong>${escapeHtml(day)} · ${escapeHtml(value)}</strong>
+      <span>${b.incomplete ? '本期进行中 · ' : ''}${b.source_record_ids.length} 条来源记录</span>
+      ${b.source_record_ids.length ? `<button type="button" class="ld-btn ld-btn-sm" data-action="trend-bucket-sources" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(b.start_date + '..' + b.end_date)}">查看来源记录</button>` : ''}
+    </div>`;
+  }
   return `<div class="ld-trend-chart-wrap" data-trend-chart="${escapeHtml(trend.metric_id)}" data-trend-range="${escapeHtml(trend.range)}" data-trend-grain="${escapeHtml(trend.grain)}">
-    <svg class="ld-trend-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="数值趋势折线图 (${escapeHtml(trend.start_date)} 至 ${escapeHtml(trend.end_date)})">
+    <svg class="ld-trend-svg" viewBox="0 0 ${width} ${height}" role="group" aria-label="数值趋势折线图 (${escapeHtml(trend.start_date)} 至 ${escapeHtml(trend.end_date)})">
       <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="var(--ld-border-strong)" stroke-width="1" />
       <line x1="${padLeft}" y1="${padTop + plotH}" x2="${padLeft + plotW}" y2="${padTop + plotH}" stroke="var(--ld-border-strong)" stroke-width="1" />
-      <text x="${padLeft - 6}" y="${padTop + 10}" text-anchor="end" fill="var(--ld-text-muted)" font-size="10">${escapeHtml(String(maxVal))}</text>
-      <text x="${padLeft - 6}" y="${padTop + plotH}" text-anchor="end" fill="var(--ld-text-muted)" font-size="10">${escapeHtml(String(minVal))}</text>
-      <text x="${padLeft}" y="${height - 8}" text-anchor="start" fill="var(--ld-text-muted)" font-size="10">${escapeHtml(trend.start_date)}</text>
-      <text x="${padLeft + plotW}" y="${height - 8}" text-anchor="end" fill="var(--ld-text-muted)" font-size="10">${escapeHtml(trend.end_date)}</text>
+      <text x="${padLeft - 6}" y="${padTop + 10}" text-anchor="end" fill="var(--ld-text-muted)" font-size="${compact ? 13 : 10}">${escapeHtml(String(maxVal))}</text>
+      <text x="${padLeft - 6}" y="${padTop + plotH}" text-anchor="end" fill="var(--ld-text-muted)" font-size="${compact ? 13 : 10}">${escapeHtml(String(minVal))}</text>
+      <text x="${padLeft}" y="${height - 8}" text-anchor="start" fill="var(--ld-text-muted)" font-size="${compact ? 13 : 10}">${escapeHtml(trend.start_date)}</text>
+      <text x="${padLeft + plotW}" y="${height - 8}" text-anchor="end" fill="var(--ld-text-muted)" font-size="${compact ? 13 : 10}">${escapeHtml(trend.end_date)}</text>
       ${polylinesSvg}
       ${pointsSvg}
     </svg>
@@ -772,15 +790,15 @@ export function renderMetricTrendSection(
     return `<article class="ld-card" data-home-trend-card="${escapeHtml(metricId)}">
       <div class="ld-card-top">
         <div>
-          <h4 class="ld-card-title">${escapeHtml(metric?.definition.name ?? '固定趋势图')} · ${escapeHtml(TREND_RANGE_META[trend.range]?.shortLabel ?? trend.range)} (${escapeHtml(trend.grain)})</h4>
-          <p class="ld-panel-subtitle">覆盖率：有效 ${trend.coverage.valid_days} / 应有 ${trend.coverage.expected_days} 天（纳入计算 ${trend.coverage.included_days} 天）· 单位：${escapeHtml(trend.unit)}</p>
+          <h4 class="ld-card-title">${escapeHtml(metric?.definition.name ?? '固定趋势图')} · ${escapeHtml(TREND_RANGE_META[trend.range]?.shortLabel ?? trend.range)}</h4>
+          <p class="ld-panel-subtitle">${trend.coverage.expected_days} 天中有 ${trend.coverage.valid_days} 天有数据 · 单位为${escapeHtml(trend.unit)}</p>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="ld-btn ld-btn-sm" data-action="home-metric-detail" data-metric-id="${escapeHtml(metricId)}">查看趋势详情</button>
           <button type="button" class="ld-btn ld-btn-sm" data-action="trend-toggle-pin" data-metric-id="${escapeHtml(metricId)}">取消固定趋势</button>
         </div>
       </div>
-      ${renderTrendSvgChart(trend, ctrl.selectedPointKey)}
+      ${renderTrendSvgChart(trend, ctrl.selectedPointKey, true)}
     </article>`;
   }
 

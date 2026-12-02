@@ -1,3 +1,4 @@
+import {sameMigration} from './migrate.js';
 import { createHash } from 'node:crypto';
 import type pg from 'pg';
 import { CONTRACT_VERSION } from '../../contracts/src/index.js';
@@ -149,7 +150,20 @@ export function backupChecksum(backup: Omit<UserDataBackup, 'checksum'>): string
   return createHash('sha256').update(canonicalJson(backup)).digest('hex');
 }
 
-const SELECT_LIST = (spec: BackupTableSpec) => spec.columns.join(',');
+// A PostgreSQL DATE has no time zone; export its ISO calendar representation.
+const calendarDay=(table:string,column:string)=>column==='day' && (table==='ai_usage'||table==='daily_statistics');
+const SELECT_LIST = (spec: BackupTableSpec) => spec.columns.map(col=>calendarDay(spec.name,col)?'day::text AS day':col).join(',');
+export function restoreCalendarDay(value:unknown,sourceTimezone?:string):unknown{
+  if(typeof value!=='string'||/^\d{4}-\d{2}-\d{2}$/.test(value))return value;
+  if(/^\d{4}-\d{2}-\d{2}T00:00:00(?:\.000)?Z$/.test(value))return value.slice(0,10);
+  const instant=new Date(value);
+  for(const timeZone of sourceTimezone?[sourceTimezone]:[Intl.DateTimeFormat().resolvedOptions().timeZone,'Asia/Shanghai']){
+    const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(instant);
+    const component=(name:string)=>parts.find(p=>p.type===name)?.value;
+    if(component('hour')==='00'&&component('minute')==='00'&&component('second')==='00')return `${component('year')}-${component('month')}-${component('day')}`;
+  }
+  throw new BackupError('LEGACY_DATE_TIMEZONE','旧备份的日期含时区，请用 --legacy-date-timezone 指定原服务时区。');
+}
 
 /** Convert driver values into stable JSON values before checksumming/serialising. */
 function serializeRow(row: Record<string, unknown>): Record<string, unknown> {
@@ -249,17 +263,19 @@ export interface RestoreResult {
  * Restore a validated backup into an empty, migrated database in one transaction.
  * A checksum/migration/count/FK failure rolls everything back.
  */
-export async function restoreUserData(pool: pg.Pool, raw: unknown): Promise<RestoreResult> {
+export async function restoreUserData(pool: pg.Pool, raw: unknown, sourceTimezone?:string): Promise<RestoreResult> {
   const backup = validateBackup(raw);
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
     await c.query('SELECT pg_advisory_xact_lock(11201803)');
     const targetMigrations = (await c.query('SELECT name,checksum FROM schema_migrations ORDER BY name')).rows;
-    const expectedMigrations = backup.migrations.map(m => `${m.name}:${m.checksum}`).join('|');
-    const actualMigrations = targetMigrations.map(m => `${m.name}:${m.checksum}`).join('|');
-    const compatible=backup.schema_version<3 && targetMigrations.slice(0,backup.migrations.length).map(m=>`${m.name}:${m.checksum}`).join('|')===expectedMigrations && targetMigrations.slice(backup.migrations.length).every(m=>['0005_v03_planning.sql','0006_v03_workflows.sql','0007_v03_schedule_identity.sql'].includes(m.name));
-    if (expectedMigrations !== actualMigrations && !compatible) {
+    const prefix=backup.migrations.length<=targetMigrations.length && (await Promise.all(
+      backup.migrations.map((m,i)=>sameMigration(m,targetMigrations[i])))).every(Boolean);
+    const additions=targetMigrations.slice(backup.migrations.length);
+    const compatible=prefix && (!additions.length || (backup.schema_version<3 &&
+      additions.every(m=>['0005_v03_planning.sql','0006_v03_workflows.sql','0007_v03_schedule_identity.sql'].includes(m.name))));
+    if (!compatible) {
       throw new BackupError('MIGRATION_MISMATCH', 'Target database schema migrations do not match the backup; run migrations from the same version before restoring');
     }
     const existing = (await c.query('SELECT count(*)::int AS n FROM users')).rows[0].n as number;
@@ -271,6 +287,7 @@ export async function restoreUserData(pool: pg.Pool, raw: unknown): Promise<Rest
       for (const row of backup.data[spec.name]) {
         const values = spec.columns.map(col => {
           const value = row[col];
+          if(calendarDay(spec.name,col))return restoreCalendarDay(value,sourceTimezone);
           return (spec.json as readonly string[]).includes(col) && (value !== null || (spec.name==='profile_fields' && col==='value')) && value !== undefined ? JSON.stringify(value) : value;
         });
         const placeholders = spec.columns.map((_, i) => `$${i + 1}`).join(',');

@@ -1,0 +1,24 @@
+FROM node:24-bookworm-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5 AS build
+WORKDIR /workspace
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/ui/package.json ./packages/ui/package.json
+RUN corepack pnpm install --frozen-lockfile
+COPY . .
+RUN node scripts/build-web.mjs
+
+FROM postgres:18-bookworm@sha256:afc7e2d441324c0388fa80c3d24f733b4194a4eb7f47dd8ee2b08eb1a24a647c
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
+WORKDIR /workspace
+COPY --from=build /workspace/ /workspace/
+ENV DATABASE_HOST=127.0.0.1 DATABASE_NAME=life_dashboard_v03 DATABASE_USER=life_dashboard \
+    POSTGRES_USER=life_dashboard POSTGRES_DB=life_dashboard_v03 \
+    PORT=3001 WEB_HOST=0.0.0.0 WEB_PORT=8080 API_PROXY_TARGET=http://127.0.0.1:3001 \
+    API_HOST=127.0.0.1 APP_ORIGIN=http://127.0.0.1:18385 APP_PROFILE=mvp COREPACK_ENABLE_NETWORK=0 \
+    XDG_CACHE_HOME=/workspace/.runtime/cache TMPDIR=/tmp TZ=Asia/Shanghai
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
+    CMD node infra/compact/health.mjs
+ENTRYPOINT ["node", "infra/compact/local-entrypoint.mjs"]

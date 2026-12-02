@@ -21,6 +21,8 @@
     "test:phase1:browser": "sh scripts/verify-phase1-browser.sh",
     "test:phase2": "sh scripts/verify-phase2.sh",
     "test:phase2:browser": "sh scripts/verify-phase2-browser.sh",
+    "benchmark:v04": "tsx scripts/benchmark-v04.ts",
+    "test:v05:browser": "tsx tests/v04/browser.ts",
     "test:real-api": "node_modules/.bin/tsx scripts/real-api-phase2.ts"
   },
   "dependencies": {
@@ -40,5 +42,5 @@
     "tsx": "4.20.6",
     "typescript": "5.9.3"
   },
-  "version": "0.3.0-phase2"
+  "version": "0.5.0"
 }

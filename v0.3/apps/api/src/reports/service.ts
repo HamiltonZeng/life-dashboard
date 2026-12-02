@@ -1,3 +1,4 @@
+import {PROMPT_VERSION} from '../../../../packages/ai/src/v03/harness.js';
 import {randomUUID,randomBytes} from 'node:crypto';
 import type {Client} from '../../../../packages/db/src/client.js';
 import {requireThat,DomainError} from '../../../../packages/domain/src/index.js';
@@ -27,7 +28,7 @@ export class ReportsService {
   if(previous&&!body.force_new_revision&&!previous.outdated&&snapshotDataHash(previous.facts)===snapshotDataHash(facts)&&!['failed'].includes(previous.status))return this.jobView(report.id,previous.revision,previous.job_id,previous.status);
   const revision=(previous?.revision??0)+1,job=randomUUID(),empty=facts.coverage.source_count===0&&facts.facts.find((f:any)=>f.fact_id==='wallet_net')?.value==='0'&&facts.facts.filter((f:any)=>f.fact_id.startsWith('tasks_')).every((f:any)=>f.value==='0');
   const narrative=empty?{schema_version:'report-narrative/1.0',snapshot_id:facts.snapshot_id,summary:'本周期暂无记录。可以先记录实际发生的活动，再生成报告。',selected_fact_ids:[],highlights:[],concerns:[],suggestions:[],limitations:['空报告不调用模型。']}:null;
-  await c.query('INSERT INTO report_revisions(user_id,report_id,revision,status,facts,narrative,published_at) VALUES($1,$2,$3,$4,$5,$6,$7)',[user,report.id,revision,empty?'ready':'queued',j(facts),narrative?j(narrative):null,empty?this.planning.core.now():null]);
+  await c.query('INSERT INTO report_revisions(user_id,report_id,revision,status,facts,narrative,published_at,prompt_version) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[user,report.id,revision,empty?'ready':'queued',j(facts),narrative?j(narrative):null,empty?this.planning.core.now():null,PROMPT_VERSION]);
   await c.query('INSERT INTO report_jobs(user_id,id,report_id,revision,parent_id,status,schedule_kind,schedule_version,logical_due_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[user,job,report.id,revision,parent,empty?'ready':'queued',schedule?.kind??null,schedule?.version??null,schedule?.key??null]);
   await c.query('UPDATE reports SET version=$3 WHERE user_id=$1 AND id=$2',[user,report.id,revision]);
   return this.jobView(report.id,revision,job,empty?'ready':'queued');
