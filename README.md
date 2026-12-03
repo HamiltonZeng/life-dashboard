@@ -9,6 +9,7 @@
 - [前端界面设计稿（桌面、手机与交互状态）](design/v0.5/前端界面设计稿.md)
 - [开发与运维交接](design/v0.5/开发与运维交接.md)
 - [离线验收与基线对照](log/v0.5/验收结果.json)
+- [参赛演讲 PPT](design/competition/人生面板-参赛演讲.pptx)（[演讲与答辩交接](design/competition/参赛演讲交接.md)）
 
 ## 规划与历史进展
 
