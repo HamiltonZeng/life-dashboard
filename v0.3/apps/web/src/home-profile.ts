@@ -18,6 +18,7 @@ import {
   renderColorSwatchBadge,
   renderMetricTrendSection,
   renderPanelAiContextBar,
+  renderPeriodicTaskStatus,
   renderTaskRewardPill,
   renderWalletSummaryCard
 } from './phase2-views.js';
@@ -300,6 +301,7 @@ export function renderHomePanel(
   const pinnedTaskIds = prefs.pinned_task_ids ?? [];
   const displayedMetrics: MetricRow[] = home.metrics.slice(0, 4);
   const displayedTasks: TaskRow[] = home.tasks;
+  const periodicStatus = renderPeriodicTaskStatus(state);
   const displayedAchievements: HomeAchievementRow[] = home.recent_achievements.slice(0, 3);
 
   const warningsBanner =
@@ -570,12 +572,13 @@ export function renderHomePanel(
           <section class="ld-card" id="ld-home-tasks" data-home-section="tasks">
             <div class="ld-card-top">
               <div>
-                <h3 class="ld-card-title">今日与固定任务 (${home.tasks.length})</h3>
+                <h3 class="ld-card-title">今日与固定任务${periodicStatus && !displayedTasks.length ? '' : ` (${displayedTasks.length})`}</h3>
                 <p class="ld-panel-subtitle">${escapeHtml(getTodayInZone(profile.timezone))} · 含已固定的任务</p>
               </div>
               <button type="button" class="ld-btn ld-btn-sm" data-action="nav-route" data-route="/tasks">查看全部</button>
             </div>
-            ${tasksHtml}
+            ${periodicStatus}
+            ${displayedTasks.length || !periodicStatus ? tasksHtml : ''}
           </section>
           <section class="ld-card" id="ld-home-recent" aria-labelledby="ld-recent-title">
             <div class="ld-card-top"><h2 class="ld-card-title" id="ld-recent-title">最近记录</h2>

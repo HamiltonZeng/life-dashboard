@@ -135,6 +135,12 @@ export interface TaskTemplateInput {
   rule: TaskRule | null;
   color?: TaskColor;
   due_at?: string | null;
+  schedule?: {
+    active_from: string;
+    active_until: string | null;
+    weekdays: number[] | null;
+    preferred_local_time: string | null;
+  };
 }
 
 export interface TaskTemplatePatch {

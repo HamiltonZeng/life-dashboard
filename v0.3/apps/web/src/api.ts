@@ -193,13 +193,16 @@ export function validateMutationReceipt(
     const expectedTemplateId = (body as any)?.id ?? cleanPath.split('/')[2];
     const tpl = data?.template;
     const inst = data?.instance;
+    const scheduledWithoutInstance = tpl?.current_instance_id === null &&
+      typeof tpl?.definition?.schedule?.active_from === 'string' &&
+      tpl.definition.schedule.active_from === (body as TaskTemplateInput)?.schedule?.active_from;
     if (
       !tpl ||
       typeof tpl.id !== 'string' ||
       !Number.isInteger(tpl.version) ||
       tpl.version < 1 ||
       (expectedTemplateId && tpl.id !== expectedTemplateId) ||
-      (method==='POST'?!validInstance(inst,tpl?.id):inst!==null&&!validInstance(inst,tpl?.id))
+      (inst === null ? method === 'POST' && !scheduledWithoutInstance : !validInstance(inst, tpl?.id))
     ) {
       throw new ApiClientError(0, {
         code: 'BAD_RECEIPT',
@@ -656,8 +659,8 @@ export const api = {
   createTaskTemplate(
     input: Omit<TaskTemplateInput, 'id'> & { id?: string },
     idempotencyKey?: string
-  ): Promise<{ template: TaskTemplateRow; instance: TaskRow }> {
-    return request<{ template: TaskTemplateRow; instance: TaskRow }>(
+  ): Promise<{ template: TaskTemplateRow; instance: TaskRow | null }> {
+    return request<{ template: TaskTemplateRow; instance: TaskRow | null }>(
       'POST',
       '/task-templates',
       {

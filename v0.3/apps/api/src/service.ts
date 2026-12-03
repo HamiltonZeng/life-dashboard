@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { sql } from 'drizzle-orm';
 import { createDb, type Client } from '../../../packages/db/src/client.js';
 import { activeMetrics } from '../../../packages/db/src/references.js';
-import {executeTasks,recomputeTasks,instanceView,instanceViews} from './phase2-tasks.js';
+import {executeTasks,recomputeTasks,instanceView,instanceViews,replayMaterialization} from './phase2-tasks.js';
 import {createSeries,recomputeSeries} from './phase2-achievements.js';
 import { readProfile, readPreferences, executeConfiguration, readHome } from './user-home.js';
 import * as contract from '../../../packages/contracts/src/index.js';
@@ -50,7 +50,9 @@ export class Service {
       const receipt = (await c.query('SELECT * FROM mutation_receipts WHERE user_id=$1 AND operation_id=$2',[user,operation])).rows[0];
       if (receipt) {
         requireThat(receipt.request_hash === digest, 'IDEMPOTENCY_MISMATCH', 'Operation ID was already used for another command',409);
-        await c.query('COMMIT'); return receipt.response;
+        const response = method === 'POST' && path === 'task-instances/materialize'
+          ? replayMaterialization(receipt.response, operation, body) : receipt.response;
+        await c.query('COMMIT'); return response;
       }
       const before=(await c.query('SELECT seq FROM user_sync_clock WHERE user_id=$1',[user])).rows[0].seq;
       const result = await this.executeInTransaction(c,user,method,path,body);

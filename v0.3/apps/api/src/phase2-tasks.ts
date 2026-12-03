@@ -56,6 +56,40 @@ export async function instanceViews(c:Client,user:string,ids?:string[]){
  return rows.map(({details,...t})=>taskView(t,details,qs.get(t.id),nets.get(t.id)??'0'));
 }
 export async function instanceView(c:Client,user:string,id:string){const row=(await instanceViews(c,user,[id]))[0];requireThat(row,'NOT_FOUND','Task not found',404);return row;}
+
+// Older receipts kept one flag per requested template, including false for each skipped template.
+export function replayMaterialization(response: any, operation: string, body: unknown) {
+  const data = response?.data;
+  if (response?.operation_id !== operation || !Array.isArray(data?.instances) || !Array.isArray(data.reused)) return response;
+  const flags: boolean[] = data.reused;
+  const instances: {id: string; version: number; template_id: string}[] = data.instances;
+  if (flags.length <= instances.length || flags.length !== data.total_templates ||
+      !flags.every(flag => typeof flag === 'boolean') ||
+      !instances.every(row => row && typeof row.id === 'string' && typeof row.template_id === 'string' && Number.isInteger(row.version) && row.version > 0)) return response;
+
+  const reusedCount = flags.filter(Boolean).length;
+  if (reusedCount > instances.length) return response;
+  let aligned: boolean[];
+  if (reusedCount === 0 || reusedCount === instances.length) {
+    aligned = instances.map(() => reusedCount > 0);
+  } else {
+    const {template_ids} = schema.materializeInput.parse(body);
+    if (!template_ids) {
+      // The all-templates request did not store the identities of the skipped templates.
+      throw new DomainError('MATERIALIZATION_REFRESH_REQUIRED',
+        '旧周期刷新已经提交，无法逐项核对复用标记。请用新的操作编号确认当前周期任务。',
+        409, {operation_id: operation});
+    }
+    const included = new Set(instances.map(row => row.template_id));
+    if (template_ids.length !== flags.length || included.size !== instances.length) return response;
+    const returnedIds = template_ids.filter(id => included.has(id));
+    if (returnedIds.length !== instances.length || returnedIds.some((id, i) => instances[i].template_id !== id) ||
+        flags.some((flag, i) => flag && !included.has(template_ids[i]))) return response;
+    aligned = flags.filter((_, i) => included.has(template_ids[i]));
+  }
+  return {...response, data: {...data, reused: aligned}};
+}
+
 export async function materializeOne(core:Core,c:Client,user:string,templateId:string){
  let t=await templateView(c,user,templateId);requireThat(t.status==='enabled','TEMPLATE_INACTIVE','Template is archived',409);await core.module(c,user,t.module_id);
  const now=core.now();
@@ -117,7 +151,17 @@ export async function executeTasks(core:Core,c:Client,user:string,method:string,
  }
  if(path==='task-instances/materialize'&&method==='POST'){
   const d=schema.materializeInput.parse(raw);const ids=d.template_ids??(await c.query("SELECT t.id FROM task_templates t JOIN modules m ON m.id=t.module_id AND m.user_id=t.user_id WHERE t.user_id=$1 AND t.phase2 AND t.status='enabled' AND m.status='enabled' ORDER BY t.created_at,t.id",[user])).rows.map(r=>r.id);
-  const results=[];for(const id of ids)results.push(await materializeOne(core,c,user,id));const ends=results.map(r=>r.instance?.period?.end??('next_check_at' in r?r.next_check_at:null)).filter((v:any)=>v&&Date.parse(v)>core.now().getTime()).sort();return {instances:results.map(r=>r.instance).filter(Boolean),reused:results.map(r=>r.reused),total_templates:ids.length,server_time:core.now().toISOString(),next_check_at:ends[0]??null,scope:d.template_ids?'explicit':'all'};
+  const results = [];
+  for (const id of ids) results.push(await materializeOne(core, c, user, id));
+  const now = core.now();
+  const nextChecks = results.map(r => r.instance?.period?.end ?? ('next_check_at' in r ? r.next_check_at : null))
+    .filter((at): at is string => typeof at === 'string' && Date.parse(at) > now.getTime()).sort();
+  const returned = results.filter(r => r.instance !== null);
+  return {
+    instances: returned.map(r => r.instance), reused: returned.map(r => r.reused),
+    total_templates: ids.length, server_time: now.toISOString(), next_check_at: nextChecks[0] ?? null,
+    scope: d.template_ids ? 'explicit' : 'all'
+  };
  }
  if(kind==='tasks'&&id&&method==='POST'&&['complete','revoke','cancel'].includes(action)){
   const detail=(await c.query('SELECT * FROM task_instance_details WHERE user_id=$1 AND task_id=$2',[user,id])).rows[0];if(!detail){if(action==='revoke')throw new DomainError('INVALID_TASK_TRANSITION','Only new manual completions can be revoked',409);return undefined;}

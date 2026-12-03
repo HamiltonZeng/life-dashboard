@@ -219,6 +219,14 @@ export function renderTaskRewardPill(reward: RewardSummary | undefined, category
   </div>`;
 }
 
+export function renderPeriodicTaskStatus(state: AppState): string {
+  const sync = state.periodicSync;
+  if (sync?.status === 'syncing') return '<p role="status" data-periodic-status="syncing">正在核对当期任务…</p>';
+  if (sync?.status !== 'error') return '';
+  return `<div class="ld-error-banner" role="alert" data-periodic-status="error">当期任务尚未确认：${escapeHtml(sync.message ?? '读取失败')}
+    <button type="button" class="ld-btn" data-action="task-materialize-current">重试任务刷新</button></div>`;
+}
+
 export function renderTasksCombinationFilterBar(state: AppState, data: BootstrapData): string {
   const tf = state.taskFilter;
   const activeModId = state.panels.tasks.moduleId ?? 'all';

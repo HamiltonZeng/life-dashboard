@@ -35,6 +35,7 @@ import {
   renderColorSwatchBadge,
   renderMetricTrendSection,
   renderPanelAiContextBar,
+  renderPeriodicTaskStatus,
   renderTaskRewardPill,
   renderTasksCombinationFilterBar,
   renderTaskTemplateSection,
@@ -197,6 +198,7 @@ function renderReturnBanner(state: AppState): string {
 }
 
 export function renderTasksPanel(state: AppState, data: BootstrapData): string {
+  const periodicStatus = renderPeriodicTaskStatus(state);
   const aiEnabled = state.capabilities?.legacy_ai_generation === true;
   const p = state.panels.tasks;
   const tf = state.taskFilter;
@@ -387,6 +389,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
       </div>
     </header>
     ${renderModuleFilterBar(data.modules, p.moduleId, countsByModule, state.showInactiveModulesInFilter)}
+    ${periodicStatus}
     ${renderTasksCombinationFilterBar(state, data)}
     ${renderTaskTemplateSection(state, data)}
     <div class="ld-subfilter-bar">
@@ -406,7 +409,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
           .join('')}
       </div>
     </div>
-    ${cardsHtml}
+    ${filtered.length || !periodicStatus ? cardsHtml : ''}
   </div>`;
 }
 
