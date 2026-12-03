@@ -19,6 +19,22 @@ try{
   };
   const snap=await call('GET','bootstrap'),template=snap.record_types.find((t:any)=>t.name==='学习记录');
   const moduleId=template.module_id,taskTitle='日语听力 20 分钟';
+  // A future-only template has a real receipt and contributes no current instance.
+  const futureDay = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Shanghai'}).format(new Date(Date.now() + 86400000));
+  const scheduled = await call('POST','task-templates',{id:randomUUID(),module_id:moduleId,title:'合成验收·明日起生效',
+    category:'daily',timezone:'Asia/Shanghai',completion_mode:'manual',rule:null,
+    schedule:{active_from:futureDay,active_until:null,weekdays:null,preferred_local_time:null}});
+  assert.equal(scheduled.instance, null);
+  const refresh = page.waitForResponse(r => r.url().endsWith('/task-instances/materialize') && r.request().method()==='POST');
+  await page.reload();
+  const {data: periodic} = await (await refresh).json();
+  assert.ok(periodic.total_templates > periodic.instances.length);
+  assert.equal(periodic.instances.length, periodic.reused.length);
+  assert.ok(periodic.instances.every((task: {template_id: string}) => task.template_id !== scheduled.template.id));
+  assert.ok(periodic.next_check_at);
+  if (!periodic.instances.length) await page.locator('#ld-home-tasks').getByText('今日暂无待办或固定任务').waitFor();
+  assert.equal(await page.locator('[data-periodic-status=error]').count(), 0);
+  checks.push('明天生效的模板返回空集合和下次检查时间，首页正确显示今天暂无待办');
   const existing=snap.tasks.find((t:any)=>t.definition.title===taskTitle);
   const taskId=existing?.id??(await call('POST','task-templates',{id:randomUUID(),module_id:moduleId,title:taskTitle,
     category:'daily',timezone:'Asia/Shanghai',completion_mode:'record_required',color:'green',due_at:null,
@@ -73,6 +89,18 @@ try{
   await page.locator('.ld-mobile-dock [data-route="/"]').click();
   assert.match(await page.locator('#ld-home-recent').innerText(),/0分钟/);
   const todayTask=page.locator(`[data-home-task-card="${taskId}"]`);assert.match(await todayTask.innerText(),/0 \/ 20/);
+  const periodicUrl = '**/api/v1/task-instances/materialize';
+  await page.route(periodicUrl, route => route.fulfill({status:503, contentType:'application/json',
+    body:JSON.stringify({error:{code:'UNAVAILABLE',message:'合成验收刷新失败'}})}));
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  const warning = page.locator('#ld-home-tasks [data-periodic-status=error]');
+  await warning.waitFor();
+  assert.ok(await todayTask.isVisible());
+  assert.equal(await receipt.getAttribute('data-record-id'), recordId);
+  await page.unroute(periodicUrl);
+  await warning.getByRole('button',{name:'重试任务刷新'}).click();
+  await warning.waitFor({state:'detached'});
+  checks.push('周期刷新失败仅在任务区提示，已保存的记录回执仍可打开，重试后提示消失');
   const plot=page.locator('#ld-home-trends');await plot.locator('.ld-trend-point:not(.is-null)').first().waitFor();
   assert.ok(await plot.locator('.ld-trend-point.is-null').count()>0);
   const emptyPoint=plot.locator('.ld-trend-point.is-null').first();

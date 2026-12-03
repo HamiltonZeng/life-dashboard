@@ -623,7 +623,6 @@ function renderShellAndMain(): string {
     <div id="ld-main-region" style="flex:1;min-width:0;display:flex;flex-direction:column;">
       ${lastRecordReceipt?.account === state.user?.id && lastRecordReceipt && (state.route==='/' || state.route==='/records') ? `<div class="ld-save-receipt" role="status">${lastRecordReceipt.draft?'服务器已保存草稿（不计入统计）':'服务器已保存记录'} · 第${lastRecordReceipt.version}版 <button class="ld-btn ld-btn-sm" data-action="open-record-detail" data-record-id="${escapeHtml(lastRecordReceipt.id)}">查看记录详情</button></div>` : ''}
       ${state.phase2LoadError?`<div class="ld-error-banner" role="alert">${escapeHtml(state.phase2LoadError)}<button class="ld-btn" data-action="retry-phase2">重试</button></div>`:''}
-    ${state.periodicSync?.status==='syncing'?'<div role="status" data-periodic-status="syncing">正在确认完整当期任务集合…</div>':state.periodicSync?.status==='error'?`<div class="ld-error-banner" role="alert" data-periodic-status="error">当期任务尚未确认：${escapeHtml(state.periodicSync.message??'刷新失败')}<button type="button" class="ld-btn" data-action="task-materialize-current">重试周期刷新</button></div>`:''}
     ${mainContentHtml}
     </div>
 
@@ -3240,7 +3239,7 @@ function setupEventDelegation(): void {
           const created = await api.createTaskTemplate(payload, opId);
           return { id: created.template.id };
         },
-        payload => `已创建周期任务模板「${payload.title}」并生成当前周期实例`
+        payload => `已创建周期任务模板「${payload.title}」`
       );
       return;
     }
