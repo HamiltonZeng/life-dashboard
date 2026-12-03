@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="488" height="458" viewBox="0 0 488 458" role="img" aria-labelledby="title desc">
+<title id="title">下周任选时间累计三条练习</title>
+<desc id="desc">举例在周一、周三、周六练习，周常目标实际按一周内的合格记录条数累计。</desc>
+<rect x="0" y="0" width="488" height="458" rx="0" fill="#243EDD" stroke="none" stroke-width="1"/>
+<text x="32" y="69" font-family="Microsoft YaHei" font-size="24" font-weight="700" text-anchor="start" fill="#DDE6FF">每周目标</text>
+<text x="32" y="176" font-family="Microsoft YaHei" font-size="112" font-weight="700" text-anchor="start" fill="#FFFFFF">3</text>
+<text x="116" y="161" font-family="Microsoft YaHei" font-size="38" font-weight="700" text-anchor="start" fill="#FFFFFF">条练习记录</text>
+<path d="M72 270L406 270" stroke="#92A4FF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g id="example-0">
+<circle cx="72" cy="270" r="34" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="72" y="281" font-family="Microsoft YaHei" font-size="28" font-weight="700" text-anchor="middle" fill="#243EDD">1</text>
+<text x="72" y="350" font-family="Microsoft YaHei" font-size="22" font-weight="700" text-anchor="middle" fill="#FFFFFF">周一</text>
+</g>
+<g id="example-1">
+<circle cx="239" cy="270" r="34" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="239" y="281" font-family="Microsoft YaHei" font-size="28" font-weight="700" text-anchor="middle" fill="#243EDD">2</text>
+<text x="239" y="350" font-family="Microsoft YaHei" font-size="22" font-weight="700" text-anchor="middle" fill="#FFFFFF">周三</text>
+</g>
+<g id="example-2">
+<circle cx="406" cy="270" r="34" fill="#FF8951" stroke="none" stroke-width="1"/>
+<text x="406" y="281" font-family="Microsoft YaHei" font-size="28" font-weight="700" text-anchor="middle" fill="#111A30">3</text>
+<text x="406" y="350" font-family="Microsoft YaHei" font-size="22" font-weight="700" text-anchor="middle" fill="#FFFFFF">周六</text>
+</g>
+<text x="32" y="424" font-family="Microsoft YaHei" font-size="20" font-weight="400" text-anchor="start" fill="#DDE6FF">示例排期，练习日期可自选</text>
+</svg>

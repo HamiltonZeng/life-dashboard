@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="393" viewBox="0 0 1140 393" role="img" aria-labelledby="title desc">
+<title id="title">人生面板的四层技术栈</title>
+<desc id="desc">界面使用原生网页技术，服务通过 Fastify 和 Zod 校验，数据由 PostgreSQL 保存，本地由 Docker Compose 编排。</desc>
+<rect x="0" y="0" width="1140" height="393" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<g id="plate-3">
+<path d="M25 320l155 -54 183 48 -157 56Z" stroke="none" stroke-width="0" fill="#314567" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M25 320l181 50 0 11 -181 -50Z" stroke="none" stroke-width="0" fill="#172748" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 370l157 -56 0 11 -157 56Z" stroke="none" stroke-width="0" fill="#23364E" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g id="plate-2">
+<path d="M25 239l155 -54 183 48 -157 56Z" stroke="none" stroke-width="0" fill="#3C60E8" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M25 239l181 50 0 11 -181 -50Z" stroke="none" stroke-width="0" fill="#2141AC" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 289l157 -56 0 11 -157 56Z" stroke="none" stroke-width="0" fill="#2C4CCB" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g id="plate-1">
+<path d="M25 158l155 -54 183 48 -157 56Z" stroke="none" stroke-width="0" fill="#839AFF" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M25 158l181 50 0 11 -181 -50Z" stroke="none" stroke-width="0" fill="#425EE4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 208l157 -56 0 11 -157 56Z" stroke="none" stroke-width="0" fill="#6781FA" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g id="plate-0">
+<path d="M25 77l155 -54 183 48 -157 56Z" stroke="none" stroke-width="0" fill="#C1D1FF" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M25 77l181 50 0 11 -181 -50Z" stroke="none" stroke-width="0" fill="#8AA6FA" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M206 127l157 -56 0 11 -157 56Z" stroke="none" stroke-width="0" fill="#A6BBFA" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g id="layer-0">
+<circle cx="359" cy="73" r="4" fill="#2449E6" stroke="none" stroke-width="1"/>
+<path d="M359 73H396l20 -14h24" stroke="#91A4C8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="449" y="70" font-family="Microsoft YaHei" font-size="20" font-weight="700" text-anchor="start" fill="#2449E6">浏览器界面</text>
+<text x="626" y="70" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">TypeScript · HTML · CSS</text>
+<text x="626" y="102" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">原生 DOM 组织首页、任务与记录视图</text>
+</g>
+<g id="layer-1">
+<circle cx="359" cy="154" r="4" fill="#2449E6" stroke="none" stroke-width="1"/>
+<path d="M359 154H396l20 -14h24" stroke="#91A4C8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="449" y="151" font-family="Microsoft YaHei" font-size="20" font-weight="700" text-anchor="start" fill="#2449E6">业务服务</text>
+<text x="626" y="151" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">Node.js 24 · Fastify 5 · Zod 4</text>
+<text x="626" y="183" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">REST 请求与共享契约校验</text>
+</g>
+<g id="layer-2">
+<circle cx="359" cy="235" r="4" fill="#2449E6" stroke="none" stroke-width="1"/>
+<path d="M359 235H396l20 -14h24" stroke="#91A4C8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="449" y="232" font-family="Microsoft YaHei" font-size="20" font-weight="700" text-anchor="start" fill="#2449E6">关系存储</text>
+<text x="626" y="232" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">PostgreSQL 18 · pg · Drizzle ORM</text>
+<text x="626" y="264" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">事务保存记录，SQL 聚合事实</text>
+</g>
+<g id="layer-3">
+<circle cx="359" cy="316" r="4" fill="#2449E6" stroke="none" stroke-width="1"/>
+<path d="M359 316H396l20 -14h24" stroke="#91A4C8" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="449" y="313" font-family="Microsoft YaHei" font-size="20" font-weight="700" text-anchor="start" fill="#2449E6">本机运行</text>
+<text x="626" y="313" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">Docker Compose</text>
+<text x="626" y="345" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">编排本机服务，可选接入原生 DeepSeek 适配器</text>
+</g>
+</svg>
