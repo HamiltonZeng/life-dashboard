@@ -197,7 +197,7 @@ function resolveConfigModalContext(state: AppState, kind: ConfigMutationKind) {
   if(savedDraft?.confirmedEntityId && !pendingOp) state.configForm.submissionStatus='confirmed_server';
   const confirmedBanner = savedDraft?.confirmedEntityId ? `<div class="ld-return-banner" data-config-confirmed-draft><strong>上次配置已保存。当前修改仍保留为本机草稿，没有另建配置。</strong><p>可复制当前输入后返回原配置核对；丢弃草稿后才能开始另一份新配置。</p><button type="button" class="ld-btn" data-action="copy-config-draft">复制当前输入</button></div>` : '';
   const pendingBanner = pendingOp
-    ? `<div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(245,158,11,0.5);" data-config-pending-banner="${escapeHtml(kind)}">
+    ? `<div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(217,115,54,0.45);" data-config-pending-banner="${escapeHtml(kind)}">
         <div>
           <strong>上次提交结果待确认：</strong>直接点击下方确认按钮即可继续完成上次创建，不会产生重复项。
         </div>
@@ -229,7 +229,23 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
   const enabledModules = data.modules.filter(m => m.status === 'enabled');
   const userTz = state.user?.timezone ?? 'Asia/Shanghai';
 
-  if (modal.kind === 'create-task' && !planning.advanced && !getPendingConfigMutation(buildConfigDraftKey('create-task'))) return `<div class="ld-modal-backdrop"><div class="ld-modal"><h2>新建任务</h2>${planning.render('task_create')}<button type="button" class="ld-btn" data-action="planning-advanced">高级手动设置</button><button type="button" class="ld-btn" data-action="close-modal">关闭</button></div></div>`;
+  if (modal.kind === 'create-task' && !planning.advanced && !getPendingConfigMutation(buildConfigDraftKey('create-task'))) {
+    return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
+      <div class="ld-modal" id="ld-modal-create-task-planning">
+        <div class="ld-modal-header">
+          <h2 class="ld-modal-title ld-slash-title">新建任务</h2>
+          <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
+        </div>
+        <div class="ld-modal-body">
+          ${planning.render('task_create')}
+        </div>
+        <div class="ld-modal-footer">
+          <button type="button" class="ld-btn" data-action="planning-advanced">高级手动设置</button>
+          <button type="button" class="ld-btn" data-action="close-modal">关闭</button>
+        </div>
+      </div>
+    </div>`;
+  }
   if (modal.kind === 'create-task') {
     const ctx = resolveConfigModalContext(state, 'create-task');
     const raw = ctx.savedDraft?.rawInputs ?? {};
@@ -247,7 +263,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-create-task" data-config-kind="create-task" data-draft-key="${escapeHtml(ctx.draftKey)}" data-entity-id="${escapeHtml(ctx.entityId)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">新建单次任务</h2>
+          <h2 class="ld-modal-title ld-slash-title">新建单次任务</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
@@ -360,15 +376,15 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <div class="ld-modal" id="ld-modal-task-detail" data-task-detail="${escapeHtml(task.id)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">任务详情</h2>
+          <h2 class="ld-modal-title ld-slash-title">任务详情</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${renderModuleBadge(mod)}
-            ${catMeta ? `<span class="ld-badge ld-badge-info">${escapeHtml(catMeta.label)}</span>` : ''}
+            ${catMeta ? `<span class="ld-chip-pill">${escapeHtml(catMeta.label)}</span>` : ''}
             ${task.color ? renderColorSwatchBadge(task.color) : ''}
-            <span class="ld-badge">${escapeHtml(TASK_STATUS_META[task.status]?.label ?? task.status)}</span>
+            <span class="ld-chip-pill">${escapeHtml(TASK_STATUS_META[task.status]?.label ?? task.status)}</span>
             ${task.needs_review ? `<span class="ld-badge ld-badge-warning">完成依据变化，待复核</span>` : ''}
             ${isClosedTask ? `<span class="ld-badge ld-badge-danger">已关闭状态（不可再完成）</span>` : ''}
           </div>
@@ -493,7 +509,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-record" data-mode="${modal.mode}" data-record-id="${escapeHtml(editingRecord?.id ?? modal.recordId ?? '')}" data-draft-key="${escapeHtml(draftKey)}" data-base-version="${escapeHtml(String(state.recordForm.baseVersion ?? savedDraft?.baseVersion ?? editingRecord?.version ?? 1))}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">${modal.mode === 'edit' ? '编辑记录' : tpl?.name ? `记录 · ${escapeHtml(tpl.name)}` : '新建记录'}</h2>
+          <h2 class="ld-modal-title ld-slash-title">${modal.mode === 'edit' ? '编辑记录' : tpl?.name ? `记录 · ${escapeHtml(tpl.name)}` : '新建记录'}</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
@@ -506,7 +522,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
           }
           ${
             pendingOp
-              ? `<div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(245,158,11,0.5);">
+              ? `<div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(217,115,54,0.45);">
                   <div>
                     <strong>上次提交结果待确认：</strong>请先确认上次提交；当前修改会保留，确认后可保存到同一条记录。
                   </div>
@@ -669,31 +685,46 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
   if (modal.kind === 'record-detail') {
     const r = data.records.find(x => x.id === modal.recordId);
     const history = `<section data-record-history="${escapeHtml(modal.recordId)}" data-source-version="${modal.sourceVersion??0}" aria-live="polite">正在读取修订…</section>`;
-    if (!r) return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop"><div class="ld-modal" id="ld-modal-record-detail"><h2>来源记录</h2>${history}<button class="ld-btn" data-action="close-modal">关闭</button></div></div>`;
+    if (!r) {
+      return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
+        <div class="ld-modal" id="ld-modal-record-detail">
+          <div class="ld-modal-header">
+            <h2 class="ld-modal-title ld-slash-title">来源记录</h2>
+            <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
+          </div>
+          <div class="ld-modal-body">
+            ${history}
+          </div>
+          <div class="ld-modal-footer">
+            <button type="button" class="ld-btn" data-action="close-modal">关闭</button>
+          </div>
+        </div>
+      </div>`;
+    }
     const mod = findModule(data, r.module_id);
     const tpl = findTemplate(data, r.record_type_id);
     const linkedTasks = data.tasks.filter(t => r.task_ids.includes(t.id));
     const awards = data.achievement_awards.filter(a=>a.evidence.source_record_ids.includes(r.id)||a.original_evidence.source_record_ids.includes(r.id)).map(a=>
-      `<button class="ld-btn ld-btn-sm" data-action="home-achievement-detail" data-achievement-id="${escapeHtml(a.achievement_id)}">${escapeHtml(data.achievement_definitions.find(d=>d.id===a.achievement_id)?.definition.name??'成就')} · ${a.state==='unlocked'?'已达成':'待复核'}</button>`);
+      `<button type="button" class="ld-btn ld-btn-sm" data-action="home-achievement-detail" data-achievement-id="${escapeHtml(a.achievement_id)}">${escapeHtml(data.achievement_definitions.find(d=>d.id===a.achievement_id)?.definition.name??'成就')} · ${a.state==='unlocked'?'已达成':'待复核'}</button>`);
     for(const series of state.achievementSeries??[])for(const milestone of series.milestones){
       const award=milestone.award;
       if(award && [award.evidence,award.original_evidence].some(e=>e.source_record_ids.includes(r.id)))
-        awards.push(`<button class="ld-btn ld-btn-sm" data-action="home-achievement-detail" data-series-id="${escapeHtml(series.id)}">${escapeHtml(milestone.label)} · ${award.state==='unlocked'?'已达成':'待复核'}</button>`);
+        awards.push(`<button type="button" class="ld-btn ld-btn-sm" data-action="home-achievement-detail" data-series-id="${escapeHtml(series.id)}">${escapeHtml(milestone.label)} · ${award.state==='unlocked'?'已达成':'待复核'}</button>`);
     }
 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <div class="ld-modal" id="ld-modal-record-detail">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">记录详情</h2>
+          <h2 class="ld-modal-title ld-slash-title">记录详情</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
           ${renderModalConflictPanel(state, data)}
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${renderModuleBadge(mod)}
-            <span class="ld-badge">${escapeHtml(tpl?.name ?? '记录')}</span>
+            <span class="ld-chip-pill">${escapeHtml(tpl?.name ?? '记录')}</span>
             <span class="ld-badge ${r.status === 'confirmed' ? 'ld-badge-success' : 'ld-badge-warning'}">${r.status === 'confirmed' ? '已确认' : '草稿'}</span>
-            <span class="ld-badge">第 ${r.version} 版</span>
+            <span class="ld-chip-pill">第 ${r.version} 版</span>
           </div>
           <div class="ld-card-meta">
             <span>发生时间：${escapeHtml(formatDateTime(r.occurred_at))}</span>
@@ -755,7 +786,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-create-metric" data-config-kind="create-metric" data-draft-key="${escapeHtml(ctx.draftKey)}" data-entity-id="${escapeHtml(ctx.entityId)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">新建数值定义</h2>
+          <h2 class="ld-modal-title ld-slash-title">新建数值定义</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
@@ -854,21 +885,21 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <div class="ld-modal">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">数值详情</h2>
+          <h2 class="ld-modal-title ld-slash-title">数值详情</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${renderModuleBadge(mod)}
-            <span class="ld-badge ld-badge-info">${escapeHtml(METRIC_WINDOW_META[m.definition.window]?.label ?? m.definition.window)}</span>
-            <span class="ld-badge">${escapeHtml(METRIC_AGGREGATION_META[m.definition.aggregation]?.label ?? m.definition.aggregation)}</span>
+            <span class="ld-chip-pill">${escapeHtml(METRIC_WINDOW_META[m.definition.window]?.label ?? m.definition.window)}</span>
+            <span class="ld-chip-pill">${escapeHtml(METRIC_AGGREGATION_META[m.definition.aggregation]?.label ?? m.definition.aggregation)}</span>
           </div>
-          <h3 style="margin:0;font-size:18px;">${escapeHtml(m.definition.name)}</h3>
+          <h3 style="margin:0;font-size:18px;font-family:var(--ld-font-serif);">${escapeHtml(m.definition.name)}</h3>
           <div class="ld-metric-value-box">
             ${
               m.computed.value !== null
-                ? `<span class="ld-metric-number">${escapeHtml(m.computed.value)}</span><span class="ld-metric-unit">${escapeHtml(m.definition.unit)}</span>`
-                : `<span class="ld-metric-number is-null">暂无数据</span>`
+                ? `<span class="ld-metric-number ld-metric-number--display">${escapeHtml(m.computed.value)}</span><span class="ld-metric-unit">${escapeHtml(m.definition.unit)}</span>`
+                : `<span class="ld-metric-number ld-metric-number--display is-null" style="font-size:24px;">暂无数据</span>`
             }
           </div>
           <div class="ld-card-meta" style="flex-direction:column;align-items:flex-start;gap:4px;">
@@ -918,7 +949,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-create-achievement" data-config-kind="create-achievement" data-draft-key="${escapeHtml(ctx.draftKey)}" data-entity-id="${escapeHtml(ctx.entityId)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">新建成就定义</h2>
+          <h2 class="ld-modal-title ld-slash-title">新建成就定义</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
@@ -999,15 +1030,15 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <div class="ld-modal">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">成就详情</h2>
+          <h2 class="ld-modal-title ld-slash-title">成就详情</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${renderModuleBadge(mod)}
-            <span class="ld-badge">${a.definition.history_policy === 'include_existing' ? '包含历史记录' : '仅新记录'}</span>
+            <span class="ld-chip-pill">${a.definition.history_policy === 'include_existing' ? '包含历史记录' : '仅新记录'}</span>
           </div>
-          <h3 style="margin:0;font-size:18px;">${escapeHtml(a.definition.name)}</h3>
+          <h3 style="margin:0;font-size:18px;font-family:var(--ld-font-serif);">${escapeHtml(a.definition.name)}</h3>
           <div class="ld-card-meta">
             解锁条件：<strong>「${escapeHtml(metric?.definition.name ?? '')}」</strong> ${a.definition.operator === 'gte' ? '≥' : '≤'} <strong>${escapeHtml(a.definition.threshold)} ${escapeHtml(metric?.definition.unit ?? '')}</strong>
           </div>
@@ -1046,7 +1077,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-create-module" data-config-kind="create-module" data-draft-key="${escapeHtml(ctx.draftKey)}" data-entity-id="${escapeHtml(ctx.entityId)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">新建自定义模块</h2>
+          <h2 class="ld-modal-title ld-slash-title">新建自定义模块</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
@@ -1103,7 +1134,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-edit-module" data-module-id="${escapeHtml(m.id)}" data-base-version="${m.version}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">管理模块：${escapeHtml(m.name)}</h2>
+          <h2 class="ld-modal-title ld-slash-title">管理模块：${escapeHtml(m.name)}</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
@@ -1140,7 +1171,7 @@ export function renderActiveModal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-create-template" data-config-kind="create-template" data-draft-key="${escapeHtml(ctx.draftKey)}" data-entity-id="${escapeHtml(ctx.entityId)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">新建记录模板</h2>
+          <h2 class="ld-modal-title ld-slash-title">新建记录模板</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">

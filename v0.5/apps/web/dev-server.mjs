@@ -16,7 +16,14 @@ const MIME_TYPES = {
   '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml'
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.avif': 'image/avif',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff'
 };
 
 function proxyToApi(req, res) {
@@ -78,15 +85,19 @@ const server = http.createServer((req, res) => {
     filePath = path.join(__dirname, 'index.html');
   }
 
+  const indexFilePath = path.join(__dirname, 'index.html');
   if (!filePath || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(__dirname, 'index.html');
+    filePath = indexFilePath;
   }
 
-  const ext = path.extname(filePath);
+  const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] ?? 'application/octet-stream';
+  const isImmutableAsset =
+    filePath !== indexFilePath &&
+    (pathname.startsWith('/assets/media/') || pathname.startsWith('/assets/fonts/'));
   res.writeHead(200, {
     'Content-Type': contentType,
-    'Cache-Control': 'no-store'
+    'Cache-Control': isImmutableAsset ? 'public, max-age=31536000, immutable' : 'no-store'
   });
   fs.createReadStream(filePath).pipe(res);
 });

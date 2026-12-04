@@ -18,6 +18,13 @@ MIME_TYPES = {
     ".css": "text/css; charset=utf-8",
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
+    ".webp": "image/webp",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".avif": "image/avif",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
 }
 
 
@@ -94,17 +101,24 @@ class DashboardHandler(http.server.BaseHTTPRequestHandler):
         else:
             file_path = os.path.join(WEB_DIR, "index.html")
 
+        index_file = os.path.join(WEB_DIR, "index.html")
         if not file_path or not os.path.isfile(file_path):
-            file_path = os.path.join(WEB_DIR, "index.html")
+            file_path = index_file
 
-        ext = os.path.splitext(file_path)[1]
+        ext = os.path.splitext(file_path)[1].lower()
         ctype = MIME_TYPES.get(ext, "application/octet-stream")
+        is_immutable_asset = file_path != index_file and (
+            pathname.startswith("/assets/media/") or pathname.startswith("/assets/fonts/")
+        )
+        cache_control = (
+            "public, max-age=31536000, immutable" if is_immutable_asset else "no-store"
+        )
         with open(file_path, "rb") as f:
             data = f.read()
 
         self.send_response(200)
         self.send_header("Content-Type", ctype)
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         if self.command != "HEAD":

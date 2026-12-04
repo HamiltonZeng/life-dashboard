@@ -8,6 +8,7 @@ import {
   MODULE_COLORS,
   MODULE_ICON_LABELS,
   renderModuleBadge,
+  renderSlashTitle,
   type ModuleIconName
 } from '../../../packages/ui/src/index.js';
 import type { AppState } from './state.js';
@@ -162,20 +163,28 @@ function renderAiNotes(notes: string[] | undefined): string {
   return `<ul class="ld-ai-list">${notes.map(note => `<li>${escapeHtml(note)}</li>`).join('')}</ul>`;
 }
 
+function formatSupportMatrixCategory(category: string): string {
+  const idx = category.indexOf(' (');
+  if (idx === -1) return escapeHtml(category);
+  const zh = category.slice(0, idx);
+  const en = category.slice(idx + 1);
+  return `${escapeHtml(zh)} <span style="white-space:nowrap;">${escapeHtml(en)}</span>`;
+}
+
 export function renderAiSupportMatrixCard(): string {
   return `<div class="ld-card" data-support-matrix="blueprint-1.0">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">模块蓝图 1.0 与正式定义字段支持矩阵</h3>
+        ${renderSlashTitle('模块蓝图 1.0 与正式定义字段支持矩阵', { tag: 'h3' })}
         <p class="ld-panel-subtitle">明确区分「写入正式数据库定义的字段」与「仅保留在候选蓝图供预览参考的字段」，避免误以为建议目标或排期说明已自动生效。</p>
       </div>
-      <span class="ld-badge ld-badge-info">Schema 1.0 映射边界</span>
+      <span class="ld-chip-pill">Schema 1.0 映射边界</span>
     </div>
     <div style="overflow-x:auto;">
       <table class="ld-table">
         <thead>
           <tr>
-            <th>配置类别</th>
+            <th style="min-width:156px;">配置类别</th>
             <th>写入正式定义的字段</th>
             <th>仅候选预览保留（不写正式表）</th>
             <th>阶段与业务边界</th>
@@ -184,7 +193,7 @@ export function renderAiSupportMatrixCard(): string {
         <tbody>
           ${AI_BLUEPRINT_SUPPORT_MATRIX.map(
             row => `<tr>
-              <td><strong>${escapeHtml(row.category)}</strong></td>
+              <td style="min-width:156px;"><strong>${formatSupportMatrixCategory(row.category)}</strong></td>
               <td>${escapeHtml(row.persistedFields)}</td>
               <td style="color:var(--ld-text-secondary);">${escapeHtml(row.candidateOnlyFields)}</td>
               <td>${escapeHtml(row.boundaryNote)}</td>
@@ -208,12 +217,12 @@ function renderAiConfigCard(state: AppState): string {
   return `<div class="ld-card">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">DeepSeek 连接与模块蓝图 1.0（AI 自动填充）</h3>
+        ${renderSlashTitle('DeepSeek 连接与模块蓝图 1.0（AI 自动填充）', { tag: 'h3' })}
         <p class="ld-panel-subtitle">实时读取 <code>GET /api/v1/ai/config</code>。密钥只保存在服务端，浏览器只展示配置状态，不读取、不存储任何 Key。</p>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <span class="ld-badge ${info.cloud ? 'ld-badge-success' : 'ld-badge-warning'}">cloud_ai = ${String(info.cloud)}</span>
-        <span class="ld-badge">provider = ${escapeHtml(info.provider)}</span>
+        <span class="ld-chip-pill">provider = ${escapeHtml(info.provider)}</span>
         <button type="button" class="ld-btn ld-btn-sm" data-action="refresh-ai-config" ${state.ai.configLoading ? 'disabled' : ''}>${state.ai.configLoading ? '刷新中…' : '刷新 AI 配置'}</button>
       </div>
     </div>
@@ -285,7 +294,7 @@ function renderAiJobsCard(state: AppState, data: BootstrapData): string {
   return `<div class="ld-card">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">最近的 AI 生成任务</h3>
+        ${renderSlashTitle('最近的 AI 生成任务', { tag: 'h3' })}
         <p class="ld-panel-subtitle">列表接口不含完整候选；状态来自服务端真实 job，不使用「正在思考」长期遮住失败。</p>
       </div>
       <button type="button" class="ld-btn ld-btn-sm" data-action="refresh-ai-jobs" ${state.ai.jobsLoading ? 'disabled' : ''}>${state.ai.jobsLoading ? '刷新中…' : '刷新任务列表'}</button>
@@ -310,10 +319,10 @@ export function renderSettingsAiSection(state: AppState, data: BootstrapData): s
     <div class="ld-card">
       <div class="ld-card-top">
         <div>
-          <h3 class="ld-card-title">AI 生成与自动填充</h3>
+          ${renderSlashTitle('AI 生成与自动填充', { tag: 'h3' })}
           <p class="ld-panel-subtitle">生成结果统一为模块蓝图 1.0；服务端执行解析、结构、语义、权限与版本、业务五层校验，任何一层失败都不会留下半套对象。</p>
         </div>
-        <button type="button" class="ld-btn ld-btn-primary" data-action="open-ai-modal">✦ 发起 AI 生成</button>
+        <button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="open-ai-modal">✦ 发起 AI 生成</button>
       </div>
       <div class="ld-card-meta" style="flex-direction:column;align-items:flex-start;gap:4px;line-height:1.7;">
         <div>1. <strong>只生成配置定义：</strong>不会生成真实记录、不会直接完成或解锁任何任务与成就；应用后仍由真实记录驱动统计与授予。</div>
@@ -387,10 +396,10 @@ export function renderAiGenerateModal(state: AppState, data: BootstrapData): str
     <form class="ld-modal" id="ld-form-ai-generate">
       <div class="ld-modal-header">
         <div>
-          <h2 class="ld-modal-title">✦ AI 生成模块蓝图配置</h2>
+          <h2 class="ld-modal-title ld-slash-title">✦ AI 生成模块蓝图配置</h2>
           <div class="ld-card-meta">服务端蓝图 1.0 · schema ${escapeHtml(info.schema)} · provider ${escapeHtml(info.provider)}</div>
         </div>
-        <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">✕</button>
+        <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
       </div>
       <div class="ld-modal-body">
         <div class="ld-ai-honest-banner ${info.warning ? 'is-warning' : ''}">${escapeHtml(info.honest)}</div>
@@ -485,7 +494,7 @@ export function renderAiGenerateModal(state: AppState, data: BootstrapData): str
 
         <label class="ld-field">
           <span class="ld-label">你的需求描述 * <span class="ld-label-hint">真实记录仍由你填写；模型只能生成配置定义</span></span>
-          <textarea class="ld-input" name="prompt" rows="4" maxlength="4000" required placeholder="例如：在学习与发展里，给我设计一套每次十分钟起步的编程练习任务，配一个记录模板、学习时长统计和一个成就。不要创建通知。"></textarea>
+          <textarea class="ld-textarea" name="prompt" rows="4" maxlength="4000" required placeholder="例如：在学习与发展里，给我设计一套每次十分钟起步的编程练习任务，配一个记录模板、学习时长统计和一个成就。不要创建通知。"></textarea>
         </label>
 
         <div class="ld-card-meta" style="line-height:1.7;">
@@ -504,7 +513,7 @@ export function renderAiGenerateModal(state: AppState, data: BootstrapData): str
 function renderAiCandidateCard(candidate: AiBlueprint | null): string {
   if (!candidate) {
     return `<div class="ld-card">
-      <h3 class="ld-card-title">候选蓝图</h3>
+      ${renderSlashTitle('候选蓝图', { tag: 'h3' })}
       <div class="ld-card-meta">服务端未返回完整候选（列表接口不返回候选；失败或已应用时也可能为空）。界面不会在此情况下声称已应用任何配置。</div>
     </div>`;
   }
@@ -559,10 +568,10 @@ function renderAiCandidateCard(candidate: AiBlueprint | null): string {
   return `<div class="ld-card">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">候选蓝图（候选预览字段与正式写入边界已标注）</h3>
+        ${renderSlashTitle('候选蓝图（候选预览字段与正式写入边界已标注）', { tag: 'h3' })}
         <p class="ld-panel-subtitle">schema_version ${escapeHtml(candidate.schema_version)} · kind ${escapeHtml(candidate.kind)}${module ? ` · 模块「${escapeHtml(module.name)}」(${escapeHtml(module.mode)})` : ''}</p>
       </div>
-      <span class="ld-badge">${escapeHtml(module?.icon ?? '')} · ${escapeHtml(module?.color ?? '')}</span>
+      <span class="ld-chip-pill">${escapeHtml(module?.icon ?? '')} · ${escapeHtml(module?.color ?? '')}</span>
     </div>
     ${module ? `<div class="ld-ai-honest-banner">目标：${module.mode === 'create' ? '新建模块' : '扩展现有模块'}${module.description ? ` · ${escapeHtml(module.description)}` : ''}</div>` : ''}
     <div class="ld-ai-candidate-grid">
@@ -581,7 +590,7 @@ function renderAiBatchCard(batch: AiBatchRow, data: BootstrapData, busy: boolean
   return `<div class="ld-card">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">已应用批次</h3>
+        ${renderSlashTitle('已应用批次', { tag: 'h3' })}
         <p class="ld-panel-subtitle">批次 ${escapeHtml(batch.id.slice(0, 8))}… · job ${escapeHtml(batch.job_id.slice(0, 8))}… · 应用时间 ${escapeHtml(formatAiTime(batch.applied_at))}${batch.revoked_at ? ` · 撤销时间 ${escapeHtml(formatAiTime(batch.revoked_at))}` : ''}</p>
       </div>
       <span class="ld-badge ${revoked ? 'ld-badge-warning' : 'ld-badge-success'}">${revoked ? '已撤销' : '已应用'}${batch.revoke_mode ? ` / ${escapeHtml(batch.revoke_mode)}` : ''}</span>
@@ -619,7 +628,7 @@ function renderAiJobDetailCard(state: AppState, job: AiJobRow, data: BootstrapDa
   return `<div class="ld-card">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">生成任务详情</h3>
+        ${renderSlashTitle('生成任务详情', { tag: 'h3' })}
         <p class="ld-panel-subtitle">job ${escapeHtml(job.id)} · ${escapeHtml(AI_MODE_META[job.mode]?.label ?? job.mode)} · ${escapeHtml(applyModeMeta.label)}</p>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -705,10 +714,10 @@ export function renderAiResultModal(state: AppState, data: BootstrapData): strin
     <div class="ld-modal">
       <div class="ld-modal-header">
         <div>
-          <h2 class="ld-modal-title">✦ AI 生成结果</h2>
+          <h2 class="ld-modal-title ld-slash-title">✦ AI 生成结果</h2>
           <div class="ld-card-meta">状态与校验结果全部来自服务端；界面不虚构候选、解锁或完成事实。</div>
         </div>
-        <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">✕</button>
+        <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
       </div>
       <div class="ld-modal-body">
         ${bodyHtml}

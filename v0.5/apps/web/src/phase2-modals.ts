@@ -62,7 +62,7 @@ function resolveModalConfigContext(state: AppState, kind: ConfigMutationKind) {
     ? `<div class="ld-error-banner" role="alert"><span>${escapeHtml(valError.message)}（已保留你当前填写的输入）</span></div>`
     : '';
   const pendingBanner = pendingOp
-    ? `<div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(245,158,11,0.5);" data-config-pending-banner="${escapeHtml(kind)}">
+    ? `<div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(217,115,54,0.45);" data-config-pending-banner="${escapeHtml(kind)}">
         <div>
           <strong>上次提交结果待确认：</strong>直接点击提交即可确认上次操作，不会重复创建。
         </div>
@@ -79,7 +79,23 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
   const enabledModules = data.modules.filter(m => m.status === 'enabled');
   const userTz = state.profile?.timezone ?? state.user?.timezone ?? 'Asia/Shanghai';
 
-  if (modal.kind === 'create-task-template' && !planning.advanced && !getPendingConfigMutation(buildConfigDraftKey('create-task-template'))) return `<div class="ld-modal-backdrop"><div class="ld-modal"><h2>新建任务</h2>${planning.render('task_create')}<button type="button" class="ld-btn" data-action="planning-advanced">高级手动设置</button><button type="button" class="ld-btn" data-action="close-modal">关闭</button></div></div>`;
+  if (modal.kind === 'create-task-template' && !planning.advanced && !getPendingConfigMutation(buildConfigDraftKey('create-task-template'))) {
+    return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
+      <div class="ld-modal" id="ld-modal-create-task-template-planning">
+        <div class="ld-modal-header">
+          <h2 class="ld-modal-title ld-slash-title">新建任务</h2>
+          <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
+        </div>
+        <div class="ld-modal-body">
+          ${planning.render('task_create')}
+        </div>
+        <div class="ld-modal-footer">
+          <button type="button" class="ld-btn" data-action="planning-advanced">高级手动设置</button>
+          <button type="button" class="ld-btn" data-action="close-modal">关闭</button>
+        </div>
+      </div>
+    </div>`;
+  }
   if (modal.kind === 'create-task-template') {
     const ctx = resolveModalConfigContext(state, 'create-task-template');
     const raw = ctx.savedDraft?.rawInputs ?? {};
@@ -99,7 +115,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <form class="ld-modal" id="ld-form-create-task-template" data-config-kind="create-task-template" data-draft-key="${escapeHtml(ctx.draftKey)}" data-entity-id="${escapeHtml(ctx.entityId)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">新建周期 / 主线任务模板</h2>
+          <h2 class="ld-modal-title ld-slash-title">新建周期 / 主线任务模板</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
@@ -236,7 +252,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
       <form class="ld-modal" id="ld-form-edit-task-template" data-template-id="${escapeHtml(tpl.id)}" data-base-version="${tpl.version}">
         <div class="ld-modal-header">
           <div>
-            <h2 class="ld-modal-title">${isMain ? '管理主线模板' : '编辑周期模板'}</h2>
+            <h2 class="ld-modal-title ld-slash-title">${isMain ? '管理主线模板' : '编辑周期模板'}</h2>
             <div class="ld-card-meta">${isMain ? '可调整主线模板的启用或归档状态。' : '修改自下一周期起生效，不影响本期进行中的任务。'}</div>
           </div>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
@@ -273,13 +289,13 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
                   </label>
                 </div>`
           }
-          ${!isMain?`<fieldset class="ld-form-grid"><legend>后续周期完成条件</legend>
-            <label class="ld-field">完成方式<select class="ld-select" name="completion_mode">${(['manual','record_optional','record_required'] as const).map(k=>`<option value="${k}" ${def.completion_mode===k?'selected':''}>${escapeHtml(COMPLETION_MODE_META[k].label)}</option>`).join('')}</select></label>
-            <label class="ld-field">记录模板<select class="ld-select" name="record_type_id">${data.record_types.filter(t=>t.module_id===tpl.module_id).map(t=>`<option value="${t.id}" ${def.rule?.record_type_id===t.id?'selected':''}>${escapeHtml(t.name)}</option>`).join('')}</select></label>
-            <label class="ld-field">统计方式<select class="ld-select" name="rule_kind">${(['count','distinct_days','sum','linked_exists','linked_field_gte'] as const).map(k=>`<option value="${k}" ${def.rule?.kind===k?'selected':''}>${escapeHtml(TASK_RULE_KIND_META[k].label)}</option>`).join('')}</select></label>
-            <label class="ld-field">目标数值<input class="ld-input" name="threshold" value="${escapeHtml(def.rule&&'threshold' in def.rule?def.rule.threshold:'1')}" /></label>
-            <label class="ld-field">统计字段<select class="ld-select" name="field_key">${data.record_types.filter(t=>t.module_id===tpl.module_id).flatMap(t=>t.fields.filter(f=>['integer','decimal'].includes(f.type)).map(f=>`<option value="${escapeHtml(f.key)}" ${def.rule&&'field_key' in def.rule&&def.rule.field_key===f.key?'selected':''}>${escapeHtml(t.name+' · '+f.label)}</option>`)).join('')}</select></label>
-            <label class="ld-field">单位<input class="ld-input" name="unit" value="${escapeHtml(def.rule&&'unit' in def.rule?def.rule.unit:data.record_types.find(t=>t.id===def.rule?.record_type_id)?.fields.find(f=>def.rule&&'field_key' in def.rule&&f.key===def.rule.field_key)?.unit??'')}" /></label>
+          ${!isMain?`<fieldset class="ld-form-grid" style="padding:12px;border-radius:var(--ld-radius-md);background:var(--ld-bg-elevated);border:1px solid var(--ld-border);"><legend style="padding:0 6px;font-weight:600;font-size:13px;">后续周期完成条件</legend>
+            <label class="ld-field"><span class="ld-label">完成方式</span><select class="ld-select" name="completion_mode">${(['manual','record_optional','record_required'] as const).map(k=>`<option value="${k}" ${def.completion_mode===k?'selected':''}>${escapeHtml(COMPLETION_MODE_META[k].label)}</option>`).join('')}</select></label>
+            <label class="ld-field"><span class="ld-label">记录模板</span><select class="ld-select" name="record_type_id">${data.record_types.filter(t=>t.module_id===tpl.module_id).map(t=>`<option value="${t.id}" ${def.rule?.record_type_id===t.id?'selected':''}>${escapeHtml(t.name)}</option>`).join('')}</select></label>
+            <label class="ld-field"><span class="ld-label">统计方式</span><select class="ld-select" name="rule_kind">${(['count','distinct_days','sum','linked_exists','linked_field_gte'] as const).map(k=>`<option value="${k}" ${def.rule?.kind===k?'selected':''}>${escapeHtml(TASK_RULE_KIND_META[k].label)}</option>`).join('')}</select></label>
+            <label class="ld-field"><span class="ld-label">目标数值</span><input class="ld-input" name="threshold" value="${escapeHtml(def.rule&&'threshold' in def.rule?def.rule.threshold:'1')}" /></label>
+            <label class="ld-field"><span class="ld-label">统计字段</span><select class="ld-select" name="field_key">${data.record_types.filter(t=>t.module_id===tpl.module_id).flatMap(t=>t.fields.filter(f=>['integer','decimal'].includes(f.type)).map(f=>`<option value="${escapeHtml(f.key)}" ${def.rule&&'field_key' in def.rule&&def.rule.field_key===f.key?'selected':''}>${escapeHtml(t.name+' · '+f.label)}</option>`)).join('')}</select></label>
+            <label class="ld-field"><span class="ld-label">单位</span><input class="ld-input" name="unit" value="${escapeHtml(def.rule&&'unit' in def.rule?def.rule.unit:data.record_types.find(t=>t.id===def.rule?.record_type_id)?.fields.find(f=>def.rule&&'field_key' in def.rule&&f.key===def.rule.field_key)?.unit??'')}" /></label>
           </fieldset>`:''}
           <label class="ld-field">
             <span class="ld-label">模板状态</span>
@@ -309,7 +325,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
       <form class="ld-modal" id="ld-form-revoke-task" data-task-id="${escapeHtml(task.id)}" data-base-version="${task.version}" data-revoke-mode="${modal.mode}">
         <div class="ld-modal-header">
           <div>
-            <h2 class="ld-modal-title">${isCancel ? '取消任务' : '撤回手动完成'}</h2>
+            <h2 class="ld-modal-title ld-slash-title">${isCancel ? '取消任务' : '撤回手动完成'}</h2>
             <div class="ld-card-meta">「${escapeHtml(task.definition.title)}」</div>
           </div>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
@@ -320,7 +336,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
               ? `<div class="ld-error-banner" role="alert">${escapeHtml(state.modalError.message)}</div>`
               : ''
           }
-          <div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(245,158,11,0.5);">
+          <div class="ld-return-banner" style="background:var(--ld-warning-soft);border-color:rgba(217,115,54,0.45);">
             <div>
               ${
                 isCancel
@@ -359,7 +375,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
       <form class="ld-modal" id="ld-form-create-achievement-series" data-config-kind="create-achievement-series" data-draft-key="${escapeHtml(ctx.draftKey)}" data-entity-id="${escapeHtml(ctx.entityId)}">
         <div class="ld-modal-header">
           <div>
-            <h2 class="ld-modal-title">新建多门槛成就系列</h2>
+            <h2 class="ld-modal-title ld-slash-title">新建多门槛成就系列</h2>
             <div class="ld-card-meta">为同一目标设置多个阶段门槛（如 1 / 3 / 10 天），随记录积累逐级解锁。</div>
           </div>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
@@ -466,15 +482,15 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <div class="ld-modal" id="ld-modal-series-detail" data-series-detail="${escapeHtml(s.id)}">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">成就系列 · ${escapeHtml(s.definition.name)}</h2>
+          <h2 class="ld-modal-title ld-slash-title">成就系列 · ${escapeHtml(s.definition.name)}</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${renderModuleBadge(mod)}
-            <span class="ld-badge">${escapeHtml(tpl?.name ?? '记录模板')}</span>
-            <span class="ld-badge">${escapeHtml(aggName)}</span>
-            <span class="ld-badge">当前进度：<strong>${escapeHtml(s.progress.value)} ${escapeHtml(s.definition.unit)}</strong></span>
+            <span class="ld-chip-pill">${escapeHtml(tpl?.name ?? '记录模板')}</span>
+            <span class="ld-chip-pill">${escapeHtml(aggName)}</span>
+            <span class="ld-chip-pill">当前进度：<strong>${escapeHtml(s.progress.value)} ${escapeHtml(s.definition.unit)}</strong></span>
           </div>
           <div class="ld-card-meta">
             <span>来源记录 ${s.progress.source_record_ids.length} 条 · 覆盖 ${s.progress.distinct_dates.length} 天</span>
@@ -553,7 +569,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
       <form class="ld-modal" id="ld-form-write-observation" data-config-kind="write-observation" data-draft-key="observation:${escapeHtml(field.id)}" data-field-id="${escapeHtml(field.id)}" data-entity-id="${escapeHtml(obsForm.entityId)}">
         <div class="ld-modal-header">
           <div>
-            <h2 class="ld-modal-title">更新个人观测值 · ${escapeHtml(field.label)}</h2>
+            <h2 class="ld-modal-title ld-slash-title">更新个人观测值 · ${escapeHtml(field.label)}</h2>
             <div class="ld-card-meta">来源模板：<strong>${escapeHtml(tpl?.name ?? '记录模板')}</strong>${boundField ? ` · ${escapeHtml(boundField.label)}` : ''}</div>
           </div>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
@@ -577,7 +593,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
               : ''
           }
           ${obsForm.submissionStatus==='unknown_network'?'<div class="ld-error-banner">上次结果待确认；再次保存不会重复新增。</div>':''}
-          <div class="ld-obs-diff-box" data-observation-diff="true">
+          <div class="ld-obs-diff-box" data-observation-diff="true" style="border-left:3px solid var(--ld-amber);">
             <div><strong>当前最新数值：</strong>${field.value !== null && field.value !== undefined ? `${escapeHtml(String(field.value))}${field.unit ? ` ${escapeHtml(field.unit)}` : ''}` : '暂无记录'}</div>
             ${
               field.source_ref?.occurred_at
@@ -648,7 +664,7 @@ export function renderPhase2Modal(state: AppState, data: BootstrapData): string 
     return `<div class="ld-modal-backdrop" data-action="close-modal-backdrop">
       <div class="ld-modal" id="ld-modal-wallet-ledger">
         <div class="ld-modal-header">
-          <h2 class="ld-modal-title">代币钱包与流水</h2>
+          <h2 class="ld-modal-title ld-slash-title">代币钱包与流水</h2>
           <button type="button" class="ld-btn ld-btn-sm" data-action="close-modal">关闭</button>
         </div>
         <div class="ld-modal-body">

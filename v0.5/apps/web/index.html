@@ -6,9 +6,17 @@
     <meta name="color-scheme" content="light dark" />
     <title>人生面板 · Life Dashboard</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2323645f'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='18'>L</text></svg>" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/inter/inter-latin-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/stix-two-text/stix-two-text-latin-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/stix-two-text/stix-two-text-latin-italic.woff2" />
+    <link rel="stylesheet" href="/assets/fonts/fonts.css" />
     <style id="ld-base-style">
-      html, body { margin: 0; padding: 0; background: #f7f7f2; color: #182b35; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif; }
-      html[data-theme="dark"], html[data-theme="dark"] body { background: #17242b; color: #f2f4f2; }
+      :root {
+        --ld-font-serif: "STIX Two Text", "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+        --ld-font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+      }
+      html, body { margin: 0; padding: 0; background: #F4EFE3; color: #172A22; font-family: var(--ld-font-sans); }
+      html[data-theme="dark"], html[data-theme="dark"] body { background: #111815; color: #EDE8DC; }
     </style>
   </head>
   <body>

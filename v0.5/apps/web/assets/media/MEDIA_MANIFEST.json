@@ -1,0 +1,98 @@
+{
+  "assets": [
+    {
+      "slot": "hero-mountain",
+      "role": "Hero banner right-side sunrise mountain ridge (transparent sky + left ivory fade; sits over #F4EFE3 backdrop and #DA7835 sun circle + hairline arc)",
+      "dimensions": "1400x500",
+      "files": {
+        "webp": {
+          "path": "C:\\Users\\Administrator\\.gemini\\antigravity\\brain\\b5aaa4e0-3c1b-47e1-8ddc-4915eab9446f\\scratch\\assets_final\\hero-mountain.webp",
+          "filename": "hero-mountain.webp",
+          "bytes": 182496,
+          "sha256": "6a9a0b54b50462c27c8831f0d6cef967e92a9b3c0e990bce50cd1a72fe9a1284"
+        },
+        "png": {
+          "path": "C:\\Users\\Administrator\\.gemini\\antigravity\\brain\\b5aaa4e0-3c1b-47e1-8ddc-4915eab9446f\\scratch\\assets_final\\hero-mountain.png",
+          "filename": "hero-mountain.png",
+          "bytes": 1039930,
+          "sha256": "7faefef3eeac0616d67fe8e68380d6709068af1579752974f7b57d10d321448c"
+        }
+      },
+      "source": {
+        "wikimedia_title": "File:Morning Light on Grand Teton (40323150280).jpg",
+        "description_url": "https://commons.wikimedia.org/wiki/File:Morning_Light_on_Grand_Teton_(40323150280).jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Morning_Light_on_Grand_Teton_%2840323150280%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original_dimensions": "5150x3433",
+        "artist": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/grandtetonnps/\">GrandTetonNPS</a>",
+        "license": "Public domain",
+        "usage_terms": "Public domain",
+        "attribution_required": "false",
+        "license_url": ""
+      }
+    },
+    {
+      "slot": "sidebar-mountain",
+      "role": "Left sidebar bottom misty alpine ridge (transparent top fade; graded to #143C2E forest green + sage-ivory ridge highlights)",
+      "dimensions": "520x440",
+      "files": {
+        "webp": {
+          "path": "C:\\Users\\Administrator\\.gemini\\antigravity\\brain\\b5aaa4e0-3c1b-47e1-8ddc-4915eab9446f\\scratch\\assets_final\\sidebar-mountain.webp",
+          "filename": "sidebar-mountain.webp",
+          "bytes": 39142,
+          "sha256": "9f39b793d224a3fd26949a00b41e9f1c5e87d4f72604af3bf4fe13a952c3dadf"
+        },
+        "png": {
+          "path": "C:\\Users\\Administrator\\.gemini\\antigravity\\brain\\b5aaa4e0-3c1b-47e1-8ddc-4915eab9446f\\scratch\\assets_final\\sidebar-mountain.png",
+          "filename": "sidebar-mountain.png",
+          "bytes": 269737,
+          "sha256": "0f57c37c68a3a11251981912bc164c9f3fd5c5b53c274dcb7592f7375f5d6e06"
+        }
+      },
+      "source": {
+        "wikimedia_title": "File:Mountain summit in mist (Unsplash).jpg",
+        "description_url": "https://commons.wikimedia.org/wiki/File:Mountain_summit_in_mist_(Unsplash).jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Mountain_summit_in_mist_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original_dimensions": "2738x1825",
+        "artist": "Fabien Martin <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@fczls\">fczls</a>",
+        "license": "CC0",
+        "usage_terms": "Creative Commons Zero, Public Domain Dedication",
+        "attribution_required": "false",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "slot": "composer-mountain",
+      "role": "AI composer card bottom-right misty forested mountain slope (transparent top/left fade; graded to muted sage-pine for #FAF7F0 card surface)",
+      "dimensions": "920x320",
+      "files": {
+        "webp": {
+          "path": "C:\\Users\\Administrator\\.gemini\\antigravity\\brain\\b5aaa4e0-3c1b-47e1-8ddc-4915eab9446f\\scratch\\assets_final\\composer-mountain.webp",
+          "filename": "composer-mountain.webp",
+          "bytes": 62674,
+          "sha256": "cf1d6239c2cf94d2260cc6f17a81f82409ca0229e5b19b63721c711e9bcdb857"
+        },
+        "png": {
+          "path": "C:\\Users\\Administrator\\.gemini\\antigravity\\brain\\b5aaa4e0-3c1b-47e1-8ddc-4915eab9446f\\scratch\\assets_final\\composer-mountain.png",
+          "filename": "composer-mountain.png",
+          "bytes": 363946,
+          "sha256": "f413962ecd3969fda12f683376ff3d8dca797a5870e706b19e72c6b156c3bd30"
+        }
+      },
+      "source": {
+        "wikimedia_title": "File:Misty coniferous forest on a slope (Unsplash).jpg",
+        "description_url": "https://commons.wikimedia.org/wiki/File:Misty_coniferous_forest_on_a_slope_(Unsplash).jpg",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Misty_coniferous_forest_on_a_slope_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "original_dimensions": "5472x3648",
+        "artist": "Jon Flobrant <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@jonflobrant\">jonflobrant</a>",
+        "license": "CC0",
+        "usage_terms": "Creative Commons Zero, Public Domain Dedication",
+        "attribution_required": "false",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    }
+  ],
+  "preview_sheet": {
+    "path": "C:\\Users\\Administrator\\.gemini\\antigravity\\brain\\b5aaa4e0-3c1b-47e1-8ddc-4915eab9446f\\scratch\\assets_final\\preview_sheet_v3.png",
+    "bytes": 927958
+  }
+}

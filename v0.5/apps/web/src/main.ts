@@ -14,7 +14,11 @@ import {
   createStaticAvatarRenderer,
   DASHBOARD_STYLES,
   escapeHtml,
-  renderIcon
+  renderHeroBanner,
+  renderIcon,
+  renderPanelTitle,
+  renderReportBannerCta,
+  renderSidebarAtmosphere
 } from '../../../packages/ui/src/index.js';
 import { api, ApiClientError, generateUuid, isUnknownNetworkError } from './api.js';
 import {
@@ -466,12 +470,13 @@ function navigateTo(
 function renderLoginScreen(): string {
   return `<div class="ld-login-screen">
     <form class="ld-login-card" id="ld-login-form">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
           <span class="ld-brand-emblem" aria-hidden="true"></span>
           <div>
-            <h1 style="margin:0;font-size:20px;line-height:28px;font-weight:500;">人生面板</h1>
-            <div style="font-size:13px;color:var(--ld-text-secondary);">个人日常记录与复盘</div>
+            <h1 style="margin:0;font-size:22px;line-height:1.25;font-weight:700;">人生面板</h1>
+            <div style="font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ld-text-muted);margin-top:2px;">LIFE DASHBOARD</div>
+            <div style="font-size:12.5px;color:var(--ld-text-secondary);margin-top:2px;">把每一次练习变成看得见的进度</div>
           </div>
         </div>
         <button type="button" class="ld-icon-btn" data-action="toggle-theme" title="切换深浅主题" aria-label="${state.theme === 'dark' ? '切换浅色' : '切换深色'}">
@@ -487,7 +492,7 @@ function renderLoginScreen(): string {
         <span class="ld-label">登录口令</span>
         <input class="ld-input" type="password" name="login_secret" id="ld-login-secret-input" required autocomplete="current-password" placeholder="请输入本机登录口令" />
       </label>
-      <button type="submit" class="ld-btn ld-btn-primary" style="width:100%;padding:10px;" ${state.loading ? 'disabled' : ''}>
+      <button type="submit" class="ld-btn ld-btn-pill ld-btn-primary" style="width:100%;padding:10px 16px;" ${state.loading ? 'disabled' : ''}>
         ${state.loading ? '正在进入…' : '进入人生面板'}
       </button>
     </form>
@@ -497,6 +502,9 @@ function renderLoginScreen(): string {
 let lastRecordReceipt: {account:string; id:string; version:number; draft:boolean} | null = null;
 function renderShellAndMain(): string {
   const data = state.bootstrap;
+  const isMinimalMode =
+    state.route === '/' &&
+    Boolean(state.homePreferences?.minimal_mode ?? state.home?.preferences?.minimal_mode);
   const navItems: Array<{
     route: PanelRoute;
     label: string;
@@ -509,33 +517,33 @@ function renderShellAndMain(): string {
       route: '/',
       label: '今天',
       shortLabel: '今天',
-      icon: 'home'
+      icon: 'calendar'
     },
     {
       route: '/tasks',
-      label: '任务',
+      label: '任务面板',
       shortLabel: '任务',
-      icon: 'flag',
+      icon: 'check-square',
       count: data ? data.tasks.filter(t => t.status !== 'completed' && t.status !== 'cancelled').length : undefined,
       warning: data ? data.tasks.some(t => t.needs_review) : false
     },
     {
       route: '/records',
-      label: '记录',
+      label: '记录面板',
       shortLabel: '记录',
-      icon: 'book',
+      icon: 'file-text',
       count: data ? data.records.length : undefined
     },
     {
       route: '/metrics',
-      label: '数值',
+      label: '数值面板',
       shortLabel: '数值',
-      icon: 'dumbbell',
+      icon: 'trending-up',
       count: data ? data.metrics.length : undefined
     },
     {
       route: '/achievements',
-      label: '成就',
+      label: '成就面板',
       shortLabel: '成就',
       icon: 'trophy',
       count: state.achievementSummary?.effective_awards_count ?? (data ? data.achievement_awards.filter(a => a.state === 'unlocked').length : undefined),
@@ -545,7 +553,7 @@ function renderShellAndMain(): string {
       route: '/reports',
       label: '报告',
       shortLabel: '报告',
-      icon: 'report'
+      icon: 'bar-chart'
     },
     {
       route: '/settings',
@@ -556,8 +564,8 @@ function renderShellAndMain(): string {
   ];
 
   const dock: Array<{route:PanelRoute; shortLabel:string; icon:string}> = [
-    {route:'/',shortLabel:'今天',icon:'home'}, {route:'/tasks',shortLabel:'任务',icon:'flag'},
-    {route:'/records',shortLabel:'记录',icon:'book'}, {route:'/review',shortLabel:'回顾',icon:'chart'},
+    {route:'/',shortLabel:'今天',icon:'calendar'}, {route:'/tasks',shortLabel:'任务',icon:'check-square'},
+    {route:'/records',shortLabel:'记录',icon:'file-text'}, {route:'/review',shortLabel:'回顾',icon:'bar-chart'},
     {route:'/settings',shortLabel:'更多',icon:'settings'}
   ];
   const currentPanelTitle =
@@ -567,7 +575,7 @@ function renderShellAndMain(): string {
 
   let mainContentHtml = '';
   if (state.route === '/') {
-    mainContentHtml = renderHomePanel(state, data, state.home);
+    mainContentHtml = renderHomePanel(state, data, state.home, () => renderReportBannerCta('查看报告'));
   } else if (!data) {
     mainContentHtml = `<main class="ld-main"><div class="ld-panel-container"><div class="ld-card">正在加载数据…</div></div></main>`;
   } else if (state.route === '/tasks') {
@@ -579,21 +587,37 @@ function renderShellAndMain(): string {
   } else if (state.route === '/records') {
     mainContentHtml = `<main class="ld-main">${renderRecordsPanel(state, data)}</main>`;
   } else if (state.route === '/reports') {
-    mainContentHtml = `<main class="ld-main"><div class="ld-panel-container"><header class="ld-panel-header"><div class="ld-panel-title-group"><h1 class="ld-panel-title">报告</h1><p class="ld-panel-subtitle">基于记录生成周期复盘与自动日程</p></div></header>${reports.render()}</div></main>`;
+    mainContentHtml = `<main class="ld-main"><div class="ld-panel-container"><header class="ld-panel-header"><div class="ld-panel-title-group">${renderPanelTitle('报告', 'Reports')}<p class="ld-panel-subtitle">基于记录生成周期复盘与自动日程</p></div></header>${reports.render()}</div></main>`;
   } else if (state.route === '/review') {
-    mainContentHtml = `<main class="ld-main"><div class="ld-panel-container"><header class="ld-panel-header"><div class="ld-panel-title-group"><h1 class="ld-panel-title">回顾</h1><p class="ld-panel-subtitle">阅读报告、查看趋势与核查成就依据</p></div></header><section class="ld-card" style="padding:8px 16px;">
-      <button class="ld-recent-row" data-action="nav-route" data-route="/reports"><span><strong>阅读报告</strong> · 日报、周报与月报</span><span>进入</span></button>
-      <button class="ld-recent-row" data-action="nav-route" data-route="/metrics"><span><strong>数值与趋势</strong> · 指标变化与来源记录</span><span>进入</span></button>
-      <button class="ld-recent-row" data-action="nav-route" data-route="/achievements"><span><strong>成就与里程碑</strong> · 达成进度与解锁依据</span><span>进入</span></button></section></div></main>`;
+    mainContentHtml = `<main class="ld-main"><div class="ld-panel-container"><header class="ld-panel-header"><div class="ld-panel-title-group">${renderPanelTitle('回顾', 'Review')}<p class="ld-panel-subtitle">阅读报告、查看趋势与核查成就依据</p></div></header><section class="ld-card" style="padding:12px 18px;"><div class="ld-card-top" style="margin-bottom:4px;"><h2 class="ld-card-title ld-slash-title">复盘入口</h2></div>
+      <button class="ld-recent-row" data-action="nav-route" data-route="/reports"><span><strong>阅读报告</strong> · 日报、周报与月报</span><span class="ld-btn-soft">进入</span></button>
+      <button class="ld-recent-row" data-action="nav-route" data-route="/metrics"><span><strong>数值与趋势</strong> · 指标变化与来源记录</span><span class="ld-btn-soft">进入</span></button>
+      <button class="ld-recent-row" data-action="nav-route" data-route="/achievements"><span><strong>成就与里程碑</strong> · 达成进度与解锁依据</span><span class="ld-btn-soft">进入</span></button></section></div></main>`;
   } else if (state.route === '/settings') {
     mainContentHtml = `<main class="ld-main">${renderSettingsPanel(state, data,()=>planning.renderSettings())}</main>`;
   }
 
   return `<div class="ld-app-shell">
+    <header class="ld-mobile-topbar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="ld-brand-emblem is-sm" aria-hidden="true"></span>
+        <strong style="font-size:15px;font-weight:600;font-family:var(--ld-font-serif);">人生面板 · ${escapeHtml(currentPanelTitle)}</strong>
+      </div>
+      <button type="button" class="ld-icon-btn" data-action="toggle-theme" title="切换深浅主题" aria-label="${state.theme === 'dark' ? '切换浅色' : '切换深色'}">
+        ${renderIcon(state.theme === 'dark' ? 'sun' : 'moon', 15)}
+      </button>
+    </header>
+
+    ${!isMinimalMode ? renderHeroBanner() : ''}
+
     <aside class="ld-sidebar" aria-label="主导航">
+      ${renderSidebarAtmosphere()}
       <div class="ld-sidebar-brand">
         <span class="ld-brand-emblem" aria-hidden="true"></span>
-        <span>人生面板</span>
+        <div class="ld-sidebar-brand-text">
+          <span>人生面板</span>
+          <span class="ld-sidebar-brand-sub">LIFE DASHBOARD</span>
+        </div>
       </div>
       <nav class="ld-nav-list">
         ${navItems.filter(n=>n.route!=='/settings')
@@ -611,17 +635,18 @@ function renderShellAndMain(): string {
             </button>`
           )
           .join('')}
-      </nav>
-      <div class="ld-sidebar-footer">
+        <div style="height:1px;background:rgba(245,239,228,0.14);margin:6px 4px;" aria-hidden="true"></div>
         <button type="button" class="ld-nav-btn ${state.route === '/settings' ? 'is-active' : ''}" ${state.route === '/settings' ? 'aria-current="page"' : ''} data-action="nav-route" data-route="/settings">
           <span class="ld-nav-btn-left">
             ${renderIcon('settings', 16)}
             <span>设置</span>
           </span>
         </button>
+      </nav>
+      <div class="ld-sidebar-footer">
         <div class="ld-user-pill">
-          <span style="font-size:13px;color:var(--ld-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(state.profile?.nickname ?? state.user?.name ?? '本地用户')}</span>
-          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
+          <span style="min-width:0;font-size:13px;color:var(--ld-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(state.profile?.nickname ?? state.user?.name ?? '本地用户')}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
             <button type="button" class="ld-icon-btn" data-action="toggle-theme" title="切换深浅主题" aria-label="${state.theme === 'dark' ? '切换浅色' : '切换深色'}">
               ${renderIcon(state.theme === 'dark' ? 'sun' : 'moon', 15)}
             </button>
@@ -630,16 +655,6 @@ function renderShellAndMain(): string {
         </div>
       </div>
     </aside>
-
-    <header class="ld-mobile-topbar">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span class="ld-brand-emblem is-sm" aria-hidden="true"></span>
-        <strong style="font-size:15px;font-weight:500;">人生面板 · ${escapeHtml(currentPanelTitle)}</strong>
-      </div>
-      <button type="button" class="ld-icon-btn" data-action="toggle-theme" title="切换深浅主题" aria-label="${state.theme === 'dark' ? '切换浅色' : '切换深色'}">
-        ${renderIcon(state.theme === 'dark' ? 'sun' : 'moon', 15)}
-      </button>
-    </header>
 
     <div id="ld-main-region" style="flex:1;min-width:0;display:flex;flex-direction:column;">
       ${lastRecordReceipt?.account === state.user?.id && lastRecordReceipt && (state.route==='/' || state.route==='/records') ? `<div class="ld-save-receipt" role="status"><span>${lastRecordReceipt.draft?'服务器已保存草稿（不计入统计）':'服务器已保存记录'} · 第${lastRecordReceipt.version}版</span><button class="ld-btn ld-btn-sm" data-action="open-record-detail" data-record-id="${escapeHtml(lastRecordReceipt.id)}">查看记录详情</button></div>` : ''}
@@ -660,9 +675,9 @@ function renderShellAndMain(): string {
         )
         .join('')}
     </nav>
-    <div id="ld-modal-layer">${data ? renderActiveModal(state, data) : ''}</div>
-    <div id="ld-toast-layer">${renderToastsHtml()}</div>
-  </div>`;
+  </div>
+  <div id="ld-modal-layer">${data ? renderActiveModal(state, data) : ''}</div>
+  <div id="ld-toast-layer">${renderToastsHtml()}</div>`;
 }
 
 export function renderApp(options: { preserveModalInput?: boolean } = {}): void {
@@ -672,7 +687,7 @@ export function renderApp(options: { preserveModalInput?: boolean } = {}): void 
   if (!root) return;
 
   if (state.authStatus === 'checking') {
-    root.innerHTML = `<div class="ld-login-screen"><div class="ld-card">正在连接本地服务...</div></div>`;
+    root.innerHTML = `<div class="ld-login-screen"><div class="ld-login-card" style="text-align:center;"><div style="display:flex;align-items:center;justify-content:center;gap:10px;"><span class="ld-brand-emblem" aria-hidden="true"></span><span>正在连接本地服务...</span></div></div></div>`;
     return;
   }
 
@@ -1359,6 +1374,10 @@ function setupEventDelegation(): void {
       const metricId = target.getAttribute('data-metric-id') ?? '';
       if (!metricId) return;
       const current = [...(state.homePreferences?.pinned_metric_ids ?? [])];
+      if (!current.includes(metricId) && current.length >= 4) {
+        pushToast('固定数量已满', '最多在首页固定 4 项数值，请先取消其他固定', 'warning');
+        return;
+      }
       const next = current.includes(metricId)
         ? current.filter(id => id !== metricId)
         : [...current, metricId];
