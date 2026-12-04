@@ -1,4 +1,11 @@
-import { MODULE_COLORS, MODULE_ICON_LABELS, type ModuleColorName, type ModuleIconName } from './tokens.js';
+import {
+  BOTANICAL_EDITORIAL_MEDIA,
+  MODULE_COLORS,
+  MODULE_ICON_LABELS,
+  PANEL_TITLE_EN,
+  type ModuleColorName,
+  type ModuleIconName
+} from './tokens.js';
 
 export function escapeHtml(value: unknown): string {
   if (value === null || value === undefined) return '';
@@ -29,7 +36,19 @@ const ICON_SVG_PATHS: Record<string, string> = {
   star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
   'chevron-right': '<path d="m9.5 6 6 6-6 6"/>',
   'chevron-down': '<path d="m6 9.5 6 6 6-6"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>'
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  'check-square': '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/>',
+  'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+  'trending-up': '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  'bar-chart': '<path d="M6 20v-7"/><path d="M12 20V7"/><path d="M18 20v-4"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>',
+  play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+  'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>'
 };
 
 export function renderIcon(icon: string, size = 16): string {
@@ -161,4 +180,175 @@ export function renderStaticAvatarSlot(opts: StaticAvatarSlotOptions = {}): stri
       <span>3D 模型、动作编辑与代币商城兑换将在后续版本开放；当前不加载外部 3D 引擎或模型资源。</span>
     </div>
   </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Botanical Alpine Editorial Helpers
+// ---------------------------------------------------------------------------
+
+export interface HeroBannerOptions {
+  title?: string;
+  subtitle?: string;
+  mottoLines?: readonly string[];
+  imageSrc?: string;
+  cornerTag?: readonly [string, string];
+  compact?: boolean;
+  className?: string;
+}
+
+/** Renders the full-width top Botanical Alpine Editorial hero banner. */
+export function renderHeroBanner(options: HeroBannerOptions = {}): string {
+  const title = options.title ?? '人生面板';
+  const subtitle = options.subtitle ?? 'LIFE DASHBOARD';
+  const mottoLines = options.mottoLines ?? ['把每一次练习变成', '看得见的进度'];
+  const imageSrc = options.imageSrc ?? BOTANICAL_EDITORIAL_MEDIA.heroMountain;
+  const cornerTag = options.cornerTag ?? ['LIFE', 'DASHBOARD'];
+  const cls = ['ld-hero-banner', options.compact ? 'is-compact' : '', options.className ?? '']
+    .filter(Boolean)
+    .join(' ');
+
+  return `<header class="${escapeHtml(cls)}" aria-label="${escapeHtml(title)}品牌横幅">
+    <div class="ld-hero-visual" aria-hidden="true">
+      <div class="ld-hero-orbit"></div>
+      <div class="ld-hero-sun"></div>
+      <img class="ld-hero-mountain" src="${escapeHtml(imageSrc)}" alt="" loading="eager" decoding="async" />
+    </div>
+    <div class="ld-hero-content">
+      <span class="ld-hero-accent-bar" aria-hidden="true"></span>
+      <div class="ld-hero-title-group">
+        <span class="ld-hero-title">${escapeHtml(title)}</span>
+        <span class="ld-hero-subtitle">${escapeHtml(subtitle)}</span>
+      </div>
+      <span class="ld-hero-divider" aria-hidden="true"></span>
+      <div class="ld-hero-motto-wrap">
+        <p class="ld-hero-motto">${mottoLines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}</p>
+        <svg class="ld-hero-motto-arc" viewBox="0 0 144 14" fill="none" aria-hidden="true">
+          <path d="M2 11.5C46 9.5 96 6.2 141 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="ld-hero-corner-tag" aria-hidden="true">
+      <span>${escapeHtml(cornerTag[0])}</span>
+      <span>${escapeHtml(cornerTag[1])}</span>
+    </div>
+  </header>`;
+}
+
+export interface PanelTitleOptions {
+  tag?: 'h1' | 'h2';
+  id?: string;
+  className?: string;
+}
+
+/** Renders a serif Chinese panel heading with a muted italic English echo. */
+export function renderPanelTitle(
+  title: string,
+  enSubtitle?: string,
+  options: PanelTitleOptions = {}
+): string {
+  const tag = options.tag === 'h2' ? 'h2' : 'h1';
+  const en = enSubtitle ?? PANEL_TITLE_EN[title] ?? '';
+  const cls = ['ld-panel-title', options.className ?? ''].filter(Boolean).join(' ');
+  const idAttr = options.id ? ` id="${escapeHtml(options.id)}"` : '';
+  return `<${tag} class="${escapeHtml(cls)}"${idAttr}><span class="ld-panel-title-zh">${escapeHtml(title)}</span>${
+    en ? `<span class="ld-panel-title-en" aria-hidden="true">${escapeHtml(en)}</span>` : ''
+  }</${tag}>`;
+}
+
+export interface SlashTitleOptions {
+  tag?: 'h2' | 'h3' | 'h4';
+  id?: string;
+  className?: string;
+}
+
+/** Renders a light-card heading styled with the burnt-amber `/` marker. */
+export function renderSlashTitle(title: string, options: SlashTitleOptions = {}): string {
+  const tag = options.tag ?? 'h3';
+  const cls = ['ld-card-title', 'ld-slash-title', options.className ?? ''].filter(Boolean).join(' ');
+  const idAttr = options.id ? ` id="${escapeHtml(options.id)}"` : '';
+  return `<${tag} class="${escapeHtml(cls)}"${idAttr}>${escapeHtml(title)}</${tag}>`;
+}
+
+export interface MetricStairsOptions {
+  activeFromIndex?: number;
+  className?: string;
+  ariaLabel?: string;
+}
+
+const DEFAULT_STAIR_RATIOS = [0.24, 0.4, 0.58, 0.78, 0.98];
+
+/** Renders the ascending 5-bar sage-green stair graphic for metric KPI cards. */
+export function renderMetricStairs(
+  values?: readonly number[],
+  options: MetricStairsOptions = {}
+): string {
+  let ratios = DEFAULT_STAIR_RATIOS;
+  if (values && values.length > 0) {
+    const sliced = values.slice(-5);
+    const padded =
+      sliced.length < 5
+        ? [...Array<number>(5 - sliced.length).fill(0), ...sliced]
+        : sliced;
+    const maxVal = Math.max(...padded.map(v => (Number.isFinite(v) ? Math.abs(v) : 0)), 0);
+    if (maxVal > 0) {
+      ratios = padded.map((v, idx) => {
+        const norm = Number.isFinite(v) && v > 0 ? v / maxVal : 0;
+        const floor = DEFAULT_STAIR_RATIOS[idx] * 0.45;
+        return Math.max(floor, Math.min(1, norm));
+      });
+    }
+  }
+  const activeFrom =
+    typeof options.activeFromIndex === 'number' ? options.activeFromIndex : Number.POSITIVE_INFINITY;
+  const cls = ['ld-metric-stairs', options.className ?? ''].filter(Boolean).join(' ');
+  const ariaAttrs = options.ariaLabel
+    ? `role="img" aria-label="${escapeHtml(options.ariaLabel)}"`
+    : 'aria-hidden="true"';
+
+  return `<div class="${escapeHtml(cls)}" ${ariaAttrs}>${ratios
+    .map((r, idx) => {
+      const pct = Math.max(18, Math.min(100, Math.round(r * 100)));
+      const activeCls = idx >= activeFrom ? ' is-active' : '';
+      return `<span class="ld-metric-stair-bar${activeCls}" style="--ld-stair-h:${pct}%;"></span>`;
+    })
+    .join('')}</div>`;
+}
+
+/** Renders the pointer-events-none misty alpine layer inside the dark pine sidebar. */
+export function renderSidebarAtmosphere(
+  imageSrc: string = BOTANICAL_EDITORIAL_MEDIA.sidebarMountain
+): string {
+  return `<div class="ld-sidebar-atmosphere" aria-hidden="true">
+    <div class="ld-sidebar-orbit"></div>
+    <img class="ld-sidebar-mountain-img" src="${escapeHtml(imageSrc)}" alt="" loading="lazy" decoding="async" />
+  </div>`;
+}
+
+/** Renders the pointer-events-none misty conifer layer in the bottom-right of the AI composer card. */
+export function renderComposerAtmosphere(
+  imageSrc: string = BOTANICAL_EDITORIAL_MEDIA.composerMountain
+): string {
+  return `<div class="ld-composer-atmosphere" aria-hidden="true">
+    <img class="ld-composer-mountain-img" src="${escapeHtml(imageSrc)}" alt="" loading="lazy" decoding="async" />
+  </div>`;
+}
+
+export interface ReportBannerCtaOptions {
+  route?: string;
+  action?: string;
+  className?: string;
+}
+
+/** Renders the full-width soft sage CTA footer bar for navigating to Reports. */
+export function renderReportBannerCta(
+  label = '查看报告',
+  options: ReportBannerCtaOptions = {}
+): string {
+  const route = options.route ?? '/reports';
+  const action = options.action ?? 'nav-route';
+  const cls = ['ld-report-banner-cta', options.className ?? ''].filter(Boolean).join(' ');
+  return `<button type="button" class="${escapeHtml(cls)}" data-action="${escapeHtml(action)}" data-route="${escapeHtml(route)}">
+    <span>${escapeHtml(label)}</span>
+    ${renderIcon('arrow-right', 15)}
+  </button>`;
 }

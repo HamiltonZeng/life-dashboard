@@ -1,0 +1,110 @@
+{
+  "bundle": "life-dashboard-v0.5-fonts",
+  "license_spdx": "OFL-1.1",
+  "commercial_use": "Permitted free of charge under SIL Open Font License 1.1",
+  "families": {
+    "STIX Two Text": {
+      "role": "Editorial / Display Latin Serif (Times-inspired, variable 400..700 + italic 400..600)",
+      "license": "SIL OFL 1.1",
+      "upstream": "https://github.com/stipub/stixfonts",
+      "license_file": "LICENSES/OFL-1.1-STIX-Two-Text.txt",
+      "file_count": 4,
+      "total_bytes": 175228,
+      "files": [
+        {
+          "file": "stix-two-text/stix-two-text-latin-ext-italic.woff2",
+          "subset": "latin-ext",
+          "style": "italic",
+          "bytes": 60588,
+          "sha256": "1adc001ec405bcf473222eba8347f9792d91989c9f62dbd1c47642e025be15aa",
+          "source_url": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Lr02F12Xkf5whdwKf11l0p7u8h9fUzdA.woff2"
+        },
+        {
+          "file": "stix-two-text/stix-two-text-latin-italic.woff2",
+          "subset": "latin",
+          "style": "italic",
+          "bytes": 30988,
+          "sha256": "cc3847053e99bb9c229778eec8bae120583d95c328d56cffb21f4a3aa5867eea",
+          "source_url": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Lr02F12Xkf5whdwKf11l0p7u8idfU.woff2"
+        },
+        {
+          "file": "stix-two-text/stix-two-text-latin-ext-normal.woff2",
+          "subset": "latin-ext",
+          "style": "normal",
+          "bytes": 55108,
+          "sha256": "6e0e2770abbf3e444d122f23961324b3b739915beeb93e37c51c8b8d01409d5b",
+          "source_url": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Vr02F12Xkf5whdwKf11l0p7CMi8_Q.woff2"
+        },
+        {
+          "file": "stix-two-text/stix-two-text-latin-normal.woff2",
+          "subset": "latin",
+          "style": "normal",
+          "bytes": 28544,
+          "sha256": "204888e44da6eecf702a33dc8324b367fb7548f1f6750a64d5860ea859715f83",
+          "source_url": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Vr02F12Xkf5whdwKf11l0p76Miw.woff2"
+        }
+      ]
+    },
+    "Inter": {
+      "role": "Clean UI Sans & Tabular Numerals (variable opsz 14..32, wght 400..700 + italic)",
+      "license": "SIL OFL 1.1",
+      "upstream": "https://github.com/rsms/inter",
+      "license_file": "LICENSES/OFL-1.1-Inter.txt",
+      "file_count": 4,
+      "total_bytes": 432432,
+      "files": [
+        {
+          "file": "inter/inter-latin-ext-italic.woff2",
+          "subset": "latin-ext",
+          "style": "italic",
+          "bytes": 146460,
+          "sha256": "cd92c8740f77f482bcd39e831fa7b1445589e9203cc9edb39fd49435d8976257",
+          "source_url": "https://fonts.gstatic.com/s/inter/v20/UcCm3FwrK3iLTcvnUwoT9nA2.woff2"
+        },
+        {
+          "file": "inter/inter-latin-italic.woff2",
+          "subset": "latin",
+          "style": "italic",
+          "bytes": 79716,
+          "sha256": "c58f9d530baa7e96355f444502eca739d5eefa0f328f3d635b73648373214629",
+          "source_url": "https://fonts.gstatic.com/s/inter/v20/UcCm3FwrK3iLTcvnUwQT9g.woff2"
+        },
+        {
+          "file": "inter/inter-latin-ext-normal.woff2",
+          "subset": "latin-ext",
+          "style": "normal",
+          "bytes": 133336,
+          "sha256": "5e6d4fe9d9f4bff8b2a2469d25ab19576bb85331e22c6ed51398e16f95d56a9c",
+          "source_url": "https://fonts.gstatic.com/s/inter/v20/UcCo3FwrK3iLTcvsYwYL8g.woff2"
+        },
+        {
+          "file": "inter/inter-latin-normal.woff2",
+          "subset": "latin",
+          "style": "normal",
+          "bytes": 72920,
+          "sha256": "2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa",
+          "source_url": "https://fonts.gstatic.com/s/inter/v20/UcCo3FwrK3iLTcviYwY.woff2"
+        }
+      ]
+    },
+    "Noto Serif SC": {
+      "role": "Editorial Songti CJK Serif (variable wght 400..700, unicode-range sliced)",
+      "license": "SIL OFL 1.1",
+      "upstream": "https://github.com/notofonts/noto-cjk",
+      "license_file": "LICENSES/OFL-1.1-Noto-Serif-SC.txt",
+      "file_count": 98,
+      "total_bytes": 5995260
+    },
+    "Noto Sans SC": {
+      "role": "Clean UI CJK Sans (variable wght 400..700, unicode-range sliced)",
+      "license": "SIL OFL 1.1",
+      "upstream": "https://github.com/notofonts/noto-cjk",
+      "license_file": "LICENSES/OFL-1.1-Noto-Sans-SC.txt",
+      "file_count": 98,
+      "total_bytes": 4473544
+    }
+  },
+  "total_woff2_files": 204,
+  "total_woff2_bytes": 11076464,
+  "total_woff2_mb": 10.56
+}

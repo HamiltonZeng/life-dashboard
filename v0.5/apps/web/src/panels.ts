@@ -4,11 +4,14 @@ import {
   METRIC_AGGREGATION_META,
   METRIC_WINDOW_META,
   MODULE_STATUS_META,
+  PANEL_TITLE_EN,
   renderEmptyState,
   renderErrorBanner,
   renderIcon,
   renderModuleBadge,
   renderModuleFilterBar,
+  renderPanelTitle,
+  renderSlashTitle,
   TASK_CATEGORY_META,
   TASK_STATUS_META
 } from '../../../packages/ui/src/index.js';
@@ -34,6 +37,7 @@ import {
   renderAchievementSeriesList,
   renderAchievementSummaryBar,
   renderColorSwatchBadge,
+  renderMetricCard,
   renderMetricTrendSection,
   renderPanelAiContextBar,
   renderPeriodicTaskStatus,
@@ -71,6 +75,7 @@ export {
   renderAiResultModal,
   renderDisabledAiContainer,
   renderHomePanel,
+  renderMetricCard,
   renderMetricTrendSection,
   renderPanelAiContextBar,
   renderProfileStatusBar,
@@ -184,6 +189,17 @@ export function diagnosePartialTask(data: BootstrapData, task: TaskRow): string 
     }
   }
   return null;
+}
+
+function renderSubpageHeader(title: string, subtitle: string, actionsHtml = ''): string {
+  const en = PANEL_TITLE_EN[title] ?? '';
+  return `<header class="ld-panel-header">
+    <div class="ld-panel-title-group">
+      ${renderPanelTitle(title, en)}
+      <p class="ld-panel-subtitle">${escapeHtml(subtitle)}</p>
+    </div>
+    ${actionsHtml ? `<div class="ld-panel-actions">${actionsHtml}</div>` : ''}
+  </header>`;
 }
 
 function renderReturnBanner(state: AppState): string {
@@ -314,9 +330,9 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
                 let primaryButtons = '';
                 if (!isClosedTask) {
                   if (t.definition.completion_mode === 'record_required' || t.definition.completion_mode === 'record_optional') {
-                    primaryButtons = `<button type="button" class="ld6-link" data-action="task-go-record" data-task-id="${escapeHtml(t.id)}">去记录</button>`;
+                    primaryButtons = `<button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="task-go-record" data-task-id="${escapeHtml(t.id)}">${renderIcon('play', 11)}<span>去记录</span></button>`;
                   } else if (t.status !== 'completed') {
-                    primaryButtons = `<button type="button" class="ld6-link" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}">标记完成</button>`;
+                    primaryButtons = `<button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}">标记完成</button>`;
                   }
                 }
 
@@ -370,7 +386,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
                 </div>`;
               })
               .join('');
-            return `<h2 class="ld-date-grp ld-group-heading">${groupLabels[groupIdx]}</h2>
+            return `<h2 class="ld-date-grp ld-group-heading ld-slash-title">${groupLabels[groupIdx]}</h2>
             <section class="ld-card ld-ledger-card">${rowsHtml}</section>`;
           })
           .join('');
@@ -379,17 +395,13 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
   return `<div class="ld-panel-container">
     ${renderReturnBanner(state)}
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
-    <header class="ld-panel-header">
-      <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">任务</h1>
-        <p class="ld-panel-subtitle">管理今日待办、主线目标与周期习惯</p>
-      </div>
-      <div class="ld-panel-actions">
-        ${aiEnabled ? '<button type="button" class="ld-btn" data-action="open-ai-modal" data-ai-source-panel="tasks">AI 生成</button>' : ''}
-        <button type="button" class="ld6-link" data-action="open-create-task">新建单次任务</button>
-        <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-task-template">新建周期/主线模板</button>
-      </div>
-    </header>
+    ${renderSubpageHeader(
+      '任务面板',
+      '管理今日待办、主线目标与周期习惯',
+      `${aiEnabled ? '<button type="button" class="ld-btn ld-btn-pill" data-action="open-ai-modal" data-ai-source-panel="tasks">AI 生成</button>' : ''}
+        <button type="button" class="ld-btn ld-btn-pill" data-action="open-create-task">新建单次任务</button>
+        <button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="open-create-task-template">新建周期/主线模板</button>`
+    )}
     ${renderModuleFilterBar(data.modules, p.moduleId, countsByModule, state.showInactiveModulesInFilter)}
     ${periodicStatus}
     ${renderTasksCombinationFilterBar(state, data)}
@@ -463,7 +475,7 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
     bodyHtml = `<div class="ld-card">
       <div class="ld-card-top">
         <div>
-          <h3 class="ld-card-title">AI 复盘（日报 / 周报子视图）</h3>
+          ${renderSlashTitle('AI 复盘（日报 / 周报子视图）', { tag: 'h3' })}
           <p class="ld-panel-subtitle" style="margin-top:4px;">按《产品设计文档 v0.2》第 12.4 节，日报与周报位于记录面板子视图，不占用空白首页或新增第六面板。</p>
         </div>
         <span class="ld-badge ld-badge-warning">S4 阶段接入</span>
@@ -540,9 +552,9 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
         </div>
         <span class="ld-num" style="font-size:13px;font-weight:500;color:var(--ld-text-primary);">${primaryNumText}</span>
         <span class="ld-num" style="font-size:12px;color:var(--ld-text-muted);">${escapeHtml(formatDateTime(r.occurred_at))}</span>
-        <div style="display:flex;align-items:center;gap:12px;justify-content:flex-end;">
-          <button type="button" class="ld6-link" data-action="open-edit-record" data-record-id="${escapeHtml(r.id)}">编辑</button>
-          <button type="button" class="ld6-link" data-action="open-record-detail" data-record-id="${escapeHtml(r.id)}">详情 / 删除</button>
+        <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end;">
+          <button type="button" class="ld-btn-soft" data-action="open-edit-record" data-record-id="${escapeHtml(r.id)}">编辑</button>
+          <button type="button" class="ld-btn-soft" data-action="open-record-detail" data-record-id="${escapeHtml(r.id)}">详情 / 删除</button>
         </div>
       </div>`;
     };
@@ -559,21 +571,17 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
     ${renderReturnBanner(state)}
     ${localDraftBanner}
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
-    <header class="ld-panel-header">
-      <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">记录</h1>
-        <p class="ld-panel-subtitle">按时间查看与管理已记录的日常事项</p>
-      </div>
-      <div class="ld-panel-actions">
-        <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-record">新建记录</button>
-      </div>
-    </header>
+    ${renderSubpageHeader(
+      '记录面板',
+      '按时间查看与管理已记录的日常事项',
+      '<button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="open-create-record">新建记录</button>'
+    )}
     ${renderModuleFilterBar(data.modules, p.moduleId, countsByModule, state.showInactiveModulesInFilter)}
     ${
       p.sourceRecordIds
-        ? `<div class="ld-return-banner" style="background:var(--ld-bg-elevated);">
+        ? `<div class="ld-return-banner" style="background:var(--ld-bg-elevated);border:1px solid var(--ld-border);">
             <span><strong>当前按来源证据筛选：</strong>${escapeHtml(p.sourceLabel ?? `共 ${p.sourceRecordIds.length} 条来源记录`)}</span>
-            <button type="button" class="ld6-link" data-action="clear-record-source-filter">清除来源筛选</button>
+            <button type="button" class="ld-btn ld-btn-sm" data-action="clear-record-source-filter">清除来源筛选</button>
           </div>`
         : ''
     }
@@ -630,71 +638,24 @@ export function renderMetricsPanel(state: AppState, data: BootstrapData): string
       })
     : `<div class="ld-metrics-grid ${filtered.length >= 2 ? 'has-asymmetric' : ''}">
         ${filtered
-          .map((m, idx) => {
-            const mod = findModule(data, m.module_id);
-            const tpl = findTemplate(data, m.record_type_id);
-            const field = tpl?.fields.find(f => f.key === m.definition.field_key);
-            const winMeta = METRIC_WINDOW_META[m.definition.window] ?? {
-              label: m.definition.window,
-              shortLabel: m.definition.window
-            };
-            const aggMeta = METRIC_AGGREGATION_META[m.definition.aggregation] ?? {
-              label: m.definition.aggregation,
-              description: ''
-            };
-            const hasValue = m.computed.value !== null && m.computed.value !== undefined;
-            const isSelected = p.selectedId === m.id;
-
-            return `<article class="ld-card ${isSelected ? 'is-selected' : ''}" data-metric-card="${escapeHtml(m.id)}">
-              <div class="ld-card-top">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  ${renderModuleBadge(mod, true)}
-                  <span>· ${escapeHtml(winMeta.shortLabel)}</span>
-                  <span>· ${escapeHtml(aggMeta.label)}</span>
-                </div>
-                <span class="ld-card-meta">有效样本 ${m.computed.sample_count} 条</span>
-              </div>
-              <div>
-                <h3 class="ld-card-title">${escapeHtml(m.definition.name)}</h3>
-                <div class="ld-metric-value-box">
-                  ${
-                    hasValue
-                      ? `<span class="ld-metric-number">${escapeHtml(m.computed.value)}</span><span class="ld-metric-unit">${escapeHtml(m.definition.unit)}</span>`
-                      : `<span class="ld-metric-number is-null">暂无数据</span>`
-                  }
-                </div>
-              </div>
-              <div class="ld-card-meta">
-                <span>${escapeHtml(tpl?.name ?? '未知模板')}${field ? ` · 字段「${escapeHtml(field.label)}」` : ' · 记录次数统计'}</span>
-              </div>
-              ${renderMetricTrendSection(m.id, state, data, { visualKind: idx % 2 === 1 ? 'bars' : 'line' })}
-              <div class="ld-card-footer">
-                <button type="button" class="ld6-link" data-action="metric-view-sources" data-metric-id="${escapeHtml(m.id)}">
-                  查看来源记录 (${m.computed.source_record_ids.length})
-                </button>
-                <div style="display:flex;gap:14px;flex-wrap:wrap;">
-                  <button type="button" class="ld6-link" data-action="open-metric-detail" data-metric-id="${escapeHtml(m.id)}">详情</button>
-                  <button type="button" class="ld6-link" data-action="metric-add-record" data-metric-id="${escapeHtml(m.id)}">记一条</button>
-                </div>
-              </div>
-            </article>`;
-          })
+          .map((m, idx) =>
+            renderMetricCard(m, state, data, {
+              visualKind: idx % 2 === 1 ? 'bars' : 'line',
+              isSelected: p.selectedId === m.id
+            })
+          )
           .join('')}
       </div>`;
 
   return `<div class="ld-panel-container">
     ${renderReturnBanner(state)}
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
-    <header class="ld-panel-header">
-      <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">数值</h1>
-        <p class="ld-panel-subtitle">查看各模块的统计指标与变化趋势</p>
-      </div>
-      <div class="ld-panel-actions">
-        ${aiEnabled ? '<button type="button" class="ld-btn" data-action="open-ai-modal" data-ai-source-panel="metrics">AI 生成</button>' : ''}
-        <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-metric">新建数值定义</button>
-      </div>
-    </header>
+    ${renderSubpageHeader(
+      '数值面板',
+      '查看各模块的统计指标与变化趋势',
+      `${aiEnabled ? '<button type="button" class="ld-btn ld-btn-pill" data-action="open-ai-modal" data-ai-source-panel="metrics">AI 生成</button>' : ''}
+        <button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="open-create-metric">新建数值定义</button>`
+    )}
     ${renderModuleFilterBar(data.modules, p.moduleId, countsByModule, state.showInactiveModulesInFilter)}
     <div class="ld-subfilter-bar">
       <div class="ld-tab-group" role="tablist" aria-label="时间窗口筛选">
@@ -774,12 +735,12 @@ export function renderAchievementsPanel(state: AppState, data: BootstrapData): s
               <div class="ld-card-top">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   ${renderModuleBadge(mod, true)}
-                  <span>· ${a.definition.history_policy === 'include_existing' ? '包含历史记录' : '仅新记录'}</span>
+                  <span class="ld-chip-pill">${a.definition.history_policy === 'include_existing' ? '包含历史记录' : '仅新记录'}</span>
                 </div>
                 ${stateBadge}
               </div>
               <div>
-                <h3 class="ld-card-title">${escapeHtml(a.definition.name)}</h3>
+                ${renderSlashTitle(a.definition.name, { tag: 'h3' })}
                 <p class="ld-card-meta" style="margin:6px 0 10px;">
                   条件：<strong>「${escapeHtml(metric?.definition.name ?? '关联数值')}」</strong>
                   ${a.definition.operator === 'gte' ? '≥' : '≤'} <strong>${escapeHtml(a.definition.threshold)} ${escapeHtml(metric?.definition.unit ?? '')}</strong>
@@ -805,16 +766,16 @@ export function renderAchievementsPanel(state: AppState, data: BootstrapData): s
                   : ''
               }
               <div class="ld-card-footer">
-                <button type="button" class="ld6-link" data-action="achievement-jump-metric" data-metric-id="${escapeHtml(a.metric_id)}">
+                <button type="button" class="ld-btn-soft" data-action="achievement-jump-metric" data-metric-id="${escapeHtml(a.metric_id)}">
                   查看关联数值
                 </button>
-                <div style="display:flex;gap:14px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   ${
                     award
-                      ? `<button type="button" class="ld6-link" data-action="achievement-view-evidence" data-achievement-id="${escapeHtml(a.id)}">查看解锁依据 (${award.evidence.source_record_ids.length})</button>`
+                      ? `<button type="button" class="ld-btn-soft" data-action="achievement-view-evidence" data-achievement-id="${escapeHtml(a.id)}">查看解锁依据 (${award.evidence.source_record_ids.length})</button>`
                       : ''
                   }
-                  <button type="button" class="ld6-link" data-action="open-achievement-detail" data-achievement-id="${escapeHtml(a.id)}">详情</button>
+                  <button type="button" class="ld-btn ld-btn-sm" data-action="open-achievement-detail" data-achievement-id="${escapeHtml(a.id)}">详情</button>
                 </div>
               </div>
             </article>`;
@@ -827,17 +788,13 @@ export function renderAchievementsPanel(state: AppState, data: BootstrapData): s
   return `<div class="ld-panel-container">
     ${renderReturnBanner(state)}
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
-    <header class="ld-panel-header">
-      <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">成就</h1>
-        <p class="ld-panel-subtitle">记录长期积累与阶段里程碑</p>
-      </div>
-      <div class="ld-panel-actions">
-        ${aiEnabled ? '<button type="button" class="ld-btn" data-action="open-ai-modal" data-ai-source-panel="achievements">AI 生成</button>' : ''}
-        <button type="button" class="ld6-link" data-action="open-create-achievement">新建单门槛成就</button>
-        <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-achievement-series">新建多门槛系列</button>
-      </div>
-    </header>
+    ${renderSubpageHeader(
+      '成就面板',
+      '记录长期积累与阶段里程碑',
+      `${aiEnabled ? '<button type="button" class="ld-btn ld-btn-pill" data-action="open-ai-modal" data-ai-source-panel="achievements">AI 生成</button>' : ''}
+        <button type="button" class="ld-btn ld-btn-pill" data-action="open-create-achievement">新建单门槛成就</button>
+        <button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="open-create-achievement-series">新建多门槛系列</button>`
+    )}
     ${renderAchievementSummaryBar(state, data)}
     ${renderModuleFilterBar(data.modules, p.moduleId, countsByModule, state.showInactiveModulesInFilter)}
     <div class="ld-subfilter-bar">
@@ -877,12 +834,12 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
     </div>`;
   } else if (subTab === 'modules') {
     sectionHtml = `<div class="ld-card-list">
-      <div class="ld-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+      <div class="ld-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div>
-          <h3 class="ld-card-title">模块管理</h3>
+          ${renderSlashTitle('模块管理', { tag: 'h3' })}
           <p class="ld-panel-subtitle">管理内置模块与自定义模块的名称、图标和启用状态。</p>
         </div>
-        <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-module">新建自定义模块</button>
+        <button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="open-create-module">新建自定义模块</button>
       </div>
       <div class="ld-card-grid">
         ${data.modules
@@ -897,8 +854,8 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
             return `<article class="ld-card">
               <div class="ld-card-top">
                 ${renderModuleBadge(m)}
-                <div style="display:flex;gap:6px;">
-                  <span class="ld-badge">${m.source === 'builtin' ? '内置模块' : '自定义模块'}</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <span class="ld-chip-pill">${m.source === 'builtin' ? '内置模块' : '自定义模块'}</span>
                   <span class="ld-badge ${m.status === 'enabled' ? 'ld-badge-success' : m.status === 'disabled' ? 'ld-badge-warning' : ''}">${escapeHtml(st.label)}</span>
                 </div>
               </div>
@@ -908,7 +865,7 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
               </div>
               <div class="ld-card-footer">
                 <span></span>
-                <button type="button" class="ld-btn ld-btn-sm" data-action="open-edit-module" data-module-id="${escapeHtml(m.id)}">改名 / 状态管理</button>
+                <button type="button" class="ld-btn-soft" data-action="open-edit-module" data-module-id="${escapeHtml(m.id)}">改名 / 状态管理</button>
               </div>
             </article>`;
           })
@@ -917,12 +874,12 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
     </div>`;
   } else if (subTab === 'dependencies') {
     sectionHtml = `<div class="ld-card-list">
-      <div class="ld-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+      <div class="ld-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div>
-          <h3 class="ld-card-title">记录模板</h3>
+          ${renderSlashTitle('记录模板', { tag: 'h3' })}
           <p class="ld-panel-subtitle">查看各模块的记录模板字段及关联的任务与指标。</p>
         </div>
-        <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-template">新建记录模板</button>
+        <button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="open-create-template">新建记录模板</button>
       </div>
       <div class="ld-card">
         <div style="overflow-x:auto;">
@@ -951,7 +908,7 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
                       ${rt.fields
                         .map(
                           f =>
-                            `<span class="ld-badge" style="margin:2px;">${escapeHtml(f.label)}${f.unit ? ` (${escapeHtml(f.unit)})` : ''}${f.required ? ' *' : ''}</span>`
+                            `<span class="ld-chip-pill" style="margin:2px;">${escapeHtml(f.label)}${f.unit ? ` (${escapeHtml(f.unit)})` : ''}${f.required ? ' *' : ''}</span>`
                         )
                         .join(' ')}
                     </td>
@@ -965,9 +922,9 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
           </table>
         </div>
       </div>
-      <details class="ld-card">
-        <summary>指标与成就关联一览</summary>
-        <div style="overflow-x:auto;padding-top:8px;">
+      <details class="ld-card ld-report-details">
+        <summary><span class="ld-slash-title" style="font-family:var(--ld-font-serif);">指标与成就关联一览</span></summary>
+        <div style="overflow-x:auto;padding-top:10px;">
           <table class="ld-table">
             <thead>
               <tr>
@@ -1007,50 +964,50 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
     const isMinimal = Boolean(state.homePreferences?.minimal_mode);
     sectionHtml = `<div class="ld-card-list">
       <div class="ld-card">
-        <h3 class="ld-card-title">显示与首页偏好</h3>
+        ${renderSlashTitle('显示与首页偏好', { tag: 'h3' })}
         <div class="ld-form-grid" style="margin-top:8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
               <strong>主页极简模式</strong>
               <div class="ld-card-meta">开启后首页只保留居中的快速记录输入框，关闭后恢复完整工作台</div>
             </div>
-            <button type="button" class="ld-btn ${isMinimal ? 'ld-btn-primary' : ''}" id="ld-settings-minimal-toggle-btn" data-action="toggle-minimal-mode" data-minimal-mode="${String(isMinimal)}">
+            <button type="button" class="ld-btn ld-btn-sm ${isMinimal ? 'ld-btn-primary' : ''}" id="ld-settings-minimal-toggle-btn" data-action="toggle-minimal-mode" data-minimal-mode="${String(isMinimal)}">
               ${isMinimal ? '已开启极简模式（点击恢复）' : '开启极简模式'}
             </button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--ld-border);">
             <div>
               <strong>界面主题配色</strong>
               <div class="ld-card-meta">切换日间浅色工作台或夜间复盘深色模式</div>
             </div>
-            <button type="button" class="ld-btn" data-action="toggle-theme">
+            <button type="button" class="ld-btn ld-btn-sm" data-action="toggle-theme">
               ${state.theme === 'dark' ? '深色模式（点击切为浅色）' : '浅色模式（点击切为深色）'}
             </button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--ld-border);">
             <div>
               <strong>减少动态效果</strong>
               <div class="ld-card-meta">关闭界面过渡动画与进度条动效</div>
             </div>
-            <button type="button" class="ld-btn" data-action="toggle-reduced-motion">
+            <button type="button" class="ld-btn ld-btn-sm" data-action="toggle-reduced-motion">
               ${state.reducedMotion ? '已开启减少动效' : '标准动效'}
             </button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--ld-border);">
             <div>
               <strong>成就解锁提示</strong>
               <div class="ld-card-meta">达成新成就时在右下角显示轻量提示</div>
             </div>
-            <button type="button" class="ld-btn" data-action="toggle-unlock-toast">
+            <button type="button" class="ld-btn ld-btn-sm" data-action="toggle-unlock-toast">
               ${state.unlockToastEnabled ? '已启用提示' : '已静默'}
             </button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--ld-border);">
             <div>
               <strong>显示已停用/已归档模块</strong>
               <div class="ld-card-meta">开启后可在各页面筛选栏查看历史归档模块</div>
             </div>
-            <button type="button" class="ld-btn" data-action="toggle-inactive-modules">
+            <button type="button" class="ld-btn ld-btn-sm" data-action="toggle-inactive-modules">
               ${state.showInactiveModulesInFilter ? '显示全部模块' : '仅显示启用模块'}
             </button>
           </div>
@@ -1083,12 +1040,12 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
       <div class="ld-card">
         <div class="ld-card-top">
           <div>
-            <h3 class="ld-card-title">数据导出备份</h3>
+            ${renderSlashTitle('数据导出备份', { tag: 'h3' })}
             <p class="ld-panel-subtitle">
               下载当前账户的完整数据备份文件（包含模块、模板、任务、记录、数值与成就；网页仅提供导出下载，不含在线覆盖恢复）。
             </p>
           </div>
-          <button type="button" class="ld-btn ld-btn-primary" data-action="export-data" ${exportBusy || !exportSupported ? 'disabled' : ''}>
+          <button type="button" class="ld-btn ld-btn-pill ld-btn-primary" data-action="export-data" ${exportBusy || !exportSupported ? 'disabled' : ''}>
             ${exportBusy ? '正在准备备份…' : '导出数据'}
           </button>
         </div>
@@ -1105,12 +1062,12 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
       <div class="ld-card">
         <div class="ld-card-top">
           <div>
-            <h3 class="ld-card-title">本地会话</h3>
+            ${renderSlashTitle('本地会话', { tag: 'h3' })}
             <p class="ld-panel-subtitle">当前登录为<strong>${escapeHtml(state.user?.name ?? '本地用户')}</strong>（默认时区 ${escapeHtml(state.user?.timezone ?? 'Asia/Shanghai')}）。</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="ld-btn" data-action="refresh-bootstrap">刷新数据</button>
-            <button type="button" class="ld-btn ld-btn-danger" data-action="logout">退出登录</button>
+            <button type="button" class="ld-btn ld-btn-sm" data-action="refresh-bootstrap">刷新数据</button>
+            <button type="button" class="ld-btn ld-btn-sm ld-btn-danger" data-action="logout">退出登录</button>
           </div>
         </div>
       </div>
@@ -1120,12 +1077,7 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
   return `<div class="ld-panel-container">
     ${renderReturnBanner(state)}
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
-    <header class="ld-panel-header">
-      <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">设置</h1>
-        <p class="ld-panel-subtitle">管理个人资料、显示偏好、AI 授权与数据备份</p>
-      </div>
-    </header>
+    ${renderSubpageHeader('设置', '管理个人资料、显示偏好、AI 授权与数据备份')}
     ${
       pendingConfigOps.length > 0
         ? `<div class="ld-draft-status-bar" data-pending-config-ops="${pendingConfigOps.length}">
@@ -1149,8 +1101,11 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
           .join('')}
       </div>
     </div>
-    <details class="ld-card" ${['wallet','modules','dependencies'].includes(subTab)?'open':''}><summary>模块、模板与钱包</summary>
-      ${[['modules','模块管理'],['dependencies','记录模板'],['wallet','代币钱包与流水']].map(([key,label])=>`<button class="ld-btn" data-action="panel-subtab" data-subtab="${key}">${label}</button>`).join(' ')}
+    <details class="ld-card ld-report-details" ${['wallet','modules','dependencies'].includes(subTab)?'open':''}>
+      <summary><span class="ld-slash-title" style="font-family:var(--ld-font-serif);">模块、模板与钱包</span></summary>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;">
+        ${[['modules','模块管理'],['dependencies','记录模板'],['wallet','代币钱包与流水']].map(([key,label])=>`<button type="button" class="ld-btn ld-btn-sm ${subTab === key ? 'ld-btn-primary' : ''}" data-action="panel-subtab" data-subtab="${key}">${label}</button>`).join('')}
+      </div>
     </details>
     ${sectionHtml}
   </div>`;

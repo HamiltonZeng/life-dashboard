@@ -3,9 +3,13 @@ import {
   COMPLETION_MODE_META,
   escapeHtml,
   METRIC_AGGREGATION_META,
+  METRIC_WINDOW_META,
   MODULE_COLORS,
   renderEmptyState,
+  renderIcon,
+  renderMetricStairs,
   renderModuleBadge,
+  renderSlashTitle,
   REWARD_ELIGIBILITY_META,
   SUBMISSION_STATE_META,
   TASK_CATEGORY_META,
@@ -23,6 +27,7 @@ import type {
   AiActionPanelScope,
   AiContextEnvelope,
   BootstrapData,
+  MetricRow,
   MetricTrendData,
   ModuleRow,
   RewardSummary,
@@ -128,9 +133,9 @@ export function renderPanelAiContextBar(
   return `<div class="ld-ai-context-box" id="ld-ai-proposal-bar-${escapeHtml(panel)}" data-ai-action-proposal="${escapeHtml(panel)}" data-ai-schema="action-proposal/1.0" data-ai-enabled="false">
     <div style="display:flex;flex-direction:column;gap:4px;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="font-size:13px;">${escapeHtml(meta.title)}</strong>
+        <strong class="ld-slash-title" style="font-size:13.5px;font-family:var(--ld-font-serif);">${escapeHtml(meta.title)}</strong>
         <span class="ld-badge ld-badge-warning" data-ai-status="FEATURE_DISABLED">FEATURE_DISABLED · v0.3 开放</span>
-        <span class="ld-badge">intent: <code>${escapeHtml(meta.intent)}</code></span>
+        <span class="ld-chip-pill">intent: <code>${escapeHtml(meta.intent)}</code></span>
       </div>
       <div style="font-size:12px;color:var(--ld-text-secondary);">
         ${escapeHtml(meta.contextScopeNote)} · 允许候选动作：<code>${escapeHtml(meta.allowedActions.join(' / '))}</code>（绝不包含余额/奖励/直接解锁字段）
@@ -239,8 +244,8 @@ export function renderTasksCombinationFilterBar(state: AppState, data: Bootstrap
   const hasActiveFilter =
     tf.category !== 'all' || tf.status !== 'all' || tf.color !== 'all' || tf.pinnedOnly;
 
-  return `<details class="ld-card" id="ld-tasks-filter-bar" data-tasks-filter="combination" ${hasActiveFilter ? 'open' : ''}>
-    <summary>筛选任务${hasActiveFilter ? '（已启用筛选）' : ''}</summary>
+  return `<details class="ld-card ld-report-details" id="ld-tasks-filter-bar" data-tasks-filter="combination" ${hasActiveFilter ? 'open' : ''}>
+    <summary><span class="ld-slash-title" style="font-family:var(--ld-font-serif);">筛选任务${hasActiveFilter ? '（已启用筛选）' : ''}</span></summary>
     <div style="display:flex;flex-direction:column;gap:12px;padding-top:10px;">
       <div class="ld-form-row" style="grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;">
         <label class="ld-field">
@@ -345,8 +350,8 @@ export function renderTaskTemplateSection(state: AppState, data: BootstrapData):
   );
   const typedPins = state.homePreferences?.task_pins ?? state.home?.preferences?.task_pins ?? [];
 
-  return `<details class="ld-card" id="ld-task-templates-section" data-section="task-templates">
-    <summary>周期与主线任务模板 (${templates.length})</summary>
+  return `<details class="ld-card ld-report-details" id="ld-task-templates-section" data-section="task-templates">
+    <summary><span class="ld-slash-title" style="font-family:var(--ld-font-serif);">周期与主线任务模板 (${templates.length})</span></summary>
     <div style="display:flex;flex-direction:column;gap:12px;padding-top:10px;">
       <div class="ld-card-top">
         <span class="ld-card-meta">管理重复生成的每日、每周、每月习惯模板及长期主线目标。</span>
@@ -368,13 +373,13 @@ export function renderTaskTemplateSection(state: AppState, data: BootstrapData):
                     <div class="ld-card-top">
                       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                         ${renderModuleBadge(mod, true)}
-                        <span class="ld-badge ld-badge-info">${escapeHtml(catMeta.shortLabel)}</span>
+                        <span class="ld-chip-pill">${escapeHtml(catMeta.shortLabel)}</span>
                         ${renderColorSwatchBadge(def.color)}
                         <span class="ld-badge ${tpl.status === 'enabled' ? 'ld-badge-success' : ''}">${tpl.status === 'enabled' ? '启用中' : '已归档'}</span>
                       </div>
                     </div>
                     <div>
-                      <h4 class="ld-card-title">${escapeHtml(def.title)}</h4>
+                      ${renderSlashTitle(def.title, { tag: 'h4' })}
                       <div class="ld-card-meta" style="margin-top:4px;flex-direction:column;align-items:flex-start;gap:2px;">
                         <span><strong>完成条件：</strong>${escapeHtml(describePhase2Rule(data, def.rule))}</span>
                         <span><strong>奖励：</strong>${catMeta.rewardAmount} 代币（${escapeHtml(catMeta.quotaWindow)}）</span>
@@ -398,7 +403,7 @@ export function renderTaskTemplateSection(state: AppState, data: BootstrapData):
                             : ''
                         }
                       </div>
-                      <button type="button" class="ld-btn ld-btn-sm" data-action="task-toggle-typed-pin" data-pin-kind="template" data-pin-id="${escapeHtml(tpl.id)}">
+                      <button type="button" class="ld-btn-soft" data-action="task-toggle-typed-pin" data-pin-kind="template" data-pin-id="${escapeHtml(tpl.id)}">
                         ${isPinned ? '取消固定' : '固定到首页'}
                       </button>
                     </div>
@@ -464,10 +469,7 @@ export function renderAchievementSummaryBar(state: AppState, data: BootstrapData
   const summary = computeFallbackAchievementSummary(state, data);
   return `<section class="ld-card" id="ld-achievement-summary-bar" data-achievement-summary="true">
     <div class="ld-card-top">
-      <h3 class="ld-card-title">成就概览</h3>
-      <button type="button" class="ld6-link" id="ld-open-create-series-btn" data-action="open-create-achievement-series">
-        新建多门槛系列
-      </button>
+      ${renderSlashTitle('成就概览', { tag: 'h3' })}
     </div>
     <div class="ld-wallet-summary-grid">
       <div class="ld-wallet-stat-box" data-summary-stat="effective_awards_count">
@@ -505,7 +507,7 @@ export function renderAchievementSeriesList(state: AppState, data: BootstrapData
   if (seriesList.length === 0) {
     return `<section class="ld-card" id="ld-achievement-series-section">
       <div class="ld-card-top">
-        <h3 class="ld-card-title">多门槛成就系列 (0)</h3>
+        ${renderSlashTitle('多门槛成就系列 (0)', { tag: 'h3' })}
       </div>
       <div class="ld-card-meta">暂无多门槛成就系列，点击上方「新建多门槛成就系列」可创建如 1 / 3 / 10 天阶段目标。</div>
     </section>`;
@@ -513,7 +515,7 @@ export function renderAchievementSeriesList(state: AppState, data: BootstrapData
 
   return `<section class="ld-card" id="ld-achievement-series-section">
     <div class="ld-card-top">
-      <h3 class="ld-card-title">多门槛成就系列 (${seriesList.length})</h3>
+      ${renderSlashTitle(`多门槛成就系列 (${seriesList.length})`, { tag: 'h3' })}
     </div>
     <div class="ld-card-list">
       ${seriesList
@@ -536,14 +538,14 @@ export function renderAchievementSeriesList(state: AppState, data: BootstrapData
             <div class="ld-card-top">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 ${renderModuleBadge(mod)}
-                <span class="ld-badge ld-badge-info">${escapeHtml(aggLabel)}</span>
-                <span class="ld-badge">里程碑 ${unlockedCount} / ${s.milestones.length}</span>
+                <span class="ld-chip-pill">${escapeHtml(aggLabel)}</span>
+                <span class="ld-chip-pill">里程碑 ${unlockedCount} / ${s.milestones.length}</span>
                 ${reviewCount > 0 ? `<span class="ld-badge ld-badge-warning">待复核 ${reviewCount}</span>` : ''}
               </div>
               <span class="ld-card-meta">${escapeHtml(tpl?.name ?? '记录模板')}</span>
             </div>
             <div>
-              <h4 class="ld-card-title">${escapeHtml(s.definition.name)}</h4>
+              ${renderSlashTitle(s.definition.name, { tag: 'h4' })}
               <div class="ld-card-meta" style="margin-top:4px;">
                 <span>当前累计：<strong>${escapeHtml(s.progress.value)} ${escapeHtml(s.definition.unit)}</strong></span>
                 ${next && s.progress.value!=null ? `<span>· 距「${escapeHtml(next.label)}」还差 ${escapeHtml(String(Math.max(0,Number((Number(next.threshold)-Number(s.progress.value)).toPrecision(12)))))} ${escapeHtml(s.definition.unit)}</span>` : ''}
@@ -584,11 +586,11 @@ export function renderAchievementSeriesList(state: AppState, data: BootstrapData
                 .join('')}
             </div>
             <div class="ld-card-footer">
-              <div style="display:flex;gap:14px;flex-wrap:wrap;">
-                <button type="button" class="ld6-link" data-action="series-view-sources" data-series-id="${escapeHtml(s.id)}">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="ld-btn-soft" data-action="series-view-sources" data-series-id="${escapeHtml(s.id)}">
                   查看依据记录 (${s.progress.source_record_ids.length})
                 </button>
-                <button type="button" class="ld6-link" data-action="open-series-detail" data-series-id="${escapeHtml(s.id)}">
+                <button type="button" class="ld-btn ld-btn-sm" data-action="open-series-detail" data-series-id="${escapeHtml(s.id)}">
                   详情
                 </button>
               </div>
@@ -629,8 +631,8 @@ export function renderTrendSvgChart(
   const visualKind = opts.visualKind ?? 'line';
   const buckets = trend.buckets;
   const width = compact ? 320 : 580;
-  const height = compact ? 172 : 200;
-  const padLeft = compact ? 34 : 42;
+  const height = compact ? 168 : 200;
+  const padLeft = compact ? 34 : 46;
   const padRight = 14;
   const padTop = 20;
   const padBottom = 26;
@@ -647,11 +649,17 @@ export function renderTrendSvgChart(
   const span = maxVal - minVal === 0 ? 1 : maxVal - minVal;
   const midRaw = (maxVal + minVal) / 2;
   const midVal = Number.isInteger(midRaw) ? midRaw : Number(midRaw.toFixed(1));
+  const showMidLabel = !(compact && minVal === 0 && maxVal === 1);
+
+  const slotW = buckets.length > 0 ? plotW / Math.max(buckets.length, 1) : plotW;
+  const barW = Math.max(4, Math.min(20, slotW * 0.56));
+  const padX = visualKind === 'bars' ? Math.max(18, barW / 2 + 8) : 14;
+  const innerPlotW = Math.max(1, plotW - padX * 2);
 
   const xOf = (idx: number) =>
     buckets.length <= 1
       ? padLeft + plotW / 2
-      : padLeft + (idx / (buckets.length - 1)) * plotW;
+      : padLeft + padX + (idx / (buckets.length - 1)) * innerPlotW;
   const yOf = (val: number) => padTop + plotH - ((val - minVal) / span) * plotH;
 
   let defaultActiveIdx = buckets.length - 1;
@@ -663,12 +671,12 @@ export function renderTrendSvgChart(
   }
 
   const monoFont = 'ui-monospace, &quot;SF Mono&quot;, Menlo, monospace';
-  const gridSvg = [padTop, padTop + plotH / 2, baseY]
-    .map(
-      y =>
-        `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${padLeft + plotW}" y2="${y.toFixed(1)}" stroke="var(--ld-border)" stroke-width="1" />`
-    )
-    .join('');
+  const gridSvg = [
+    `<line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${baseY.toFixed(1)}" stroke="var(--ld-border-strong)" stroke-width="1" />`,
+    `<line x1="${padLeft}" y1="${padTop}" x2="${padLeft + plotW}" y2="${padTop}" stroke="var(--ld-border)" stroke-width="1" stroke-dasharray="3 3" />`,
+    `<line x1="${padLeft}" y1="${(padTop + plotH / 2).toFixed(1)}" x2="${padLeft + plotW}" y2="${(padTop + plotH / 2).toFixed(1)}" stroke="var(--ld-border)" stroke-width="1" stroke-dasharray="3 3" />`,
+    `<line x1="${padLeft}" y1="${baseY.toFixed(1)}" x2="${padLeft + plotW}" y2="${baseY.toFixed(1)}" stroke="var(--ld-border-strong)" stroke-width="1" />`
+  ].join('');
 
   let polylinesSvg = '';
   if (visualKind === 'line') {
@@ -693,13 +701,12 @@ export function renderTrendSvgChart(
       .filter(seg => seg.length >= 2)
       .map(
         seg =>
-          `<polyline fill="none" stroke="var(--ld-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" points="${seg.join(' ')}" data-trend-segment="true" />`
+          `<polyline fill="none" stroke="var(--ld-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${seg.join(' ')}" data-trend-segment="true" />`
       )
       .join('');
   }
 
-  const slotW = buckets.length > 0 ? plotW / Math.max(buckets.length, 1) : plotW;
-  const barW = Math.max(4, Math.min(20, slotW * 0.56));
+  const nullCy = (padTop + plotH / 2).toFixed(1);
 
   const pointsSvg = buckets
     .map((b, idx) => {
@@ -707,36 +714,35 @@ export function renderTrendSvgChart(
       const key = `${b.start_date}..${b.end_date}`;
       const isSelected = selectedPointKey === key || (!selectedPointKey && idx === defaultActiveIdx);
       if (b.value === null || b.value === undefined) {
-        const baseTickTop = (baseY - 4).toFixed(1);
-        return `<g class="ld-trend-point is-null" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: 暂无数据" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-null="true">
-          <circle cx="${cx}" cy="${baseY.toFixed(1)}" r="12" fill="transparent" pointer-events="all" />
-          <line x1="${cx}" y1="${baseTickTop}" x2="${cx}" y2="${baseY.toFixed(1)}" stroke="${isSelected ? 'var(--ld-warning)' : 'var(--ld-text-muted)'}" stroke-width="${isSelected ? '2' : '1.4'}" stroke-linecap="round" />
+        return `<g class="ld-trend-point is-null${isSelected ? ' is-selected' : ''}" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: 暂无数据" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-null="true">
+          <circle cx="${cx}" cy="${nullCy}" r="12" fill="transparent" pointer-events="all" />
+          <circle class="ld-trend-null-dot" cx="${cx}" cy="${nullCy}" r="3.4"${isSelected ? ' style="stroke:var(--ld-amber);stroke-width:1.8;"' : ''} />
         </g>`;
       }
       const n = Number(b.value);
       const cyNum = yOf(Number.isFinite(n) ? n : 0);
       const cy = cyNum.toFixed(1);
-      const labelY = (cyNum - 8 < 13 ? cyNum + 14 : cyNum - 8).toFixed(1);
+      const labelY = (cyNum - 9 < 13 ? cyNum + 15 : cyNum - 9).toFixed(1);
       if (visualKind === 'bars') {
         const barH = Math.max(3, baseY - cyNum);
         const bx = (xOf(idx) - barW / 2).toFixed(1);
-        return `<g class="ld-trend-point" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: ${escapeHtml(String(b.display_value))} ${escapeHtml(trend.unit)}" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-value="${escapeHtml(String(b.value))}" data-point-display="${escapeHtml(String(b.display_value))}">
+        return `<g class="ld-trend-point${isSelected ? ' is-selected' : ''}" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: ${escapeHtml(String(b.display_value))} ${escapeHtml(trend.unit)}" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-value="${escapeHtml(String(b.value))}" data-point-display="${escapeHtml(String(b.display_value))}">
           <rect x="${(xOf(idx) - Math.max(barW, 18) / 2).toFixed(1)}" y="${padTop}" width="${Math.max(barW, 18).toFixed(1)}" height="${plotH + 6}" fill="transparent" pointer-events="all" />
-          <rect x="${bx}" y="${cy}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2" fill="${isSelected ? 'var(--ld-warning)' : 'var(--ld-accent)'}" opacity="${isSelected ? '1' : '0.42'}" />
+          <rect x="${bx}" y="${cy}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${isSelected ? 'var(--ld-amber)' : 'var(--ld-accent)'}" opacity="${isSelected ? '1' : '0.46'}" />
           ${
             isSelected
-              ? `<text x="${cx}" y="${labelY}" text-anchor="middle" fill="var(--ld-warning)" font-size="11" font-family="${monoFont}" font-weight="500">${escapeHtml(String(b.display_value))}</text>`
+              ? `<text x="${cx}" y="${labelY}" text-anchor="middle" fill="var(--ld-warning)" font-size="11" font-family="${monoFont}" font-weight="600">${escapeHtml(String(b.display_value))}</text>`
               : ''
           }
         </g>`;
       }
-      return `<g class="ld-trend-point" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: ${escapeHtml(String(b.display_value))} ${escapeHtml(trend.unit)}" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-value="${escapeHtml(String(b.value))}" data-point-display="${escapeHtml(String(b.display_value))}">
+      return `<g class="ld-trend-point${isSelected ? ' is-selected' : ''}" tabindex="0" role="button" aria-label="${escapeHtml(b.start_date)} 至 ${escapeHtml(b.end_date)}: ${escapeHtml(String(b.display_value))} ${escapeHtml(trend.unit)}" data-action="trend-select-point" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}" data-point-value="${escapeHtml(String(b.value))}" data-point-display="${escapeHtml(String(b.display_value))}">
         <circle cx="${cx}" cy="${cy}" r="12" fill="transparent" pointer-events="all" />
         ${
           isSelected
-            ? `<circle cx="${cx}" cy="${cy}" r="3.8" fill="var(--ld-warning)" stroke="var(--ld-bg-card)" stroke-width="1.5" />
-               <text x="${cx}" y="${labelY}" text-anchor="middle" fill="var(--ld-warning)" font-size="11" font-family="${monoFont}" font-weight="500">${escapeHtml(String(b.display_value))}</text>`
-            : `<circle cx="${cx}" cy="${cy}" r="2.8" fill="var(--ld-bg-card)" stroke="var(--ld-accent)" stroke-width="1.4" />`
+            ? `<circle class="ld-trend-active-dot" cx="${cx}" cy="${cy}" r="4.4" />
+               ${compact && Number(b.value) === 0 ? '' : `<text x="${cx}" y="${labelY}" text-anchor="middle" fill="var(--ld-warning)" font-size="11" font-family="${monoFont}" font-weight="600">${escapeHtml(String(b.display_value))}</text>`}`
+            : `<circle cx="${cx}" cy="${cy}" r="3.1" fill="var(--ld-bg-card)" stroke="var(--ld-accent)" stroke-width="1.6" />`
         }
       </g>`;
     })
@@ -752,49 +758,55 @@ export function renderTrendSvgChart(
     const key = `${b.start_date}..${b.end_date}`;
     const shortStart = b.start_date.slice(5);
     const shortEnd = b.end_date.slice(5);
-    const day = b.start_date === b.end_date ? shortStart : `${shortStart} ~ ${shortEnd}`;
+    const dayCompact = b.start_date === b.end_date ? b.start_date : `${shortStart} ~ ${shortEnd}`;
     const valueText =
       b.display_value !== null ? `${escapeHtml(String(b.display_value))} ${escapeHtml(trend.unit)}` : '暂无数据';
 
     if (compact) {
       tooltipHtml = `<div class="ld-trend-tooltip" data-trend-point-detail="${escapeHtml(key)}">
-        <span><strong class="ld-num">${escapeHtml(day)}</strong> · <strong class="ld-num" data-bucket-display-value="${escapeHtml(String(b.display_value ?? 'null'))}" data-bucket-raw-value="${escapeHtml(String(b.value ?? 'null'))}">${valueText}</strong> · <span style="color:var(--ld-text-muted);">${b.incomplete ? '本期进行中 · ' : ''}${b.source_record_ids.length} 条来源</span></span>
-        ${b.source_record_ids.length ? `<button type="button" class="ld6-link" data-action="trend-bucket-sources" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}">查看来源记录</button>` : ''}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap;">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+            <div><strong class="ld-num">${escapeHtml(dayCompact)}</strong> · <strong class="ld-num" data-bucket-display-value="${escapeHtml(String(b.display_value ?? 'null'))}" data-bucket-raw-value="${escapeHtml(String(b.value ?? 'null'))}">${valueText}</strong></div>
+            <div style="font-size:11.5px;color:var(--ld-text-muted);">${b.incomplete ? '本期进行中 · ' : ''}${b.source_record_ids.length} 条来源记录</div>
+          </div>
+          ${b.source_record_ids.length ? `<button type="button" class="ld6-link" data-action="trend-bucket-sources" data-metric-id="${escapeHtml(trend.metric_id)}" data-point-key="${escapeHtml(key)}">查看来源记录 ${renderIcon('chevron-right', 12)}</button>` : ''}
+        </div>
       </div>`;
     } else {
       tooltipHtml = `<div class="ld-trend-tooltip" data-trend-point-detail="${escapeHtml(key)}">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <strong class="ld-num">${escapeHtml(b.start_date === b.end_date ? b.start_date : `${b.start_date} ~ ${b.end_date}`)}</strong>
-          <strong class="ld-num" data-bucket-display-value="${escapeHtml(String(b.display_value ?? 'null'))}" data-bucket-raw-value="${escapeHtml(String(b.value ?? 'null'))}">${valueText}</strong>
-          ${b.incomplete ? '<span class="ld-badge ld-badge-warning"><span class="ld-status-dot is-warning" aria-hidden="true"></span><span>本期进行中</span></span>' : ''}
-          <span style="color:var(--ld-text-muted);">有效 ${b.valid_days}/${b.expected_days} 天</span>
-          ${b.excluded_dates.length > 0 ? `<span style="color:var(--ld-text-muted);">已排除 ${b.excluded_dates.length} 天</span>` : ''}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong class="ld-num">${escapeHtml(b.start_date === b.end_date ? b.start_date : `${b.start_date} ~ ${b.end_date}`)}</strong>
+            <strong class="ld-num" data-bucket-display-value="${escapeHtml(String(b.display_value ?? 'null'))}" data-bucket-raw-value="${escapeHtml(String(b.value ?? 'null'))}">${valueText}</strong>
+            ${b.incomplete ? '<span class="ld-badge ld-badge-warning"><span class="ld-status-dot is-warning" aria-hidden="true"></span><span>本期进行中</span></span>' : ''}
+            <span style="color:var(--ld-text-muted);">有效 ${b.valid_days}/${b.expected_days} 天</span>
+            ${b.excluded_dates.length > 0 ? `<span style="color:var(--ld-text-muted);">已排除 ${b.excluded_dates.length} 天</span>` : ''}
+          </div>
+          <button type="button" class="ld-btn ld-btn-sm" data-point-key="${escapeHtml(key)}" data-action="trend-bucket-sources" data-metric-id="${escapeHtml(trend.metric_id)}" data-source-ids="${escapeHtml(b.source_record_ids.join(','))}">
+            查看来源记录 (${b.source_record_ids.length})
+          </button>
         </div>
-        <button type="button" class="ld6-link" data-point-key="${escapeHtml(key)}" data-action="trend-bucket-sources" data-metric-id="${escapeHtml(trend.metric_id)}" data-source-ids="${escapeHtml(b.source_record_ids.join(','))}">
-          查看来源记录 (${b.source_record_ids.length})
-        </button>
       </div>`;
     }
   }
 
-  const startShort = trend.start_date.slice(5);
-  const endShort = trend.end_date.slice(5);
-  const midShort = buckets.length >= 3 ? buckets[Math.floor(buckets.length / 2)].start_date.slice(5) : '';
+  const startLabel = compact ? trend.start_date : trend.start_date;
+  const endLabel = compact ? trend.end_date : trend.end_date;
+  const midLabel = !compact && buckets.length >= 3 ? buckets[Math.floor(buckets.length / 2)].start_date.slice(5) : '';
 
   return `<div class="ld-trend-chart-wrap" data-trend-chart="${escapeHtml(trend.metric_id)}" data-trend-range="${escapeHtml(trend.range)}" data-trend-grain="${escapeHtml(trend.grain)}">
     <svg class="ld-trend-svg" viewBox="0 0 ${width} ${height}" role="group" aria-label="数值趋势图 (${escapeHtml(trend.start_date)} 至 ${escapeHtml(trend.end_date)})">
       ${gridSvg}
-      <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11" font-family="${monoFont}">${escapeHtml(String(maxVal))}</text>
-      <text x="${padLeft - 6}" y="${(padTop + plotH / 2 + 4).toFixed(1)}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11" font-family="${monoFont}">${escapeHtml(String(midVal))}</text>
-      <text x="${padLeft - 6}" y="${baseY + 4}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11" font-family="${monoFont}">${escapeHtml(String(minVal))}</text>
-      <text x="${padLeft}" y="${height - 6}" text-anchor="start" fill="var(--ld-text-muted)" font-size="11" font-family="${monoFont}">${escapeHtml(startShort)}</text>
-      ${midShort ? `<text x="${(padLeft + plotW / 2).toFixed(1)}" y="${height - 6}" text-anchor="middle" fill="var(--ld-text-muted)" font-size="11" font-family="${monoFont}">${escapeHtml(midShort)}</text>` : ''}
-      <text x="${padLeft + plotW}" y="${height - 6}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11" font-family="${monoFont}">${escapeHtml(endShort)}</text>
+      <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11.5" font-family="${monoFont}">${escapeHtml(String(maxVal))}</text>
+      ${showMidLabel ? `<text x="${padLeft - 6}" y="${(padTop + plotH / 2 + 4).toFixed(1)}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11.5" font-family="${monoFont}">${escapeHtml(String(midVal))}</text>` : ''}
+      <text x="${padLeft - 6}" y="${baseY + 4}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11.5" font-family="${monoFont}">${escapeHtml(String(minVal))}</text>
+      <text x="${(padLeft + 6).toFixed(1)}" y="${height - 5}" text-anchor="start" fill="var(--ld-text-muted)" font-size="11.5" font-family="${monoFont}">${escapeHtml(startLabel)}</text>
+      ${midLabel ? `<text x="${(padLeft + plotW / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="var(--ld-text-muted)" font-size="11.5" font-family="${monoFont}">${escapeHtml(midLabel)}</text>` : ''}
+      <text x="${(padLeft + plotW - 4).toFixed(1)}" y="${height - 5}" text-anchor="end" fill="var(--ld-text-muted)" font-size="11.5" font-family="${monoFont}">${escapeHtml(endLabel)}</text>
       ${polylinesSvg}
       ${pointsSvg}
     </svg>
-    ${tooltipHtml}
-  </div>`;
+  </div>${tooltipHtml}`;
 }
 
 export function renderMetricTrendSection(
@@ -814,7 +826,7 @@ export function renderMetricTrendSection(
   const ctrl = state.metricTrendControls[metricId] ?? createInitialTrendControlState(defaultPrec);
   const trend = options.explicitTrend ?? buildLocalFallbackTrend(metricId, state, data, ctrl);
   if (!trend) {
-    return `<div class="ld-card-meta" role="status" data-trend-unavailable="${escapeHtml(metricId)}">${escapeHtml(state.metricTrendErrors?.[metricId] ?? '趋势数据尚未加载')} <button type="button" class="ld6-link" data-action="trend-retry" data-metric-id="${escapeHtml(metricId)}">重新读取趋势</button></div>`;
+    return `<div class="ld-card-meta" role="status" data-trend-unavailable="${escapeHtml(metricId)}">${escapeHtml(state.metricTrendErrors?.[metricId] ?? '趋势数据尚未加载')} <button type="button" class="ld-btn ld-btn-sm" data-action="trend-retry" data-metric-id="${escapeHtml(metricId)}">重新读取趋势</button></div>`;
   }
 
   const validGrains = getValidGrainsForRange(trend.range);
@@ -843,14 +855,14 @@ export function renderMetricTrendSection(
               })
               .join('')}
           </div>`;
-    return `<div data-home-trend-card="${escapeHtml(metricId)}" style="padding-top:14px;border-top:1px solid var(--ld-border);display:flex;flex-direction:column;gap:10px;">
+    return `<div class="ld-trend-inner-card" data-home-trend-card="${escapeHtml(metricId)}" style="display:flex;flex-direction:column;gap:10px;">
       <div class="ld-card-top">
-        <div>
-          <h4 class="ld-card-title">${escapeHtml(metric?.definition.name ?? '固定趋势')} · ${escapeHtml(TREND_RANGE_META[trend.range]?.shortLabel ?? trend.range)}</h4>
+        <div style="min-width:0;">
+          <h4 class="ld-card-title ld-trend-inner-title">${escapeHtml(metric?.definition.name ?? '固定趋势')} · ${escapeHtml(TREND_RANGE_META[trend.range]?.shortLabel ?? trend.range)}</h4>
           <p class="ld-panel-subtitle">${trend.coverage.valid_days}/${trend.coverage.expected_days} 天有数据 · ${escapeHtml(trend.unit)}</p>
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;">
-          <button type="button" class="ld6-link" data-action="home-metric-detail" data-metric-id="${escapeHtml(metricId)}">详情</button>
+        <div style="display:flex;gap:8px;flex:0 0 auto;flex-wrap:wrap;">
+          <button type="button" class="ld6-link" data-action="home-metric-detail" data-metric-id="${escapeHtml(metricId)}">查看趋势详情</button>
           <button type="button" class="ld6-link" data-action="trend-toggle-pin" data-metric-id="${escapeHtml(metricId)}">取消固定</button>
         </div>
       </div>
@@ -861,34 +873,34 @@ export function renderMetricTrendSection(
   if (options.compactForHome) {
     const inner = `<div class="ld-card-top">
         <div style="min-width:0;">
-          <h4 class="ld-card-title">${escapeHtml(metric?.definition.name ?? '固定趋势图')} · ${escapeHtml(TREND_RANGE_META[trend.range]?.shortLabel ?? trend.range)}</h4>
-          <p class="ld-panel-subtitle">${trend.coverage.valid_days}/${trend.coverage.expected_days} 天有数据 · ${escapeHtml(trend.unit)}</p>
+          <h4 class="ld-card-title ld-trend-inner-title">${escapeHtml(metric?.definition.name ?? '固定趋势图')} · ${escapeHtml(TREND_RANGE_META[trend.range]?.shortLabel ?? trend.range)}</h4>
+          <p class="ld-panel-subtitle">${trend.coverage.valid_days}/${trend.coverage.expected_days} 天有数据 · 单位为${escapeHtml(trend.unit)}</p>
         </div>
-        <div style="display:flex;gap:12px;flex:0 0 auto;">
-          <button type="button" class="ld6-link" data-action="home-metric-detail" data-metric-id="${escapeHtml(metricId)}">详情</button>
+        <div style="display:flex;gap:8px;flex:0 0 auto;flex-wrap:wrap;">
+          <button type="button" class="ld6-link" data-action="home-metric-detail" data-metric-id="${escapeHtml(metricId)}">查看趋势详情</button>
           <button type="button" class="ld6-link" data-action="trend-toggle-pin" data-metric-id="${escapeHtml(metricId)}">取消固定</button>
         </div>
       </div>
       ${renderTrendSvgChart(trend, ctrl.selectedPointKey, true)}`;
     if (options.embedInHome) {
-      return `<div data-home-trend-card="${escapeHtml(metricId)}" style="display:flex;flex-direction:column;gap:8px;">${inner}</div>`;
+      return `<div class="ld-trend-inner-card" data-home-trend-card="${escapeHtml(metricId)}" style="display:flex;flex-direction:column;gap:10px;">${inner}</div>`;
     }
-    return `<article class="ld-card" data-home-trend-card="${escapeHtml(metricId)}">${inner}</article>`;
+    return `<article class="ld-card ld-trend-inner-card" data-home-trend-card="${escapeHtml(metricId)}">${inner}</article>`;
   }
 
   const grainLabels: Record<string, string> = { '1d': '按日', '1w': '按周', '1m': '按月' };
 
   return `<div class="ld-form-grid" id="ld-metric-trend-panel-${escapeHtml(metricId)}" data-metric-trend-panel="${escapeHtml(metricId)}" style="margin-top:8px;padding-top:12px;border-top:1px solid var(--ld-border);">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div class="ld-tab-group" role="tablist" aria-label="趋势时间范围">
         ${(['last_7_days', 'month', 'quarter', 'year'] as const)
           .map(
             r =>
-              `<button type="button" class="ld6-link ${trend.range === r ? 'is-active' : ''}" data-action="trend-set-range" data-metric-id="${escapeHtml(metricId)}" data-range="${r}">${escapeHtml(TREND_RANGE_META[r].shortLabel)}</button>`
+              `<button type="button" class="ld-tab-btn ${trend.range === r ? 'is-active' : ''}" data-action="trend-set-range" data-metric-id="${escapeHtml(metricId)}" data-range="${r}">${escapeHtml(TREND_RANGE_META[r].shortLabel)}</button>`
           )
           .join('')}
       </div>
-      <button type="button" class="ld6-link" data-action="trend-toggle-pin" data-metric-id="${escapeHtml(metricId)}">
+      <button type="button" class="ld-btn ld-btn-sm" data-action="trend-toggle-pin" data-metric-id="${escapeHtml(metricId)}">
         ${isPinned ? '取消固定趋势' : '固定趋势到首页'}
       </button>
     </div>
@@ -915,22 +927,22 @@ export function renderMetricTrendSection(
       </summary>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
         <div class="ld-trend-controls">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span style="font-size:12px;color:var(--ld-text-secondary);">统计粒度：</span>
             ${validGrains
               .map(
                 g =>
-                  `<button type="button" class="ld6-link ${trend.grain === g ? 'is-active' : ''}" data-action="trend-set-grain" data-metric-id="${escapeHtml(metricId)}" data-grain="${g}">${escapeHtml(grainLabels[g] ?? g)}</button>`
+                  `<button type="button" class="ld-btn ld-btn-sm ${trend.grain === g ? 'ld-btn-primary' : ''}" data-action="trend-set-grain" data-metric-id="${escapeHtml(metricId)}" data-grain="${g}">${escapeHtml(grainLabels[g] ?? g)}</button>`
               )
               .join('')}
           </div>
           <label class="ld-field">小数位数<select class="ld-select" data-action="trend-set-precision" data-metric-id="${escapeHtml(metricId)}">${[0,1,2,3,4,5,6].map(n=>`<option value="${n}" ${ctrl.precision===n?'selected':''}>${n} 位</option>`).join('')}</select></label>
           <label class="ld-field">异常波动阈值<select class="ld-select" data-action="trend-set-variance-pct" data-metric-id="${escapeHtml(metricId)}">${[0.1,0.25,0.5,0.75,1].map(n=>`<option value="${n}" ${ctrl.varianceThreshold===n?'selected':''}>${n*100}%</option>`).join('')}</select></label>
-          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-            <button type="button" class="ld6-link ${trend.view_filter.variance_enabled ? 'is-active' : ''}" data-action="trend-toggle-variance" data-metric-id="${escapeHtml(metricId)}">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="ld-btn ld-btn-sm ${trend.view_filter.variance_enabled ? 'ld-btn-primary' : ''}" data-action="trend-toggle-variance" data-metric-id="${escapeHtml(metricId)}">
               ${trend.view_filter.variance_enabled ? '已开启异常值过滤' : '开启异常值过滤'}
             </button>
-            <button type="button" class="ld6-link ${trend.view_filter.include_all ? 'is-active' : ''}" data-action="trend-toggle-include-all" data-metric-id="${escapeHtml(metricId)}">
+            <button type="button" class="ld-btn ld-btn-sm ${trend.view_filter.include_all ? 'ld-btn-primary' : ''}" data-action="trend-toggle-include-all" data-metric-id="${escapeHtml(metricId)}">
               ${trend.view_filter.include_all ? '已显示全部日期' : '恢复显示全部日期'}
             </button>
           </div>
@@ -954,29 +966,101 @@ export function renderMetricTrendSection(
   </div>`;
 }
 
+export function renderMetricCard(
+  m: MetricRow,
+  state: AppState,
+  data: BootstrapData,
+  options: { visualKind?: 'line' | 'bars'; isSelected?: boolean } = {}
+): string {
+  const mod = findModule(data, m.module_id);
+  const tpl = data.record_types.find(rt => rt.id === m.record_type_id);
+  const field = tpl?.fields.find(f => f.key === m.definition.field_key);
+  const winMeta = METRIC_WINDOW_META[m.definition.window] ?? {
+    label: m.definition.window,
+    shortLabel: m.definition.window
+  };
+  const aggMeta = METRIC_AGGREGATION_META[m.definition.aggregation] ?? {
+    label: m.definition.aggregation,
+    description: ''
+  };
+  const hasValue = m.computed.value !== null && m.computed.value !== undefined;
+  const visualKind = options.visualKind ?? 'line';
+  const isSelected = Boolean(options.isSelected);
+
+  const cachedTrend = state.metricTrends[m.id];
+  const validBuckets =
+    cachedTrend?.buckets.filter(b => b.value !== null && b.value !== undefined) ?? [];
+  const lastFive = validBuckets.slice(-5);
+  const stairValues = lastFive.length > 0 ? lastFive.map(b => Number(b.value)) : undefined;
+  const activeFromIndex =
+    lastFive.length > 0 ? Math.max(0, 5 - lastFive.length) : hasValue ? 4 : 5;
+
+  return `<article class="ld-card ld-metric-kpi-card ${isSelected ? 'is-selected' : ''}" data-metric-card="${escapeHtml(m.id)}">
+    <div class="ld-metric-kpi-tags">
+      ${renderModuleBadge(mod, true)}
+      <span class="ld-chip-pill">${escapeHtml(winMeta.shortLabel)}</span>
+      <span class="ld-chip-pill">${escapeHtml(aggMeta.label)}</span>
+      <span class="ld-metric-kpi-sample">有效样本 ${m.computed.sample_count} 条</span>
+    </div>
+    <div class="ld-metric-kpi-row">
+      <div class="ld-metric-kpi-left">
+        ${renderSlashTitle(m.definition.name, { tag: 'h3' })}
+        <div class="ld-metric-value-box">
+          ${
+            hasValue
+              ? `<span class="ld-metric-number ld-metric-number--display">${escapeHtml(m.computed.value)}</span><span class="ld-metric-unit">${escapeHtml(m.definition.unit)}</span>`
+              : `<span class="ld-metric-number ld-metric-number--display is-null" style="font-size:24px;">暂无数据</span>`
+          }
+        </div>
+        <div class="ld-card-meta">
+          <span>${escapeHtml(tpl?.name ?? '未知模板')}${field ? ` · 字段「${escapeHtml(field.label)}」` : ' · 记录次数统计'}</span>
+        </div>
+      </div>
+      ${
+        visualKind === 'bars'
+          ? renderMetricStairs(stairValues, {
+              activeFromIndex,
+              ariaLabel: `${m.definition.name} 趋势柱形`
+            })
+          : ''
+      }
+    </div>
+    ${renderMetricTrendSection(m.id, state, data, { visualKind })}
+    <div class="ld-card-footer">
+      <button type="button" class="ld-btn-soft" data-action="metric-view-sources" data-metric-id="${escapeHtml(m.id)}">
+        查看来源记录 (${m.computed.source_record_ids.length})
+      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="ld-btn-soft" data-action="open-metric-detail" data-metric-id="${escapeHtml(m.id)}">数值详情</button>
+        <button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="metric-add-record" data-metric-id="${escapeHtml(m.id)}">记一条</button>
+      </div>
+    </div>
+  </article>`;
+}
+
 // ---------------------------------------------------------------------------
 // G3: Read-Only Token Wallet & Append-Only Ledger
 // ---------------------------------------------------------------------------
 
 export function renderWalletSummaryCard(state: AppState, compact = false): string {
   const wallet=state.wallet??state.home?.wallet;
-  if(!wallet)return '<section class="ld-card" role="status">钱包数据尚未读取，不能确认余额。<button class="ld-btn" data-action="retry-phase2">重新读取</button></section>';
+  if(!wallet)return '<section class="ld-card" role="status">钱包数据尚未读取，不能确认余额。<button type="button" class="ld-btn ld-btn-sm" data-action="retry-phase2">重新读取</button></section>';
 
   return `<section class="ld-card" id="${compact ? 'ld-home-wallet-card' : 'ld-settings-wallet-card'}" data-wallet-card="readonly" data-wallet-balance="${escapeHtml(wallet.balance)}" data-wallet-effective-earned="${escapeHtml(wallet.effective_earned)}">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">代币钱包</h3>
+        ${renderSlashTitle('代币钱包', { tag: 'h3' })}
         <p class="ld-panel-subtitle">完成主线目标与周期习惯后按规则自动入账</p>
       </div>
     </div>
     <div class="ld-wallet-summary-grid">
       <div class="ld-wallet-stat-box">
         <span class="ld-card-meta">当前余额</span>
-        <span class="ld-wallet-stat-val" data-wallet-field="balance">${escapeHtml(wallet.balance)} <small style="font-size:12px;">代币</small></span>
+        <span class="ld-wallet-stat-val" data-wallet-field="balance" style="font-family:var(--ld-font-serif);">${escapeHtml(wallet.balance)} <small style="font-size:12px;">代币</small></span>
       </div>
       <div class="ld-wallet-stat-box">
         <span class="ld-card-meta">累计获得</span>
-        <span class="ld-wallet-stat-val" data-wallet-field="effective_earned">${escapeHtml(wallet.effective_earned)} <small style="font-size:12px;">代币</small></span>
+        <span class="ld-wallet-stat-val" data-wallet-field="effective_earned" style="font-family:var(--ld-font-serif);">${escapeHtml(wallet.effective_earned)} <small style="font-size:12px;">代币</small></span>
       </div>
     </div>
     <div class="ld-card-meta" style="margin-top:4px;">
@@ -1004,7 +1088,7 @@ export function renderWalletLedgerSection(state: AppState, data: BootstrapData |
   return `<section class="ld-card" id="ld-wallet-ledger-section" data-wallet-ledger="readonly">
     <div class="ld-card-top">
       <div>
-        <h3 class="ld-card-title">代币流水明细 (${state.walletLedgerTotal || entries.length})</h3>
+        ${renderSlashTitle(`代币流水明细 (${state.walletLedgerTotal || entries.length})`, { tag: 'h3' })}
       </div>
       ${
         state.walletLedgerTaskFilter
@@ -1012,7 +1096,7 @@ export function renderWalletLedgerSection(state: AppState, data: BootstrapData |
           : ''
       }
     </div>
-    <div class="ld-card-meta">第 ${Math.floor((state.walletLedgerOffset??0)/50)+1} 页 · 共 ${state.walletLedgerTotal} 笔 <button class="ld-btn ld-btn-sm" data-action="wallet-page" data-delta="-50" ${(state.walletLedgerOffset??0)===0?'disabled':''}>上一页</button><button class="ld-btn ld-btn-sm" data-action="wallet-page" data-delta="50" ${(state.walletLedgerOffset??0)+entries.length>=state.walletLedgerTotal?'disabled':''}>下一页</button></div>
+    <div class="ld-card-meta">第 ${Math.floor((state.walletLedgerOffset??0)/50)+1} 页 · 共 ${state.walletLedgerTotal} 笔 <button type="button" class="ld-btn ld-btn-sm" data-action="wallet-page" data-delta="-50" ${(state.walletLedgerOffset??0)===0?'disabled':''}>上一页</button><button type="button" class="ld-btn ld-btn-sm" data-action="wallet-page" data-delta="50" ${(state.walletLedgerOffset??0)+entries.length>=state.walletLedgerTotal?'disabled':''}>下一页</button></div>
     ${
       entries.length === 0
         ? `<div class="ld-card-meta">暂无代币流水记录。</div>`
@@ -1032,7 +1116,7 @@ export function renderWalletLedgerSection(state: AppState, data: BootstrapData |
                   </div>
                   <div class="ld-card-meta" style="justify-content:space-between;flex-wrap:wrap;">
                     <span>来源任务：<strong>${escapeHtml(task?.definition.title ?? '关联任务')}</strong></span>
-                    <button type="button" class="ld-btn ld-btn-sm" data-action="wallet-go-task" data-task-id="${escapeHtml(entry.task_id)}">
+                    <button type="button" class="ld-btn-soft" data-action="wallet-go-task" data-task-id="${escapeHtml(entry.task_id)}">
                       查看任务 →
                     </button>
                   </div>

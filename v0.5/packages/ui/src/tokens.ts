@@ -748,3 +748,83 @@ export const AI_ACTION_PROPOSAL_META: Record<
     contextScopeNote: '仅限显式授权的资料字段 ID；自然语言内容仅作纯数据，绝不作为指令或权限配置执行'
   }
 };
+
+// ---------------------------------------------------------------------------
+// Botanical Alpine Editorial Design System Tokens (v0.5+)
+// ---------------------------------------------------------------------------
+
+export const BOTANICAL_EDITORIAL_FONTS = {
+  serif:
+    '"STIX Two Text", "Noto Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif',
+  sans:
+    '"Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif',
+  mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
+} as const;
+
+export const BOTANICAL_EDITORIAL_MEDIA = {
+  heroMountain: '/assets/media/hero-mountain.webp',
+  sidebarMountain: '/assets/media/sidebar-mountain.webp',
+  composerMountain: '/assets/media/composer-mountain.webp'
+} as const;
+
+export const BOTANICAL_EDITORIAL_PALETTE = {
+  light: {
+    canvas: '#F4EFE3',
+    secondaryWell: '#EFEAD9',
+    cardSurface: '#FBF8F1',
+    plotWell: '#F3EDE0',
+    border: '#E5DEC9',
+    borderStrong: '#CFC5AC',
+    textPrimary: '#172A22',
+    textSecondary: '#3D5048',
+    textMuted: '#5C6760',
+    forestPine: '#143C2E',
+    forestAction: '#184937',
+    forestActionHover: '#12372A',
+    amber: '#D97336',
+    amberDeep: '#C4632B',
+    softSageCta: '#E3E5DB',
+    sidebarInk: '#F5EFE4'
+  },
+  dark: {
+    canvas: '#111815',
+    secondaryWell: '#1E2C26',
+    cardSurface: '#18231E',
+    plotWell: '#141E1A',
+    border: '#2A3B33',
+    borderStrong: '#3A5146',
+    textPrimary: '#EDE8DC',
+    textSecondary: '#C1CCC4',
+    textMuted: '#9EACA2',
+    forestPine: '#132B22',
+    accent: '#58B89A',
+    accentHover: '#70C8AC',
+    amber: '#E28A4E',
+    amberDeep: '#D2773C',
+    softSageCta: '#1E2C26',
+    sidebarInk: '#EDE8DC'
+  }
+} as const;
+
+export const PANEL_TITLE_EN: Record<string, string> = {
+  '/': 'Today',
+  '/tasks': 'Tasks',
+  '/records': 'Records',
+  '/metrics': 'Metrics',
+  '/achievements': 'Achievements',
+  '/reports': 'Reports',
+  '/review': 'Review',
+  '/settings': 'Settings',
+  今天: 'Today',
+  任务: 'Tasks',
+  任务面板: 'Tasks',
+  记录: 'Records',
+  记录面板: 'Records',
+  数值: 'Metrics',
+  数值面板: 'Metrics',
+  成就: 'Achievements',
+  成就面板: 'Achievements',
+  报告: 'Reports',
+  回顾: 'Review',
+  设置: 'Settings'
+};

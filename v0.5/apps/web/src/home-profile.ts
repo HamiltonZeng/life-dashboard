@@ -8,7 +8,11 @@ import {
   renderEmptyState,
   renderErrorBanner,
   renderIcon,
+  renderMetricStairs,
   renderModuleBadge,
+  renderPanelTitle,
+  renderReportBannerCta,
+  renderSlashTitle,
   renderStaticAvatarSlot,
   SUBMISSION_STATE_META,
   TASK_CATEGORY_META,
@@ -95,6 +99,20 @@ export function formatChineseMonthDayWeekday(timezone: string, now = new Date())
     // Fallback below
   }
   return getTodayInZone(timezone, now);
+}
+
+function formatIsoDateAndWeekday(timezone: string, now = new Date()): string {
+  const dateStr = getTodayInZone(timezone, now);
+  try {
+    const weekday = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: timezone,
+      weekday: 'long'
+    }).format(now);
+    if (weekday) return `${dateStr} ${weekday}`;
+  } catch {
+    // Fallback below
+  }
+  return formatChineseMonthDayWeekday(timezone, now);
 }
 
 export function buildFallbackHomeFromBootstrap(
@@ -309,10 +327,102 @@ export function renderRecentRecords(data: BootstrapData | null, timezone: string
   if (!rows.length) return '<p class="ld-card-meta" style="margin:4px 0 0;">还没有已确认的记录。</p>';
   return rows.map(r => {
     const type = data?.record_types.find(t => t.id === r.record_type_id);
+    const mod = findModule(data, r.module_id);
     const fields = (type?.fields ?? []).filter(f => r.values[f.key] != null && r.values[f.key] !== '').slice(0, 2);
-    const value = fields.map(f => `${typeof r.values[f.key] === 'boolean' ? `${f.label}：${r.values[f.key] ? '是' : '否'}` : `${r.values[f.key]}${f.unit ?? ''}`}`).join(' · ');
-    return `<button class="ld-recent-row" data-action="open-record-detail" data-record-id="${escapeHtml(r.id)}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${escapeHtml(type?.name ?? '记录')}</strong>${value ? ` · <span class="ld-num">${escapeHtml(value)}</span>` : ''}</span><time class="ld-num" style="font-size:12px;color:var(--ld-text-muted);" datetime="${escapeHtml(r.occurred_at)}">${escapeHtml(formatHomeMonthDayTime(r.occurred_at, timezone))} · 查看</time></button>`;
+    const value = fields.map(f => `${typeof r.values[f.key] === 'boolean' ? `${f.label}：${r.values[f.key] ? '是' : '否'}` : `${f.label} ${r.values[f.key]}${f.unit ? ` ${f.unit}` : ''}`}`).join(' · ');
+    return `<button type="button" class="ld-recent-row" data-action="open-record-detail" data-record-id="${escapeHtml(r.id)}"><span style="display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${renderIcon(mod?.icon ?? 'book', 15)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${escapeHtml(type?.name ?? '记录')}</strong>${value ? ` <span class="ld-num" style="color:var(--ld-text-secondary);font-size:13px;">${escapeHtml(value)}</span>` : ''}</span></span><time class="ld-num" style="font-size:12px;color:var(--ld-text-muted);" datetime="${escapeHtml(r.occurred_at)}">${escapeHtml(formatHomeMonthDayTime(r.occurred_at, timezone))}</time></button>`;
   }).join('');
+}
+
+function renderHomePinnedMetricsCard(
+  state: AppState,
+  data: BootstrapData | null,
+  home: HomeData,
+  prefs: HomePreferencesData
+): string {
+  const allMetrics = home.metrics.length > 0 ? home.metrics : (data?.metrics ?? []);
+  const pinnedIds = prefs.pinned_metric_ids ?? [];
+  const pinnedMetrics = pinnedIds
+    .map(id => allMetrics.find(m => m.id === id))
+    .filter((m): m is MetricRow => Boolean(m))
+    .slice(0, 4);
+
+  const bodyHtml =
+    pinnedMetrics.length === 0
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px;">
+          <span class="ld-card-meta">还没有固定数值到首页（最多显示 4 项）。</span>
+          <button type="button" class="ld-btn-soft" data-action="nav-route" data-route="/metrics">去数值面板固定</button>
+        </div>`
+      : pinnedMetrics
+          .map((m, idx) => {
+            const mod = findModule(data, m.module_id);
+            const winMeta = METRIC_WINDOW_META[m.definition.window] ?? {
+              label: m.definition.window,
+              shortLabel: m.definition.window
+            };
+            const aggMeta = METRIC_AGGREGATION_META[m.definition.aggregation] ?? {
+              label: m.definition.aggregation,
+              description: ''
+            };
+            const hasValue = m.computed.value !== null && m.computed.value !== undefined;
+            const trendForStairs =
+              state.metricTrends[m.id] ??
+              home.trends?.find(entry => entry.pin.metric_id === m.id)?.result;
+            const bucketNums = trendForStairs?.buckets
+              .slice(-5)
+              .map(b => (b.value !== null && b.value !== undefined ? Number(b.value) : 0));
+            const hasNonZeroBucket = Boolean(
+              bucketNums && bucketNums.some(n => Number.isFinite(n) && n > 0)
+            );
+            const stairsHtml = renderMetricStairs(hasNonZeroBucket ? bucketNums : undefined, {
+              activeFromIndex: 3,
+              ariaLabel: `${m.definition.name} 趋势阶梯图`
+            });
+
+            return `<article class="ld-metric-kpi-card" data-home-metric-card="${escapeHtml(m.id)}" ${idx > 0 ? 'style="padding-top:14px;border-top:1px solid var(--ld-border);"' : ''}>
+              <div class="ld-metric-kpi-tags">
+                <span class="ld-chip-pill">${renderModuleBadge(mod, true)}</span>
+                <span class="ld-chip-pill">${escapeHtml(winMeta.shortLabel)}</span>
+                <span class="ld-chip-pill">${escapeHtml(aggMeta.label)} (${escapeHtml(m.definition.aggregation)})</span>
+                <span class="ld-metric-kpi-sample ld-num">样本 ${m.computed.sample_count} 条</span>
+              </div>
+              <div class="ld-metric-kpi-row">
+                <div class="ld-metric-kpi-left">
+                  <div class="ld-metric-kpi-name">${escapeHtml(m.definition.name)}</div>
+                  <div class="ld-metric-value-box">
+                    ${
+                      hasValue
+                        ? `<span class="ld-metric-number ld-metric-number--display">${escapeHtml(m.computed.value)}</span><span class="ld-metric-unit">${escapeHtml(m.definition.unit)}</span>`
+                        : `<span class="ld-metric-number ld-metric-number--display is-null">暂无数据</span>`
+                    }
+                  </div>
+                </div>
+                ${stairsHtml}
+              </div>
+              <div class="ld-card-meta ld-num">
+                周期: ${escapeHtml(m.computed.period || m.definition.window)} · 更新于 ${escapeHtml(formatHomeTime(m.computed.evaluated_at))}
+              </div>
+              <div class="ld-metric-kpi-actions">
+                <button type="button" class="ld-btn-soft" data-action="home-metric-sources" data-metric-id="${escapeHtml(m.id)}">查看来源记录 (${m.computed.source_record_ids.length})</button>
+                <button type="button" class="ld-btn-soft" data-action="home-metric-detail" data-metric-id="${escapeHtml(m.id)}">数值详情</button>
+                <button type="button" class="ld-btn-soft" data-action="home-toggle-pin-metric" data-metric-id="${escapeHtml(m.id)}">取消固定</button>
+              </div>
+            </article>`;
+          })
+          .join('');
+
+  return `<section class="ld-card" id="ld-home-metrics" data-home-section="metrics">
+    <div class="ld-card-top">
+      <div>
+        <h3 class="ld-card-title ld-slash-title">个人数值 (${pinnedMetrics.length})</h3>
+        <p class="ld-panel-subtitle">最多显示四项固定数值</p>
+      </div>
+      <button type="button" class="ld-btn-pill ld-btn-sm" data-action="nav-route" data-route="/metrics">
+        <span>查看全部 (${allMetrics.length})</span>${renderIcon('chevron-right', 13)}
+      </button>
+    </div>
+    ${bodyHtml}
+  </section>`;
 }
 
 export function renderHomePanel(
@@ -330,10 +440,10 @@ export function renderHomePanel(
       <div class="ld-minimal-ai-stage">
         <div class="ld-minimal-header">
           <div>
-            <h1 class="ld-panel-title">今天</h1>
-            <p class="ld-panel-subtitle">${escapeHtml(formatChineseMonthDayWeekday(profile.timezone))}</p>
+            ${renderPanelTitle('今天', 'Today')}
+            <p class="ld-panel-subtitle">${escapeHtml(formatIsoDateAndWeekday(profile.timezone))} · ${escapeHtml(profile.nickname || '本地用户')} · ${escapeHtml(profile.timezone || 'Asia/Shanghai')}</p>
           </div>
-          <button type="button" class="ld6-link" data-action="toggle-minimal-mode" id="ld-minimal-exit-btn">返回标准首页</button>
+          <button type="button" class="ld6-link ld-btn-pill" data-action="toggle-minimal-mode" id="ld-minimal-exit-btn">${renderIcon('zap', 14)}<span>返回标准首页</span></button>
         </div>
         ${planning.render('home')}
       </div>
@@ -344,6 +454,7 @@ export function renderHomePanel(
   const pinnedTaskIds = prefs.pinned_task_ids ?? [];
   const displayedTasks: TaskRow[] = home.tasks;
   const periodicStatus = renderPeriodicTaskStatus(state);
+  const todayIso = getTodayInZone(profile.timezone);
 
   const warningsBanner =
     warnings.length > 0
@@ -359,7 +470,7 @@ export function renderHomePanel(
     displayedTasks.length === 0
       ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px;">
           <span class="ld-card-meta">今天还没有任务，可随时新建待办或固定周期目标。</span>
-          <button type="button" class="ld6-link" data-action="nav-route" data-route="/tasks">创建任务</button>
+          <button type="button" class="ld-btn-soft" data-action="nav-route" data-route="/tasks">创建任务</button>
         </div>`
       : `<div class="ld-ledger-list">
           ${displayedTasks
@@ -376,25 +487,35 @@ export function renderHomePanel(
               const progressText = t.progress?.target
                 ? `${escapeHtml(String(t.progress.value ?? '0'))} / ${escapeHtml(t.progress.target)}${t.locked_rule?.kind === 'sum' ? ` ${escapeHtml(t.locked_rule.unit)}` : ''}`
                 : '';
+              const checkboxHtml =
+                t.status === 'completed'
+                  ? `<span class="ld-task-check is-checked" aria-label="已完成" title="已完成" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:var(--ld-accent);color:#fff;font-size:11px;font-weight:700;flex:0 0 auto;margin-top:2px;">✓</span>`
+                  : t.definition.completion_mode === 'manual' && ['pending', 'in_progress', 'partial'].includes(t.status)
+                    ? `<button type="button" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}" aria-label="标记完成 ${escapeHtml(t.definition.title)}" title="标记完成" style="width:18px;height:18px;border-radius:5px;border:1.5px solid var(--ld-border-strong);background:var(--ld-bg-input);cursor:pointer;flex:0 0 auto;margin-top:2px;padding:0;"></button>`
+                    : `<span aria-hidden="true" style="width:18px;height:18px;border-radius:5px;border:1.5px solid var(--ld-border-strong);background:var(--ld-bg-input);display:inline-block;flex:0 0 auto;margin-top:2px;"></span>`;
               const primaryAction =
                 t.definition.completion_mode !== 'manual' && t.status !== 'cancelled' && t.status !== 'skipped'
-                  ? `<button type="button" class="ld6-link" data-action="home-task-go-record" data-task-id="${escapeHtml(t.id)}">去记录</button>`
+                  ? `<button type="button" class="ld-btn-pill ld-btn-primary" data-action="home-task-go-record" data-task-id="${escapeHtml(t.id)}">${renderIcon('play', 11)}<span>去记录</span></button>`
                   : t.definition.completion_mode === 'manual' && ['pending', 'in_progress', 'partial'].includes(t.status)
-                    ? `<button type="button" class="ld6-link" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}">标记完成</button>`
+                    ? `<button type="button" class="ld-btn-pill ld-btn-primary" data-action="task-complete-manual" data-task-id="${escapeHtml(t.id)}">${renderIcon('check-square', 12)}<span>标记完成</span></button>`
                     : '';
               return `<div class="ld-row-task" data-home-task-card="${escapeHtml(t.id)}" data-pinned="${String(isPinned)}">
-                <div class="ld-row-task-main">
-                  <div class="ld-row-task-title">${escapeHtml(t.definition.title)}</div>
-                  <div class="ld-row-task-meta">
-                    <span class="ld-badge"><span class="ld-status-dot ${dotClass}" aria-hidden="true"></span><span>${escapeHtml(statusMeta.label)}</span></span>
-                    ${t.needs_review ? '<span class="ld-badge ld-badge-warning">待复核</span>' : ''}
-                    ${isPinned ? '<span>已固定</span>' : ''}
+                <div class="ld-row-task-main" style="flex-direction:row;align-items:flex-start;gap:10px;">
+                  ${checkboxHtml}
+                  <div style="min-width:0;display:flex;flex-direction:column;gap:3px;">
+                    <div class="ld-row-task-title">${escapeHtml(t.definition.title)}</div>
+                    <div class="ld-row-task-meta">
+                      <span class="ld-badge"><span class="ld-status-dot ${dotClass}" aria-hidden="true"></span><span>${escapeHtml(statusMeta.label)}</span></span>
+                      ${t.needs_review ? '<span class="ld-badge ld-badge-warning">待复核</span>' : ''}
+                      ${isPinned ? '<span>已固定</span>' : ''}
+                    </div>
                   </div>
                 </div>
+                <span></span>
                 <span class="ld-num" style="font-size:12px;color:var(--ld-text-secondary);">${progressText}</span>
                 <div>${primaryAction}</div>
                 <details class="ld-task-more">
-                  <summary class="ld-icon-btn" aria-label="更多操作" title="更多操作">${renderIcon('chevron-right', 14)}</summary>
+                  <summary class="ld-btn-soft" style="padding:4px 10px;" aria-label="更多操作" title="更多操作">${renderIcon('chevron-right', 13)}<span>更多</span></summary>
                   <div class="ld-task-more-menu">
                     <button type="button" class="ld6-link" data-action="home-task-detail" data-task-id="${escapeHtml(t.id)}">查看任务详情</button>
                     ${
@@ -433,10 +554,12 @@ export function renderHomePanel(
             )
             .join('')}
         </div>`
-      : `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      : `<div class="ld-trend-inner-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <span class="ld-card-meta">还没有固定趋势（最多显示 2 张）。</span>
           <button type="button" class="ld6-link" data-action="nav-route" data-route="/metrics">选择要固定的趋势</button>
         </div>`;
+
+  const reportCtaHtml = renderReports ? renderReports() : renderReportBannerCta('查看报告');
 
   return `<main class="ld-main" id="ld-home-standard" data-home-mode="standard" aria-label="首页">
     <div class="ld-panel-container">
@@ -444,41 +567,57 @@ export function renderHomePanel(
       ${warningsBanner}
       <header class="ld-panel-header">
         <div class="ld-panel-title-group">
-          <h1 class="ld-panel-title">今天</h1>
-          <p class="ld-panel-subtitle">${escapeHtml(formatChineseMonthDayWeekday(profile.timezone))}</p>
+          ${renderPanelTitle('今天', 'Today')}
+        </div>
+        <div class="ld-panel-meta" style="align-items:center;text-align:center;">
+          <span style="font-weight:500;color:var(--ld-text-secondary);">${escapeHtml(formatIsoDateAndWeekday(profile.timezone))}</span>
+          <span>${escapeHtml(profile.nickname || '本地用户')} · ${escapeHtml(profile.timezone || 'Asia/Shanghai')}</span>
         </div>
         <div class="ld-panel-actions">
-          <button type="button" class="ld6-link" data-action="toggle-minimal-mode" id="ld-home-minimal-toggle-btn">
-            极简模式
+          <button type="button" class="ld-btn-pill" data-action="toggle-minimal-mode" id="ld-home-minimal-toggle-btn">
+            ${renderIcon('zap', 14)}<span>进入极简模式</span>
           </button>
-        </div>      </header>
+          <button type="button" class="ld-btn-pill" data-action="home-open-profile">
+            ${renderIcon('user', 14)}<span>个人信息详情</span>
+          </button>
+        </div>
+      </header>
 
       <div class="ld-home-grid">
         <div class="ld-home-col">
           ${planning.render('home')}
           <section class="ld-card" id="ld-home-tasks" data-home-section="tasks">
             <div class="ld-card-top">
-              <h3 class="ld-card-title">今日任务</h3>
-              <button type="button" class="ld6-link" data-action="nav-route" data-route="/tasks">查看全部</button>
+              <div>
+                <h3 class="ld-card-title ld-slash-title">今日固定任务 (${displayedTasks.length})</h3>
+                <p class="ld-panel-subtitle">${escapeHtml(todayIso)} · 含已固定的任务</p>
+              </div>
+              <button type="button" class="ld6-link" data-action="nav-route" data-route="/tasks"><span>查看全部</span>${renderIcon('chevron-right', 13)}</button>
             </div>
             ${periodicStatus}
             ${displayedTasks.length || !periodicStatus ? tasksHtml : ''}
           </section>
-          ${renderReports ? `<div style="display:flex;align-items:center;gap:8px;">${renderReports()}</div>` : ''}
+          <section class="ld-card" id="ld-home-recent" aria-labelledby="ld-recent-title">
+            <div class="ld-card-top">
+              <h2 class="ld-card-title ld-slash-title" id="ld-recent-title">最近记录</h2>
+              <button type="button" class="ld6-link" data-action="nav-route" data-route="/records"><span>全部记录</span>${renderIcon('chevron-right', 13)}</button>
+            </div>
+            ${renderRecentRecords(data, profile.timezone)}
+          </section>
+          ${reportCtaHtml}
         </div>
         <div class="ld-home-col">
-          <section class="ld-card" id="ld-home-trends" data-home-section="trends">
-            <div class="ld-card-top">
-              <h3 class="ld-card-title">固定趋势</h3>
-              <button type="button" class="ld6-link" data-action="nav-route" data-route="/metrics">管理</button>
+          <section class="ld-card ld-trend-card--pinned" id="ld-home-trends" data-home-section="trends">
+            <div class="ld-card-top ld-trend-card-header">
+              <div>
+                <h3 class="ld-card-title">固定趋势 (${homeTrends.length}/2)</h3>
+                <p class="ld-panel-subtitle">选择有记录的日期，查看当天的来源</p>
+              </div>
+              <button type="button" class="ld-trend-manage-btn" data-action="nav-route" data-route="/metrics">管理趋势固定</button>
             </div>
             ${trendsSectionHtml}
           </section>
-          <section class="ld-card" id="ld-home-recent" aria-labelledby="ld-recent-title">
-            <div class="ld-card-top"><h2 class="ld-card-title" id="ld-recent-title">最近记录</h2>
-              <button type="button" class="ld6-link" data-action="nav-route" data-route="/records">全部</button></div>
-            ${renderRecentRecords(data, profile.timezone)}
-          </section>
+          ${renderHomePinnedMetricsCard(state, data, home, prefs)}
         </div>
       </div>
     </div>
@@ -806,16 +945,16 @@ export function renderSettingsProfileSection(state: AppState, data: BootstrapDat
                   </label>
                 </div>
                 <div class="ld-form-row">
-                  <label class="ld-field">
-                    <span class="ld-label">
+                  <div class="ld-field">
+                    <span class="ld-label" style="justify-content:flex-start;gap:10px;">
                       <span>内容</span>
-                      <label style="display:inline-flex;align-items:center;gap:4px;font-weight:400;cursor:pointer;">
+                      <label style="display:inline-flex;align-items:center;gap:4px;font-weight:400;color:var(--ld-text-secondary);cursor:pointer;">
                         <input type="checkbox" data-pf-prop="is_null" ${isNull ? 'checked' : ''} ${!modEditable ? 'disabled' : ''} />
                         <span>留空</span>
                       </label>
                     </span>
                     ${valueInputHtml}
-                  </label>
+                  </div>
                   <label class="ld-field">
                     <span class="ld-label">单位（选填）</span>
                     <input class="ld-input" type="text" data-pf-prop="unit" value="${escapeHtml(f.unit ?? '')}" maxlength="30" placeholder="如 小时、kg" ${!modEditable ? 'disabled' : ''} />
@@ -839,7 +978,7 @@ export function renderSettingsProfileSection(state: AppState, data: BootstrapDat
 
     <form class="ld-form-grid" id="ld-form-profile" data-base-version="${pf.baseVersion}">
       <div class="ld-card">
-        <h3 class="ld-card-title">个人资料</h3>
+        ${renderSlashTitle('个人资料', { tag: 'h3' })}
         <div class="ld-form-row">
           <label class="ld-field">
             <span class="ld-label">昵称</span>
@@ -857,30 +996,30 @@ export function renderSettingsProfileSection(state: AppState, data: BootstrapDat
             </datalist>
           </label>
         </div>
-        <label class="ld-field">
+        <div class="ld-field">
           <span class="ld-label">
-            <span>个人简介</span>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:400;cursor:pointer;">
+            <label for="ld-profile-bio" style="cursor:pointer;">个人简介</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:400;color:var(--ld-text-secondary);cursor:pointer;">
               <input type="checkbox" name="bio_is_null" id="ld-profile-bio-null" ${pf.bioIsNull ? 'checked' : ''} />
               <span>清空简介</span>
             </label>
           </span>
           <textarea class="ld-textarea" name="bio" id="ld-profile-bio" maxlength="1000" placeholder="填写近期目标或个人简介">${escapeHtml(pf.bio)}</textarea>
-        </label>
+        </div>
         <div class="ld-card-footer">
           <span class="ld-card-meta">${pf.dirty ? '有未保存的修改' : ''}</span>
           <div style="display:flex;gap:8px;">
-            ${pf.dirty ? `<button type="button" class="ld-btn" data-action="profile-reset-draft">重置</button>` : ''}
-            <button type="submit" class="ld-btn ld-btn-primary" id="ld-profile-save-btn" ${state.submittingModal ? 'disabled' : ''}>
+            ${pf.dirty ? `<button type="button" class="ld-btn ld-btn-pill" data-action="profile-reset-draft">重置</button>` : ''}
+            <button type="submit" class="ld-btn ld-btn-pill ld-btn-primary" id="ld-profile-save-btn" ${state.submittingModal ? 'disabled' : ''}>
               ${state.submittingModal ? '正在保存…' : pendingProfileOp ? '确认上次提交' : '保存资料'}
             </button>
           </div>
         </div>
       </div>
 
-      <details class="ld-card" ${pf.fields.length > 0 ? 'open' : ''}>
-        <summary style="cursor:pointer;font-weight:600;">自定义资料与观测项${pf.fields.length ? ` (${pf.fields.length})` : ''}</summary>
-        <div class="ld-form-grid" style="margin-top:12px;">
+      <details class="ld-card ld-report-details" ${pf.fields.length > 0 ? 'open' : ''}>
+        <summary><span class="ld-slash-title">自定义资料与观测项${pf.fields.length ? ` (${pf.fields.length})` : ''}</span></summary>
+        <div class="ld-form-grid" style="margin-top:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span class="ld-card-meta">可为各模块添加自定义资料项、记录观测项或统计关联项</span>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -894,7 +1033,7 @@ export function renderSettingsProfileSection(state: AppState, data: BootstrapDat
                 <option value="observation">观测项</option>
                 <option value="derived">统计关联项</option>
               </select>
-              <button type="button" class="ld-btn ld-btn-sm" id="ld-profile-add-field-btn" data-action="profile-add-field" ${enabledModules.length === 0 ? 'disabled' : ''}>
+              <button type="button" class="ld-btn ld-btn-pill ld-btn-sm" id="ld-profile-add-field-btn" data-action="profile-add-field" ${enabledModules.length === 0 ? 'disabled' : ''}>
                 添加字段
               </button>
             </div>
