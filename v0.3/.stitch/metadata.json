@@ -1,0 +1,101 @@
+{
+  "projectId": "4922013001619043908",
+  "title": "LifeDashboard · 人生面板",
+  "screens": [
+    {
+      "screenId": "37f4b6615f744a5a862ed8cf779ff878",
+      "slug": "01-home-desktop",
+      "title": "今天 (Desktop 1440px · 浅色标准态)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "c4fa41b4048447b3b3488af565280f55",
+      "slug": "02-home-mobile",
+      "title": "今天 (Mobile 360px · 浅色标准态)",
+      "deviceType": "MOBILE",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "8960177e7e534f2b9740d8fe0177d0c8",
+      "slug": "03-record-drawer-diff",
+      "title": "今天 — 记录与 20→0 修订核对面板 (Desktop 1440px + 480px Drawer)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "868fc16d70c5436aa0dea47c93b6d4f4",
+      "slug": "04-report-evidence",
+      "title": "报告 · 历史凭据与版本核对 (Desktop 1440px)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "1acd39d9fa0547ffb812f2ddeb723ade",
+      "slug": "05-home-minimal",
+      "title": "今天 · 极简模式 (Desktop 1440px · 共享草稿与回执)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "daab8dc18294483dbb0b4191239ccf87",
+      "slug": "06-night-review-dark",
+      "title": "报告 · 夜间复盘深色模式 (Desktop 1440px · #17242B 键盘焦点复盘)",
+      "deviceType": "DESKTOP",
+      "theme": "DARK"
+    },
+    {
+      "screenId": "0fcc2f99d6fc432a9a47c9e0ebd027e6",
+      "slug": "07-tasks-desktop",
+      "title": "任务 /tasks (Desktop 1440px · 三分组与独立回执通道)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "7adc99432d834e2b9204c3664fbe2089",
+      "slug": "08-records-desktop",
+      "title": "记录 /records (Desktop 1440px · 日期分组、来源筛选与估算依据)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "769b3e89aef04acfbe0791e9bd07062f",
+      "slug": "09-metrics-desktop",
+      "title": "数值 /metrics (Desktop 1440px · 空缺断线/零线实心点与日期明细)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "7c3947dc1686413891438a40c47a3f0c",
+      "slug": "10-achievements-desktop",
+      "title": "成就 /achievements (Desktop 1440px · 里程碑门槛与待复核依据)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    },
+    {
+      "screenId": "36094058101640e892bfec108f283d2c",
+      "slug": "11-settings-desktop",
+      "title": "设置 /settings (Desktop 1440px · 资料、主题、AI 授权、备份与次级钱包)",
+      "deviceType": "DESKTOP",
+      "theme": "LIGHT"
+    }
+  ],
+  "designSystems": {
+    "light": {
+      "assetId": "b682e88865e6415f8bf87919a18b1257",
+      "name": "assets/b682e88865e6415f8bf87919a18b1257",
+      "displayName": "LifeDashboard",
+      "primaryColor": "#23645F",
+      "backgroundColor": "#F7F7F2",
+      "textColor": "#182B35"
+    },
+    "dark": {
+      "assetId": "4856697924338769142",
+      "name": "assets/4856697924338769142",
+      "displayName": "LifeDashboard Dark (夜间复盘)",
+      "primaryColor": "#23645F",
+      "backgroundColor": "#17242B",
+      "textColor": "#F2F4F2"
+    }
+  }
+}

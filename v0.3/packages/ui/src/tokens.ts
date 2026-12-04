@@ -129,27 +129,27 @@ export const COMPLETION_MODE_META: Record<string, { label: string; badge: string
 };
 
 export const METRIC_AGGREGATION_META: Record<string, { label: string; description: string }> = {
-  count: { label: '计数 (count)', description: '统计符合条件的唯一已确认记录条数' },
-  sum: { label: '求和 (sum)', description: '对指定数值字段精确求和' },
-  avg: { label: '均值 (avg)', description: '对非空有效样本求精确算术平均' },
-  latest: { label: '最新值 (latest)', description: '取最新一条有效记录的字段数值' }
+  count: { label: '计数', description: '统计已确认记录条数' },
+  sum: { label: '求和', description: '对数值字段求和' },
+  avg: { label: '均值', description: '计算有效样本平均值' },
+  latest: { label: '最新值', description: '取最新一条记录的数值' }
 };
 
 export const METRIC_WINDOW_META: Record<string, { label: string; shortLabel: string }> = {
-  day: { label: '当日窗口 (自然日)', shortLabel: '今日' },
-  week: { label: '本周窗口 (周一起)', shortLabel: '本周' },
-  month: { label: '本月窗口 (自然月)', shortLabel: '本月' },
-  all_time: { label: '累计窗口 (全部历史)', shortLabel: '累计' }
+  day: { label: '今日', shortLabel: '今日' },
+  week: { label: '本周', shortLabel: '本周' },
+  month: { label: '本月', shortLabel: '本月' },
+  all_time: { label: '累计', shortLabel: '累计' }
 };
 
 export const FIELD_TYPE_META: Record<string, { label: string; isNumeric: boolean }> = {
-  text: { label: '短文本 (text)', isNumeric: false },
-  textarea: { label: '长文本 (textarea)', isNumeric: false },
-  integer: { label: '整数 (integer)', isNumeric: true },
-  decimal: { label: '精确小数 (decimal)', isNumeric: true },
-  date: { label: '日期 (date)', isNumeric: false },
-  boolean: { label: '布尔开关 (boolean)', isNumeric: false },
-  single_select: { label: '单选枚举 (single_select)', isNumeric: false }
+  text: { label: '短文本', isNumeric: false },
+  textarea: { label: '长文本', isNumeric: false },
+  integer: { label: '整数', isNumeric: true },
+  decimal: { label: '小数', isNumeric: true },
+  date: { label: '日期', isNumeric: false },
+  boolean: { label: '是 / 否', isNumeric: false },
+  single_select: { label: '单选', isNumeric: false }
 };
 
 export const MODULE_STATUS_META: Record<string, { label: string; tone: string }> = {
@@ -559,36 +559,36 @@ export const TASK_CATEGORY_META: Record<
   { label: string; shortLabel: string; rewardAmount: number; quotaLimit: number; quotaWindow: string; description: string }
 > = {
   main: {
-    label: '主线任务 (main)',
-    shortLabel: '主线任务',
+    label: '主线任务',
+    shortLabel: '主线',
     rewardAmount: 100,
     quotaLimit: 1,
     quotaWindow: '每月最多 1 次',
-    description: '长期目标或里程碑主线，单个实例持续追踪，不支持静默重写已生成快照'
+    description: '长期目标或阶段性主线任务'
   },
   daily: {
-    label: '每日委托 (daily)',
-    shortLabel: '每日委托',
+    label: '每日委托',
+    shortLabel: '每日',
     rewardAmount: 10,
     quotaLimit: 3,
     quotaWindow: '每日最多 3 次',
-    description: '按模板锁定时区自然日生成当期实例，支持跨日补录与 7 天补录奖励窗口'
+    description: '按日重复的日常任务'
   },
   weekly: {
-    label: '周常委托 (weekly)',
-    shortLabel: '周常委托',
+    label: '周常委托',
+    shortLabel: '周常',
     rewardAmount: 50,
     quotaLimit: 3,
     quotaWindow: '每周最多 3 次',
-    description: '周一 00:00 起算的当周实例，支持次数、不同自然日天数或数值累计验收'
+    description: '按周累计完成的任务'
   },
   monthly: {
-    label: '月常委托 (monthly)',
-    shortLabel: '月常委托',
+    label: '月常委托',
+    shortLabel: '月常',
     rewardAmount: 200,
     quotaLimit: 2,
     quotaWindow: '每月最多 2 次',
-    description: '自然月 1 日 00:00 起算的当月实例，规则变更自下一周期生效'
+    description: '按月累计完成的任务'
   }
 };
 
@@ -597,24 +597,24 @@ export const TASK_RULE_KIND_META: Record<
   { label: string; description: string }
 > = {
   linked_exists: {
-    label: '关联记录存在 (linked_exists)',
-    description: '周期内至少有 1 条显式勾选关联本任务实例的已确认记录'
+    label: '关联至少一条记录',
+    description: '周期内至少关联 1 条已确认记录'
   },
   linked_field_gte: {
-    label: '关联记录单条达标 (linked_field_gte)',
-    description: '周期内显式关联本任务实例的记录中，指定数值字段达到门槛'
+    label: '关联记录单条达标',
+    description: '关联记录中单条数值达到目标门槛'
   },
   count: {
-    label: '周期记录次数累计 (count)',
-    description: '周期半开区间内符合模板与筛选条件的已确认记录总条数达到门槛'
+    label: '累计记录次数',
+    description: '周期内已确认记录总次数达到目标门槛'
   },
   distinct_days: {
-    label: '周期不同自然日天数 (distinct_days)',
-    description: '周期半开区间内按锁定时区去重后的有效记录自然日天数达到门槛'
+    label: '累计打卡天数',
+    description: '周期内有记录的自然日天数达到目标门槛'
   },
   sum: {
-    label: '周期数值字段求和 (sum)',
-    description: '周期半开区间内符合条件的记录指定数值字段精确累加达到门槛'
+    label: '累计数值求和',
+    description: '周期内指定数值字段累计达到目标门槛'
   }
 };
 
@@ -659,25 +659,25 @@ export const TREND_RANGE_META: Record<
   }
 > = {
   last_7_days: {
-    label: '近七天 (last_7_days)',
-    shortLabel: '近七天',
+    label: '近 7 天',
+    shortLabel: '近 7 天',
     grains: ['1d'],
     defaultGrain: '1d'
   },
   month: {
-    label: '本月 (month)',
+    label: '本月',
     shortLabel: '本月',
     grains: ['1d', '2d', '3d'],
     defaultGrain: '1d'
   },
   quarter: {
-    label: '本季度 (quarter)',
+    label: '本季度',
     shortLabel: '本季度',
     grains: ['3d', '4d', '5d', '6d', '7d'],
     defaultGrain: '7d'
   },
   year: {
-    label: '本年 (year)',
+    label: '本年',
     shortLabel: '本年',
     grains: ['7d', '14d', '21d', '1mo'],
     defaultGrain: '14d'

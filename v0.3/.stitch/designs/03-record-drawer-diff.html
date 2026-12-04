@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><title>人生面板</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist,+PingFang+SC,+sans-serif:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed-variant":"#6b3a24","elevated-slate-surface":"#1E2E37","cool-mist-secondary":"#A3B3BA","error-container":"#ffdad6","on-secondary-fixed-variant":"#374953","surface-container-lowest":"#ffffff","inverse-on-surface":"#eff1f0","surface-tint":"#286863","deep-verdigris-teal":"#23645F","deep-verdigris-wash":"#1F3B3A","secondary-fixed":"#d1e6f1","on-surface-variant":"#3f4947","on-secondary-container":"#546771","slate-hairline":"#2B3E48","surface":"#f8faf8","secondary-fixed-dim":"#b5cad5","outline":"#6f7977","verdigris-wash":"#E4F0EE","on-error-container":"#93000a","tertiary-fixed-dim":"#fdb699","deep-harbor-ink":"#182B35","on-primary-fixed-variant":"#03504b","on-background":"#191c1c","muted-slate-ink":"#52656F","on-tertiary":"#ffffff","tertiary":"#663621","on-primary":"#ffffff","surface-bright":"#f8faf8","terracotta-alert-light":"#B43E34","on-primary-fixed":"#00201e","terracotta-alert-dark":"#F0796E","on-secondary":"#ffffff","tertiary-fixed":"#ffdbcd","surface-container-high":"#e7e9e7","warm-linen-canvas":"#F7F7F2","outline-variant":"#bfc8c6","abyssal-slate-canvas":"#17242B","soft-mineral-white":"#F2F4F2","primary-container":"#23645f","surface-container-low":"#f2f4f3","inverse-primary":"#93d2cb","on-tertiary-container":"#ffc6af","on-primary-container":"#9fded7","mist-hairline":"#DCE1DF","secondary-container":"#d1e6f1","tertiary-container":"#824d36","surface-container-highest":"#e1e3e1","pending-ochre-light":"#8F5E00","on-secondary-fixed":"#0a1e26","primary-fixed-dim":"#93d2cb","background":"#f8faf8","inverse-surface":"#2e3130","on-surface":"#191c1c","crisp-paper-surface":"#FCFBF8","pure-alabaster":"#FFFFFF","error":"#ba1a1a","surface-variant":"#e1e3e1","surface-dim":"#d8dad9","pending-ochre-dark":"#E0A82E","secondary":"#4e616b","primary":"#004c47","primary-fixed":"#afeee7","on-tertiary-fixed":"#351001","surface-container":"#eceeed","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-sm":"8px","space-xs":"4px","space-xl":"32px","margin-mobile":"16px","space-lg":"24px","space-md":"16px","gutter":"24px","margin":"32px"},"fontFamily":{"body-copy":["\"Geist, PingFang SC, sans-serif\""],"meta-copy":["\"JetBrains Mono, Geist Mono, monospace\""],"desktop-page-title":["\"Geist, PingFang SC, sans-serif\""],"mobile-page-title":["\"Geist, PingFang SC, sans-serif\""],"section-heading":["\"Geist, PingFang SC, sans-serif\""]},"fontSize":{"body-copy":["16px",{"lineHeight":"24px","fontWeight":"400"}],"meta-copy":["14px",{"lineHeight":"20px","fontWeight":"400"}],"desktop-page-title":["30px",{"lineHeight":"38px","letterSpacing":"-0.015em","fontWeight":"600"}],"mobile-page-title":["26px",{"lineHeight":"34px","fontWeight":"600"}],"section-heading":["20px",{"lineHeight":"28px","fontWeight":"600"}]}}}};</script></head><body class="bg-warm-linen-canvas font-body-copy text-body-copy text-deep-harbor-ink antialiased"><aside class="fixed left-0 top-0 h-full w-[236px] bg-crisp-paper-surface border-r border-mist-hairline z-50 flex flex-col justify-between py-space-lg px-space-md"><div class="flex flex-col gap-space-lg"><div class="px-space-sm pt-space-xs"><span class="font-section-heading text-section-heading text-deep-harbor-ink tracking-tight">人生面板</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-verdigris-wash text-deep-verdigris-teal font-semibold rounded-lg"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-space-sm transition-colors bg-verdigris-wash text-deep-verdigris-teal font-semibold rounded-lg" data-path="今天" href="#"><span class="material-symbols-outlined text-[20px]">today</span><span>今天</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="任务" href="#"><span class="material-symbols-outlined text-[20px]">check_box</span><span>任务</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="记录" href="#"><span class="material-symbols-outlined text-[20px]">edit_note</span><span>记录</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="数值" href="#"><span class="material-symbols-outlined text-[20px]">monitoring</span><span>数值</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="成就" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span>成就</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="报告" href="#"><span class="material-symbols-outlined text-[20px]">summarize</span><span>报告</span></a></nav></div><nav class="pt-space-md border-t border-mist-hairline" data-active-classes="bg-verdigris-wash text-deep-verdigris-teal font-semibold rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="设置" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>设置</span></a></nav></aside><div class="pl-[236px]"><header class="fixed top-0 left-[236px] right-0 h-16 bg-warm-linen-canvas/80 backdrop-blur-xl border-b border-mist-hairline z-40 flex items-center justify-end px-margin gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></header><main class="relative pt-16 px-margin bg-warm-linen-canvas min-h-screen"><div class="flex flex-col w-full">
+<!-- Persistent Home Workspace Context (visible beside the 480px right drawer) -->
+<div class="w-full pr-[480px] py-space-xl transition-all duration-200">
+<div class="max-w-[660px] flex flex-col gap-space-xl">
+<!-- Page Header -->
+<header class="flex items-baseline justify-between">
+<div class="flex items-baseline gap-space-md">
+<h1 class="font-desktop-page-title text-desktop-page-title text-deep-harbor-ink">今天</h1>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink">12 月 2 日 周三</span>
+</div>
+<div class="flex items-center gap-space-sm font-meta-copy text-meta-copy text-muted-slate-ink">
+<span class="inline-block w-2 h-2 rounded-full bg-deep-verdigris-teal"></span>
+<span>今日已完成 1 / 1 项</span>
+</div>
+</header>
+<!-- Quick Entry ("记一条") -->
+<section class="bg-crisp-paper-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink">记一条</h2>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink">快速记录</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<textarea class="w-full bg-warm-linen-canvas rounded-lg px-space-md py-space-sm font-body-copy text-body-copy text-deep-harbor-ink placeholder:text-muted-slate-ink/70 focus:outline-none focus:bg-pure-alabaster transition-colors resize-none" placeholder="记录此刻完成的事项、学习内容或数值变化..." rows="2"></textarea>
+<div class="flex items-center justify-between pt-space-xs">
+<button class="min-h-[44px] px-space-md py-space-sm rounded-lg bg-surface-container-low text-deep-harbor-ink font-meta-copy text-meta-copy hover:bg-surface-container transition-colors" type="button">
+              手动记一条
+            </button>
+<button class="min-h-[44px] px-space-lg py-space-sm rounded-lg bg-deep-verdigris-teal text-on-primary font-meta-copy text-meta-copy font-medium hover:bg-primary transition-colors" type="button">
+              发送
+            </button>
+</div>
+</div>
+</section>
+<!-- Today's Tasks ("今日任务") -->
+<section class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink">今日任务</h2>
+<!-- Subtle inline SVG progress bar -->
+<div class="flex items-center gap-space-sm">
+<svg aria-hidden="true" class="w-20 h-2 text-deep-verdigris-teal" fill="none" viewbox="0 0 80 8">
+<rect class="fill-surface-container-high" height="8" rx="4" width="80"></rect>
+<rect fill="currentColor" height="8" rx="4" width="80"></rect>
+</svg>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink tabular-nums">100%</span>
+</div>
+</div>
+<div class="bg-crisp-paper-surface rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<!-- Task Row -->
+<div class="flex items-center justify-between gap-space-md min-h-[44px]">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-deep-verdigris-teal text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-body-copy text-body-copy text-deep-harbor-ink truncate">日语听力</span>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink tabular-nums">20 / 20 分钟</span>
+<button class="min-h-[44px] px-space-sm font-meta-copy text-meta-copy text-deep-verdigris-teal hover:underline" data-open-drawer="" type="button">
+                [去记录]
+              </button>
+</div>
+</div>
+<!-- Inline Receipt Strip directly beneath the task row -->
+<div class="flex items-center justify-between bg-verdigris-wash rounded-lg px-space-md py-space-sm">
+<span class="font-meta-copy text-meta-copy text-deep-verdigris-teal">已记录 · 日语听力 20 分钟</span>
+<button class="font-meta-copy text-meta-copy text-deep-verdigris-teal font-medium underline underline-offset-4 hover:text-primary" data-open-drawer="" type="button">
+              查看记录
+            </button>
+</div>
+</div>
+</section>
+<!-- Recent Records ("最近记录") -->
+<section class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink">最近记录</h2>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink">共 2 条</span>
+</div>
+<div class="bg-crisp-paper-surface rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Row 1 (newly recorded, active) -->
+<div class="flex items-center justify-between px-space-md py-space-sm min-h-[52px] bg-verdigris-wash/40">
+<div class="flex items-center gap-space-md min-w-0">
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink tabular-nums shrink-0">今天 19:20</span>
+<span class="font-body-copy text-body-copy text-deep-harbor-ink truncate">日语听力</span>
+<span class="font-meta-copy text-meta-copy text-deep-harbor-ink tabular-nums shrink-0">20 分钟</span>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<span class="font-meta-copy text-meta-copy text-deep-verdigris-teal">已保存</span>
+<button class="min-h-[44px] px-space-xs font-meta-copy text-meta-copy text-deep-verdigris-teal hover:underline" data-open-drawer="" type="button">
+                [查看]
+              </button>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="flex items-center justify-between px-space-md py-space-sm min-h-[52px] bg-crisp-paper-surface">
+<div class="flex items-center gap-space-md min-w-0">
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink tabular-nums shrink-0">昨天 20:10</span>
+<span class="font-body-copy text-body-copy text-deep-harbor-ink truncate">日语听力</span>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink tabular-nums shrink-0">0 分钟</span>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<button class="min-h-[44px] px-space-xs font-meta-copy text-meta-copy text-muted-slate-ink hover:text-deep-harbor-ink hover:underline" data-open-drawer="" type="button">
+                [查看]
+              </button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- Right Slide-Over Record & Revision Detail Drawer (Fixed 480px width) -->
+<aside aria-label="记录详情与修订" class="fixed top-16 right-0 bottom-0 w-[480px] bg-crisp-paper-surface border-l border-mist-hairline z-30 flex flex-col justify-between overflow-y-auto shadow-xl" id="record-detail-drawer">
+<div class="flex flex-col gap-space-lg p-space-lg">
+<!-- Drawer Header -->
+<div class="flex items-center justify-between pb-space-sm">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink">记录学习 · 第 1 版</h2>
+<button class="min-h-[44px] px-space-sm rounded-lg flex items-center gap-space-xs font-meta-copy text-meta-copy text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" id="close-drawer-btn" type="button">
+<span>关闭</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-muted-slate-ink">Esc</span>
+</button>
+</div>
+<!-- Metadata Summary Rows -->
+<div class="bg-warm-linen-canvas rounded-xl p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between font-meta-copy text-meta-copy">
+<span class="text-muted-slate-ink">关联任务：</span>
+<span class="text-deep-harbor-ink">日语听力</span>
+</div>
+<div class="flex items-center justify-between font-meta-copy text-meta-copy">
+<span class="text-muted-slate-ink">记录模板：</span>
+<span class="text-deep-harbor-ink">学习记录</span>
+</div>
+<div class="flex items-center justify-between font-meta-copy text-meta-copy">
+<span class="text-muted-slate-ink">发生时间：</span>
+<span class="text-deep-harbor-ink tabular-nums">12 月 2 日 19:20</span>
+</div>
+</div>
+<!-- Editable Form Fields -->
+<form class="flex flex-col gap-space-md" onsubmit="return false;">
+<div class="flex flex-col gap-space-xs">
+<label class="font-meta-copy text-meta-copy text-deep-harbor-ink" for="actual-content">
+            实际内容 <span class="text-terracotta-alert-light">*</span>
+</label>
+<input class="w-full min-h-[44px] bg-pure-alabaster rounded-lg px-space-md py-space-sm font-body-copy text-body-copy text-deep-harbor-ink focus:outline-none focus:bg-pure-alabaster shadow-sm" id="actual-content" type="text" value="日语听力"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-meta-copy text-meta-copy text-deep-harbor-ink" for="actual-minutes">
+            实际分钟数
+          </label>
+<div class="flex items-center bg-pure-alabaster rounded-lg px-space-md shadow-sm min-h-[44px]">
+<input class="w-full bg-transparent py-space-sm font-meta-copy text-body-copy text-deep-harbor-ink tabular-nums focus:outline-none" id="actual-minutes" min="0" type="number" value="0"/>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink shrink-0 pl-space-sm">分钟</span>
+</div>
+<p class="font-meta-copy text-meta-copy text-muted-slate-ink">
+            留空、0 与正数分钟分别代表不同记录含义
+          </p>
+</div>
+</form>
+<!-- Independent Bordered Revision Confirmation Box (Expanded, 1px #DCE1DF border, 12px radius) -->
+<div class="border border-mist-hairline rounded-full bg-warm-linen-canvas p-space-md flex flex-col gap-space-md" id="revision-confirm-box">
+<div class="flex items-center justify-between">
+<span class="font-body-copy text-body-copy font-semibold text-deep-harbor-ink">将修改 1 条记录</span>
+<span class="font-meta-copy text-meta-copy text-pending-ochre-light">待确认</span>
+</div>
+<div class="bg-crisp-paper-surface rounded-lg px-space-md py-space-sm flex items-center justify-between font-meta-copy text-meta-copy tabular-nums">
+<span class="text-muted-slate-ink">实际分钟数</span>
+<span class="text-deep-harbor-ink font-medium" id="diff-minutes">20 → 0 分钟</span>
+</div>
+<p class="font-meta-copy text-meta-copy text-muted-slate-ink tabular-nums" id="impact-notice">
+          将重新核算日语听力的进度（20 / 20 分钟 → 0 / 20 分钟）
+        </p>
+<div class="flex items-center justify-between gap-space-sm pt-space-xs">
+<button class="min-h-[44px] flex-1 px-space-md py-space-sm rounded-lg bg-pure-alabaster text-deep-harbor-ink font-meta-copy text-meta-copy hover:bg-surface-container-low transition-colors" id="back-to-edit-btn" type="button">
+            返回编辑
+          </button>
+<button class="min-h-[44px] flex-1 px-space-md py-space-sm rounded-lg bg-deep-verdigris-teal text-on-primary font-meta-copy text-meta-copy font-medium hover:bg-primary transition-colors" id="confirm-revision-btn" type="button">
+            确认修改
+          </button>
+</div>
+</div>
+<!-- Collapsible Revision History Section at Bottom of Drawer -->
+<div class="pt-space-sm flex flex-col gap-space-sm">
+<button aria-expanded="true" class="flex items-center justify-between w-full min-h-[44px] text-left font-meta-copy text-meta-copy text-deep-harbor-ink hover:text-deep-verdigris-teal transition-colors" id="toggle-history-btn" type="button">
+<span class="font-semibold">修订历史</span>
+<span class="material-symbols-outlined text-[18px] transition-transform" id="history-chevron">expand_less</span>
+</button>
+<div class="flex flex-col gap-space-xs" id="revision-history-list">
+<div class="bg-warm-linen-canvas rounded-lg px-space-md py-space-sm font-meta-copy text-meta-copy text-muted-slate-ink tabular-nums">
+            第 1 版 · 12 月 2 日 19:20 · 日语听力 20 分钟（当前已保存版本）
+          </div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<script>
+  (function () {
+    var drawer = document.getElementById('record-detail-drawer');
+    var closeBtn = document.getElementById('close-drawer-btn');
+    var openButtons = document.querySelectorAll('[data-open-drawer]');
+    var minutesInput = document.getElementById('actual-minutes');
+    var diffMinutes = document.getElementById('diff-minutes');
+    var impactNotice = document.getElementById('impact-notice');
+    var confirmBox = document.getElementById('revision-confirm-box');
+    var backToEditBtn = document.getElementById('back-to-edit-btn');
+    var confirmRevisionBtn = document.getElementById('confirm-revision-btn');
+    var toggleHistoryBtn = document.getElementById('toggle-history-btn');
+    var historyList = document.getElementById('revision-history-list');
+    var historyChevron = document.getElementById('history-chevron');
+
+    if (closeBtn && drawer) {
+      closeBtn.addEventListener('click', function () {
+        drawer.classList.add('hidden');
+      });
+    }
+
+    openButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (drawer) {
+          drawer.classList.remove('hidden');
+        }
+        if (confirmBox) {
+          confirmBox.classList.remove('hidden');
+        }
+      });
+    });
+
+    if (minutesInput && diffMinutes && impactNotice) {
+      minutesInput.addEventListener('input', function () {
+        var val = minutesInput.value === '' ? '留空' : minutesInput.value;
+        var numVal = minutesInput.value === '' ? 0 : Number(minutesInput.value);
+        diffMinutes.textContent = '20 → ' + val + (minutesInput.value === '' ? '' : ' 分钟');
+        impactNotice.textContent = '将重新核算日语听力的进度（20 / 20 分钟 → ' + numVal + ' / 20 分钟）';
+      });
+    }
+
+    if (backToEditBtn && minutesInput) {
+      backToEditBtn.addEventListener('click', function () {
+        minutesInput.focus();
+      });
+    }
+
+    if (confirmRevisionBtn && confirmBox) {
+      confirmRevisionBtn.addEventListener('click', function () {
+        confirmRevisionBtn.textContent = '已确认修改';
+      });
+    }
+
+    if (toggleHistoryBtn && historyList && historyChevron) {
+      toggleHistoryBtn.addEventListener('click', function () {
+        var isHidden = historyList.classList.toggle('hidden');
+        toggleHistoryBtn.setAttribute('aria-expanded', String(!isHidden));
+        historyChevron.textContent = isHidden ? 'expand_more' : 'expand_less';
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+        drawer.classList.add('hidden');
+      }
+    });
+  })();
+</script></main></div></body></html>
