@@ -14,6 +14,8 @@ import type {
 export type PanelRoute = '/' | '/tasks' | '/metrics' | '/achievements' | '/records' | '/settings' | '/reports' | '/review';
 
 export interface UserProfile {
+  auth_mode?: 'cloudflare';
+  read_only?: boolean;
   id: string;
   name: string;
   timezone: string;

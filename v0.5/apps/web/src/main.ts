@@ -118,7 +118,7 @@ import type {
 const state: AppState = createInitialState();
 export const avatarRenderer = createStaticAvatarRenderer();
 const periodic=new PeriodicSync({state:(status,message)=>{state.periodicSync={status,message};},refresh:async()=>{state.bootstrap=await api.getBootstrap();await Promise.all([syncHomeAndProfileQuietly(),syncPhase2DomainQuietly()]);}});
-async function refreshPeriodic(force=false){try{await periodic.ensure(force);}catch{}if(state.authStatus==='authenticated')renderApp({preserveModalInput:true});}
+async function refreshPeriodic(force=false){if(state.user?.read_only)return;try{await periodic.ensure(force);}catch{}if(state.authStatus==='authenticated')renderApp({preserveModalInput:true});}
 
 
 function persistUiState(): void {
@@ -1436,6 +1436,10 @@ function setupEventDelegation(): void {
     }
 
     if (action === 'logout') {
+      if (state.user?.auth_mode === 'cloudflare') {
+        window.location.assign('/cdn-cgi/access/logout');
+        return;
+      }
       try {
         await api.logout();
       } catch {
