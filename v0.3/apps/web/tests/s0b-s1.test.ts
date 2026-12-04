@@ -281,7 +281,7 @@ export async function runAllWebVerificationTests(): Promise<TestCaseResult[]> {
 
     const modalHtml = renderActiveModal(state, data);
     assert(modalHtml.includes('来自任务：') && modalHtml.includes('完成一次 Python 练习'), 'Shows source task banner', c);
-    assert(modalHtml.includes('绝不预填目标值'), 'Explicitly states target value is not prefilled', c);
+    assert(modalHtml.includes('请如实填写本次实际数据'), 'Prompts user to enter actual data without prefilling target', c);
     assert(modalHtml.includes('name="task_id" value="task-py-10" checked'), 'Pre-checks the linked task checkbox', c);
     assert(
       modalHtml.includes('data-field-key="duration_minutes" data-field-type="integer" value=""'),
@@ -954,8 +954,8 @@ export async function runAllWebVerificationTests(): Promise<TestCaseResult[]> {
     const idleHtml = renderSettingsPanel(idleState, data);
     assert(idleHtml.includes('data-action="export-data"'), 'Settings account tab renders the export action', c);
     assert(
-      idleHtml.includes('数据导出') && idleHtml.includes('CLI'),
-      'Export card is labelled honestly as export-only, with CLI restore noted',
+      idleHtml.includes('数据导出') && idleHtml.includes('不含在线覆盖恢复') && !idleHtml.includes('GET /api/v1/export'),
+      'Export card is labelled cleanly as export-only without raw HTTP endpoint clutter',
       c
     );
     assert(
@@ -1230,7 +1230,7 @@ export async function runAllWebVerificationTests(): Promise<TestCaseResult[]> {
     };
     const modalHtml = renderActiveModal(state, data);
     assert(modalHtml.includes('data-submission-status="unknown_network"'), 'Create-task modal renders unknown_network status pill', c);
-    assert(modalHtml.includes('op-cfg-tas'), 'Create-task modal displays pending operation_id prefix', c);
+    assert(modalHtml.includes('上次提交结果待确认') && !modalHtml.includes('operation_id:'), 'Create-task modal renders clean pending prompt without exposing raw operation_id', c);
     return '五大配置创建弹窗统一持久化草稿、entityId 与 operation_id；断网/丢回执或刷新后重试严格复用同一 operation_id 与冻结载荷，杜绝重复配置。';
   });
 
@@ -1322,19 +1322,19 @@ export async function runAllWebVerificationTests(): Promise<TestCaseResult[]> {
     };
     state.home = homeData;
     state.homePreferences = homeData.preferences;
+    data.metrics = homeData.metrics;
 
     const html = renderHomePanel(state, data);
+    const metricsHtml = renderMetricsPanel(state, data);
     assert(html.includes('id="ld-home-standard"'), 'Renders standard home container #ld-home-standard', c);
-    assert(html.includes('id="ld-home-avatar-slot"') && html.includes('data-avatar-renderer="static"'), 'Renders 3D static avatar slot', c);
-    assert(html.includes('小哲') && html.includes('完成 v0.2 第一阶段'), 'Renders profile summary nickname and custom field', c);
-    assert(html.includes('暂无数据'), 'Metric with computed.value === null displays 暂无数据', c);
-    assert(html.includes('>0</span><span class="ld-metric-unit">次'), 'Metric with computed.value === "0" displays 0 (never confused with null)', c);
-    assert(html.includes('PIN_UNAVAILABLE') && html.includes('data-action="home-clean-unavailable-pins"'), 'Renders PIN_UNAVAILABLE banner and one-click cleanup action', c);
-    assert(html.includes('data-action="home-metric-detail" data-metric-id="metric-coding-sum"'), 'Metric card includes source navigation button', c);
+    assert(html.includes('id="ld-home-tasks"') && html.includes('id="ld-home-recent"') && html.includes('id="ld-home-trends"'), 'Renders clean Workbench home sections', c);
+    assert(!html.includes('AvatarRendererPort') && !html.includes('wallet = null'), 'Hides internal developer placeholder cards on Home', c);
+    assert(metricsHtml.includes('暂无数据'), 'Metric with computed.value === null displays 暂无数据', c);
+    assert(metricsHtml.includes('>0</span><span class="ld-metric-unit">次'), 'Metric with computed.value === "0" displays 0 (never confused with null)', c);
+    assert(html.includes('data-home-warnings="1"') && html.includes('data-action="home-clean-unavailable-pins"'), 'Renders unavailable pin banner and one-click cleanup action', c);
     assert(html.includes('data-action="home-task-detail" data-task-id="task-py-10"'), 'Task card includes source navigation button', c);
-    assert(html.includes('data-action="home-achievement-detail" data-achievement-id="ach-coding-10"'), 'Achievement card includes source navigation button', c);
-    assert(html.includes('wallet = null') && !html.includes('¥0'), 'Explicitly marks wallet = null and never fabricates a 0 balance', c);
-    return '标准主页聚合展示真实个人摘要、null（暂无数据）与 0 严格区分的固定数值、今日与固定去重任务、近期有效成就、失效固定清理提醒及一键跳回来源位置。';
+    assert(!html.includes('¥0'), 'Never fabricates a 0 balance when wallet is null', c);
+    return '标准主页展示清爽今日工作台、今日与固定去重任务、最近记录、固定趋势、失效固定清理提醒及一键跳回来源位置，并隐藏开发者占位信息。';
   });
 
   // 16. V0.2 P1-05: Minimal Mode toggle, layout isolation & AI draft preservation
@@ -1458,8 +1458,7 @@ export async function runAllWebVerificationTests(): Promise<TestCaseResult[]> {
     assert(profHtml.includes('id="ld-profile-settings"') && profHtml.includes('id="ld-form-profile"'), 'Renders profile settings form', c);
     assert(profHtml.includes('id="ld-profile-leave-confirm"'), 'Renders unsaved changes leave confirmation banner', c);
     assert(profHtml.includes('data-action="profile-stay"') && profHtml.includes('data-action="profile-discard-and-leave"'), 'Renders stay and discard-and-leave actions', c);
-    assert(profHtml.includes('data-profile-boundary="observation-derived-disabled"'), 'Renders read-only observation/derived boundary card', c);
-    assert(profHtml.includes('观测与派生禁止直接覆盖值') && profHtml.includes('统一记录事实核心'), 'Explains observation and derived fields cannot be directly overwritten', c);
+    assert(!profHtml.includes('data-profile-boundary="observation-derived-disabled"'), 'Hides internal observation/derived engineering lecture card in User Edition', c);
 
     // Simulate 409 VERSION_CONFLICT with server v3 baseline
     state.profileForm.submissionStatus = 'conflict_pending';

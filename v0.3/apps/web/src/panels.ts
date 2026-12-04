@@ -35,7 +35,6 @@ import {
   renderColorSwatchBadge,
   renderMetricTrendSection,
   renderPanelAiContextBar,
-  renderPeriodicTaskStatus,
   renderTaskRewardPill,
   renderTasksCombinationFilterBar,
   renderTaskTemplateSection,
@@ -198,7 +197,6 @@ function renderReturnBanner(state: AppState): string {
 }
 
 export function renderTasksPanel(state: AppState, data: BootstrapData): string {
-  const periodicStatus = renderPeriodicTaskStatus(state);
   const aiEnabled = state.capabilities?.legacy_ai_generation === true;
   const p = state.panels.tasks;
   const tf = state.taskFilter;
@@ -260,7 +258,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
     ? renderEmptyState({
         icon: 'flag',
         title: p.moduleId ? '当前模块下暂无任务' : '暂无任务实例',
-        description: '你可以创建周期任务模板（主线/每日/周常/月常）或单次任务实例，体验「任务 → 记录 → 数值 → 成就 → 系统代币奖励」真实写库闭环。',
+        description: '创建周期习惯模板或单次待办，关联记录后自动更新进度与奖励。',
         primaryActionLabel: '＋ 新建周期/主线模板',
         primaryActionData: 'data-action="open-create-task-template"',
         secondaryActionLabel: aiEnabled ? '✦ AI 生成配置' : '＋ 新建单次任务',
@@ -320,8 +318,8 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
                     ${catMeta ? `<span class="ld-badge ld-badge-info">${escapeHtml(catMeta.shortLabel)}</span>` : ''}
                     ${t.color ? renderColorSwatchBadge(t.color) : ''}
                     <span class="ld-badge">${escapeHtml(modeMeta.label)}</span>
-                    <span class="ld-badge">${t.period ? `周期: ${escapeHtml(t.period.start.slice(0, 10))}${t.period.end ? ` ~ ${escapeHtml(t.period.end.slice(0, 10))}` : ''} (${escapeHtml(t.period.timezone)})` : t.definition.business_date ? `计划日期: ${escapeHtml(t.definition.business_date)}` : '不限日期'}</span>
-                    ${pinState.isPinned ? '<span class="ld-badge ld-badge-success">📌 已固定首页</span>' : ''}
+                    <span class="ld-badge">${t.period ? `周期: ${escapeHtml(t.period.start.slice(0, 10))}${t.period.end ? ` ~ ${escapeHtml(t.period.end.slice(0, 10))}` : ''}` : t.definition.business_date ? `计划日期: ${escapeHtml(t.definition.business_date)}` : '不限日期'}</span>
+                    ${pinState.isPinned ? '<span class="ld-badge ld-badge-success">已固定首页</span>' : ''}
                   </div>
                   <h3 class="ld-card-title">${escapeHtml(t.definition.title)}</h3>
                 </div>
@@ -331,10 +329,10 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
                 </div>
               </div>
               <div class="ld-card-meta" style="justify-content:space-between;flex-wrap:wrap;">
-                <span><strong>验收要求：</strong>${escapeHtml(t.locked_rule ? describePhase2Rule(data, t.locked_rule) : describeTaskAcceptance(data, t))}</span>
+                <span><strong>完成条件：</strong>${escapeHtml(t.locked_rule ? describePhase2Rule(data, t.locked_rule) : describeTaskAcceptance(data, t))}</span>
                 ${
                   t.progress && t.progress.target
-                    ? `<span>当前进度：<strong>${escapeHtml(String(t.progress.value ?? '0'))} / ${escapeHtml(t.progress.target)}</strong>（有效记录 ${t.progress.source_record_ids.length} 条 · ${t.progress.distinct_dates.length} 个自然日）</span>`
+                    ? `<span>进度：<strong>${escapeHtml(String(t.progress.value ?? '0'))} / ${escapeHtml(t.progress.target)}</strong></span>`
                     : ''
                 }
               </div>
@@ -342,9 +340,9 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
               ${partialReason ? `<div class="ld-badge ld-badge-warning" style="align-self:flex-start;padding:5px 10px;">${escapeHtml(partialReason)}</div>` : ''}
               <div class="ld-card-footer">
                 <div class="ld-card-meta">
-                  <span>已关联记录：<strong>${linkedRecords.length}</strong> 条</span>
-                  ${t.completed_at ? `<span>· 完成于 ${escapeHtml(formatDateTime(t.completed_at))} (${t.completion_origin === 'manual' ? '手动确认' : '记录达标'})</span>` : ''}
-                  ${t.status === 'ended' ? `<span>· 本周期已结束未完成（周期结束后 7 天内补录仍可获资格，超期补录仅计事实不发币）</span>` : ''}
+                  ${linkedRecords.length > 0 ? `<span>关联记录 ${linkedRecords.length} 条</span>` : ''}
+                  ${t.completed_at ? `<span>${linkedRecords.length > 0 ? '· ' : ''}完成于 ${escapeHtml(formatDateTime(t.completed_at))} (${t.completion_origin === 'manual' ? '手动确认' : '记录达标'})</span>` : ''}
+                  ${t.status === 'ended' ? `<span>· 本期已结束（7 天内补录仍可结算奖励）</span>` : ''}
                   ${isClosedTask ? `<span>· 已关闭状态（不可再完成）</span>` : ''}
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -363,7 +361,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
                   }
                   ${
                     !isClosedTask
-                      ? `<button type="button" class="ld-btn ld-btn-sm" data-action="${pinState.pinKind === 'template' ? 'task-toggle-typed-pin' : 'home-toggle-pin-task'}" data-pin-kind="${pinState.pinKind}" data-pin-id="${escapeHtml(pinState.pinId)}" data-task-id="${escapeHtml(t.id)}">${pinState.isPinned ? '取消首页固定' : '📌 固定首页'}</button>`
+                      ? `<button type="button" class="ld-btn ld-btn-sm" data-action="${pinState.pinKind === 'template' ? 'task-toggle-typed-pin' : 'home-toggle-pin-task'}" data-pin-kind="${pinState.pinKind}" data-pin-id="${escapeHtml(pinState.pinId)}" data-task-id="${escapeHtml(t.id)}">${pinState.isPinned ? '取消首页固定' : '固定首页'}</button>`
                       : ''
                   }
                   <button type="button" class="ld-btn ld-btn-sm" data-action="open-task-detail" data-task-id="${escapeHtml(t.id)}">查看详情</button></details>
@@ -379,8 +377,8 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
     <header class="ld-panel-header">
       <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">任务面板</h1>
-        <p class="ld-panel-subtitle">支持主线任务、每日委托、周常委托与月常委托，以及周期累计验收、组合筛选与系统代币规则奖励</p>
+        <h1 class="ld-panel-title">任务</h1>
+        <p class="ld-panel-subtitle">管理今日待办、主线目标与周期习惯</p>
       </div>
       <div class="ld-panel-actions">
         ${aiEnabled ? '<button type="button" class="ld-btn" data-action="open-ai-modal" data-ai-source-panel="tasks">✦ AI 生成</button>' : ''}
@@ -389,7 +387,6 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
       </div>
     </header>
     ${renderModuleFilterBar(data.modules, p.moduleId, countsByModule, state.showInactiveModulesInFilter)}
-    ${periodicStatus}
     ${renderTasksCombinationFilterBar(state, data)}
     ${renderTaskTemplateSection(state, data)}
     <div class="ld-subfilter-bar">
@@ -409,7 +406,7 @@ export function renderTasksPanel(state: AppState, data: BootstrapData): string {
           .join('')}
       </div>
     </div>
-    ${filtered.length || !periodicStatus ? cardsHtml : ''}
+    ${cardsHtml}
   </div>`;
 }
 
@@ -475,7 +472,7 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
     bodyHtml = renderEmptyState({
       icon: 'book',
       title: '暂无符合筛选条件的记录',
-      description: '记录面板只保存真实发生的事项或草稿，不预填任何虚构时长或金额。点击下方按钮新增第一条记录。',
+      description: '点击下方按钮新增第一条记录。',
       primaryActionLabel: '＋ 新建记录',
       primaryActionData: 'data-action="open-create-record"'
     });
@@ -495,7 +492,7 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
         const rawVal = r.values[f.key];
         const formatted =
           rawVal === null || rawVal === undefined || rawVal === ''
-            ? '<span style="color:var(--ld-text-muted);">未知 (null)</span>'
+            ? '<span style="color:var(--ld-text-muted);">未填写</span>'
             : typeof rawVal === 'boolean'
               ? rawVal
                 ? '是'
@@ -513,10 +510,10 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
             ${renderModuleBadge(mod, true)}
             <span class="ld-badge">${escapeHtml(tpl?.name ?? '记录模板')}</span>
             <span class="ld-badge ${r.status === 'confirmed' ? 'ld-badge-success' : 'ld-badge-warning'}">
-              ${r.status === 'confirmed' ? '服务器已确认' : '服务器草稿（不计入统计）'}
+              ${r.status === 'confirmed' ? '已确认' : '草稿'}
             </span>
           </div>
-          <span class="ld-card-meta">${escapeHtml(formatDateTime(r.occurred_at))} (${escapeHtml(r.timezone)}) · v${r.version}</span>
+          <span class="ld-card-meta">${escapeHtml(formatDateTime(r.occurred_at))}${r.version > 1 ? ` · 第 ${r.version} 版` : ''}</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;padding:4px 0;">
           ${fieldEntries.join('')}
@@ -526,7 +523,7 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
             ${
               linkedTasks.length > 0
                 ? `<span>关联任务 (${linkedTasks.length})：${linkedTasks.map(t => `<button type="button" class="ld-btn ld-btn-sm" data-action="record-jump-task" data-task-id="${escapeHtml(t.id)}">${escapeHtml(t.definition.title)}</button>`).join(' ')}</span>`
-                : '<span>未关联任务（仅计入所属模块与模板统计）</span>'
+                : ''
             }
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -549,8 +546,8 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
     <header class="ld-panel-header">
       <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">记录面板</h1>
-        <p class="ld-panel-subtitle">真实发生事项与草稿的统一入口，按唯一记录 ID 驱动任务验收、精确统计与成就评估</p>
+        <h1 class="ld-panel-title">记录</h1>
+        <p class="ld-panel-subtitle">按时间查看与管理已记录的日常事项</p>
       </div>
       <div class="ld-panel-actions">
         <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-record">＋ 新建记录</button>
@@ -582,8 +579,8 @@ export function renderRecordsPanel(state: AppState, data: BootstrapData): string
         </select>
         <select class="ld-select" style="width:auto;" data-action="filter-record-status" aria-label="按确认状态筛选">
           <option value="all" ${(!p.recordStatus || p.recordStatus === 'all') ? 'selected' : ''}>全部状态</option>
-          <option value="confirmed" ${p.recordStatus === 'confirmed' ? 'selected' : ''}>已确认 (confirmed)</option>
-          <option value="draft" ${p.recordStatus === 'draft' ? 'selected' : ''}>草稿 (draft)</option>
+          <option value="confirmed" ${p.recordStatus === 'confirmed' ? 'selected' : ''}>已确认</option>
+          <option value="draft" ${p.recordStatus === 'draft' ? 'selected' : ''}>草稿</option>
         </select>
       </div>
     </div>
@@ -610,7 +607,7 @@ export function renderMetricsPanel(state: AppState, data: BootstrapData): string
     ? renderEmptyState({
         icon: 'dumbbell',
         title: '暂无数值定义',
-        description: '支持对指定记录模板进行 count（计数）、sum（求和）、avg（均值）、latest（最新值）精确聚合，无数据时如实显示「暂无数据」而非 0。',
+        description: '基于真实记录统计计数、求和、均值与最新值，无数据时如实显示「暂无数据」。',
         primaryActionLabel: '＋ 新建数值定义',
         primaryActionData: 'data-action="open-create-metric"',
         secondaryActionLabel: aiEnabled ? '✦ AI 生成配置' : undefined,
@@ -653,7 +650,7 @@ export function renderMetricsPanel(state: AppState, data: BootstrapData): string
                 </div>
               </div>
               <div class="ld-card-meta">
-                <span>来源模板：<strong>${escapeHtml(tpl?.name ?? '未知模板')}</strong>${field ? ` · 字段「${escapeHtml(field.label)}」` : ' · 唯一记录计数'}</span>
+                <span>来源模板：<strong>${escapeHtml(tpl?.name ?? '未知模板')}</strong>${field ? ` · 字段「${escapeHtml(field.label)}」` : ' · 记录次数统计'}</span>
               </div>
               ${renderMetricTrendSection(m.id, state, data)}
               <div class="ld-card-footer">
@@ -661,7 +658,7 @@ export function renderMetricsPanel(state: AppState, data: BootstrapData): string
                   查看来源记录 (${m.computed.source_record_ids.length})
                 </button>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="ld-btn ld-btn-sm" data-action="home-toggle-pin-metric" data-metric-id="${escapeHtml(m.id)}">${(state.homePreferences?.pinned_metric_ids ?? []).includes(m.id) ? '取消首页固定' : '📌 固定首页'}</button>
+                  <button type="button" class="ld-btn ld-btn-sm" data-action="home-toggle-pin-metric" data-metric-id="${escapeHtml(m.id)}">${(state.homePreferences?.pinned_metric_ids ?? []).includes(m.id) ? '取消首页固定' : '固定首页'}</button>
                   <button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="metric-add-record" data-metric-id="${escapeHtml(m.id)}">＋ 记一条</button>
                   <button type="button" class="ld-btn ld-btn-sm" data-action="open-metric-detail" data-metric-id="${escapeHtml(m.id)}">详情</button>
                 </div>
@@ -676,8 +673,8 @@ export function renderMetricsPanel(state: AppState, data: BootstrapData): string
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
     <header class="ld-panel-header">
       <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">数值面板</h1>
-        <p class="ld-panel-subtitle">基于已确认唯一记录与十进制精确运算，展示日 / 周 / 月 / 累计统计窗口及四范围等权日均趋势图</p>
+        <h1 class="ld-panel-title">数值</h1>
+        <p class="ld-panel-subtitle">查看各模块的统计指标与变化趋势</p>
       </div>
       <div class="ld-panel-actions">
         ${aiEnabled ? '<button type="button" class="ld-btn" data-action="open-ai-modal" data-ai-source-panel="metrics">✦ AI 生成</button>' : ''}
@@ -689,10 +686,10 @@ export function renderMetricsPanel(state: AppState, data: BootstrapData): string
       <div class="ld-tab-group" role="tablist" aria-label="时间窗口筛选">
         ${[
           { key: 'all', label: '全部窗口' },
-          { key: 'day', label: '今日 (day)' },
-          { key: 'week', label: '本周 (week)' },
-          { key: 'month', label: '本月 (month)' },
-          { key: 'all_time', label: '累计 (all_time)' }
+          { key: 'day', label: '今日' },
+          { key: 'week', label: '本周' },
+          { key: 'month', label: '本月' },
+          { key: 'all_time', label: '累计' }
         ]
           .map(
             t =>
@@ -730,7 +727,7 @@ export function renderAchievementsPanel(state: AppState, data: BootstrapData): s
     ? renderEmptyState({
         icon: 'trophy',
         title: '暂无成就定义',
-        description: '成就不由 AI 直接标记完成，而是绑定某个数值定义或系列多门槛，在真实记录达标时由规则引擎自动授予。',
+        description: '绑定统计指标或多级里程碑，在记录达标后自动解锁。',
         primaryActionLabel: '＋ 新建成就定义',
         primaryActionData: 'data-action="open-create-achievement"',
         secondaryActionLabel: aiEnabled ? '✦ AI 生成配置' : '＋ 新建多门槛成就系列',
@@ -763,31 +760,31 @@ export function renderAchievementsPanel(state: AppState, data: BootstrapData): s
               <div class="ld-card-top">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   ${renderModuleBadge(mod, true)}
-                  <span class="ld-badge">${a.definition.history_policy === 'include_existing' ? '可追溯历史记录' : '仅统计创建后记录'}</span>
+                  <span class="ld-badge">${a.definition.history_policy === 'include_existing' ? '包含历史记录' : '仅新记录'}</span>
                 </div>
                 ${stateBadge}
               </div>
               <div>
                 <h3 class="ld-card-title">${escapeHtml(a.definition.name)}</h3>
                 <p class="ld-card-meta" style="margin:6px 0 10px;">
-                  条件：当数值 <strong>「${escapeHtml(metric?.definition.name ?? '关联数值')}」</strong>
+                  条件：<strong>「${escapeHtml(metric?.definition.name ?? '关联数值')}」</strong>
                   ${a.definition.operator === 'gte' ? '≥' : '≤'} <strong>${escapeHtml(a.definition.threshold)} ${escapeHtml(metric?.definition.unit ?? '')}</strong>
                 </p>
                 <div class="ld-progress-track">
                   <div class="ld-progress-fill" style="width:${pct}%;"></div>
                 </div>
                 <div class="ld-card-meta" style="margin-top:6px;justify-content:space-between;">
-                  <span>当前数值：<strong>${currentVal !== null ? `${escapeHtml(currentVal)} ${escapeHtml(metric?.definition.unit ?? '')}` : '暂无数据'}</strong></span>
-                  <span>目标门槛：${escapeHtml(a.definition.threshold)} ${escapeHtml(metric?.definition.unit ?? '')}</span>
+                  <span>当前：<strong>${currentVal !== null ? `${escapeHtml(currentVal)} ${escapeHtml(metric?.definition.unit ?? '')}` : '暂无数据'}</strong></span>
+                  <span>目标：${escapeHtml(a.definition.threshold)} ${escapeHtml(metric?.definition.unit ?? '')}</span>
                 </div>
               </div>
               ${
                 award
                   ? `<div class="ld-card-meta" style="background:var(--ld-bg-elevated);padding:8px 10px;border-radius:var(--ld-radius-sm);">
-                      <div>根据历史/当前记录解锁，首次评估于：<strong>${escapeHtml(formatDateTime(award.unlocked_at))}</strong>（规则 v${award.rule_version}）</div>
+                      <div>解锁时间：<strong>${escapeHtml(formatDateTime(award.unlocked_at))}</strong></div>
                       ${
                         award.state === 'needs_review'
-                          ? `<div style="color:var(--ld-warning);">原解锁值：${escapeHtml(award.original_evidence.value ?? 'null')} → 最新复核值：${escapeHtml(award.evidence.value ?? '暂无数据')}</div>`
+                          ? `<div style="color:var(--ld-warning);">原解锁值：${escapeHtml(award.original_evidence.value ?? '未记录')} → 最新复核值：${escapeHtml(award.evidence.value ?? '暂无数据')}</div>`
                           : ''
                       }
                     </div>`
@@ -818,8 +815,8 @@ export function renderAchievementsPanel(state: AppState, data: BootstrapData): s
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
     <header class="ld-panel-header">
       <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">成就面板</h1>
-        <p class="ld-panel-subtitle">支持多门槛成就系列与单门槛成就定义；严格区分有效授予总数 (${summary.effective_awards_count})、已达成系列数 (${summary.achieved_series_count}) 与待复核数 (${summary.needs_review_count})</p>
+        <h1 class="ld-panel-title">成就</h1>
+        <p class="ld-panel-subtitle">记录长期积累与阶段里程碑</p>
       </div>
       <div class="ld-panel-actions">
         ${aiEnabled ? '<button type="button" class="ld-btn" data-action="open-ai-modal" data-ai-source-panel="achievements">✦ AI 生成</button>' : ''}
@@ -868,8 +865,8 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
     sectionHtml = `<div class="ld-card-list">
       <div class="ld-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
         <div>
-          <h3 class="ld-card-title">模块管理（默认模块与自定义模块）</h3>
-          <p class="ld-panel-subtitle">四个默认模块与自定义模块使用相同能力接口。改名或归档保留稳定 UUID 与历史记录关联。</p>
+          <h3 class="ld-card-title">模块管理</h3>
+          <p class="ld-panel-subtitle">管理内置模块与自定义模块的名称、图标和启用状态。</p>
         </div>
         <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-module">＋ 新建自定义模块</button>
       </div>
@@ -893,10 +890,10 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
               </div>
               <p class="ld-card-meta">${escapeHtml(m.description || '暂无模块说明')}</p>
               <div class="ld-card-meta">
-                <span>模板 ${tplCount}</span> · <span>任务 ${taskCount}</span> · <span>数值 ${metricCount}</span> · <span>成就 ${achCount}</span> · <span>记录 ${recCount}</span> · <span>v${m.version}</span>
+                <span>模板 ${tplCount}</span> · <span>任务 ${taskCount}</span> · <span>数值 ${metricCount}</span> · <span>成就 ${achCount}</span> · <span>记录 ${recCount}</span>
               </div>
               <div class="ld-card-footer">
-                <span class="ld-card-meta" style="font-family:monospace;font-size:11px;">ID: ${escapeHtml(m.id.slice(0, 8))}…</span>
+                <span></span>
                 <button type="button" class="ld-btn ld-btn-sm" data-action="open-edit-module" data-module-id="${escapeHtml(m.id)}">改名 / 状态管理</button>
               </div>
             </article>`;
@@ -908,23 +905,22 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
     sectionHtml = `<div class="ld-card-list">
       <div class="ld-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;">
         <div>
-          <h3 class="ld-card-title">记录模板与内容依赖检查</h3>
-          <p class="ld-panel-subtitle">首期阻止破坏性删除模板或修改已被引用的字段类型，确保任务按钮与成就条件不会指向失效对象。</p>
+          <h3 class="ld-card-title">记录模板</h3>
+          <p class="ld-panel-subtitle">查看各模块的记录模板字段及关联的任务与指标。</p>
         </div>
         <button type="button" class="ld-btn ld-btn-primary" data-action="open-create-template">＋ 新建记录模板</button>
       </div>
       <div class="ld-card">
-        <h3 class="ld-card-title">记录模板依赖关系表</h3>
         <div style="overflow-x:auto;">
           <table class="ld-table">
             <thead>
               <tr>
                 <th>模板名称</th>
                 <th>所属模块</th>
-                <th>字段定义 (key / 类型 / 单位)</th>
-                <th>引用该模板的任务</th>
-                <th>引用该模板的数值</th>
-                <th>已存记录数</th>
+                <th>包含字段</th>
+                <th>关联任务</th>
+                <th>关联指标</th>
+                <th>记录数</th>
               </tr>
             </thead>
             <tbody>
@@ -935,13 +931,13 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
                   const refMetrics = data.metrics.filter(m => m.record_type_id === rt.id);
                   const recCount = data.records.filter(r => r.record_type_id === rt.id).length;
                   return `<tr>
-                    <td><strong>${escapeHtml(rt.name)}</strong> <span class="ld-badge">v${rt.schema_version}</span></td>
+                    <td><strong>${escapeHtml(rt.name)}</strong></td>
                     <td>${renderModuleBadge(mod, true)}</td>
                     <td>
                       ${rt.fields
                         .map(
                           f =>
-                            `<span class="ld-badge" style="margin:2px;">${escapeHtml(f.label)} (<code>${escapeHtml(f.key)}</code>: ${escapeHtml(f.type)}${f.unit ? `/${escapeHtml(f.unit)}` : ''}${f.required ? ' *' : ''})</span>`
+                            `<span class="ld-badge" style="margin:2px;">${escapeHtml(f.label)}${f.unit ? ` (${escapeHtml(f.unit)})` : ''}${f.required ? ' *' : ''}</span>`
                         )
                         .join(' ')}
                     </td>
@@ -955,16 +951,16 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
           </table>
         </div>
       </div>
-      <div class="ld-card">
-        <h3 class="ld-card-title">数值与成就引用链</h3>
-        <div style="overflow-x:auto;">
+      <details class="ld-card">
+        <summary>指标与成就关联一览</summary>
+        <div style="overflow-x:auto;padding-top:8px;">
           <table class="ld-table">
             <thead>
               <tr>
                 <th>数值名称</th>
                 <th>所属模块</th>
-                <th>聚合与窗口</th>
-                <th>引用该数值的成就</th>
+                <th>统计方式</th>
+                <th>关联成就</th>
               </tr>
             </thead>
             <tbody>
@@ -975,10 +971,12 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
                       .map(m => {
                         const mod = findModule(data, m.module_id);
                         const refAch = data.achievement_definitions.filter(a => a.metric_id === m.id);
+                        const aggLabel = METRIC_AGGREGATION_META[m.definition.aggregation]?.label ?? m.definition.aggregation;
+                        const winLabel = METRIC_WINDOW_META[m.definition.window]?.shortLabel ?? m.definition.window;
                         return `<tr>
                           <td><strong>${escapeHtml(m.definition.name)}</strong></td>
                           <td>${renderModuleBadge(mod, true)}</td>
-                          <td><code>${escapeHtml(m.definition.aggregation)}</code> / <code>${escapeHtml(m.definition.window)}</code> (${escapeHtml(m.definition.unit)})</td>
+                          <td>${escapeHtml(winLabel)} · ${escapeHtml(aggLabel)} (${escapeHtml(m.definition.unit)})</td>
                           <td>${refAch.length > 0 ? refAch.map(a => escapeHtml(a.definition.name)).join('、') : '<span style="color:var(--ld-text-muted);">无</span>'}</td>
                         </tr>`;
                       })
@@ -987,7 +985,7 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
             </tbody>
           </table>
         </div>
-      </div>
+      </details>
     </div>`;
   } else if (subTab === 'ai') {
     sectionHtml = (renderAi?.() ?? '') + (aiEnabled ? renderSettingsAiSection(state, data) : '');
@@ -999,26 +997,26 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
         <div class="ld-form-grid" style="margin-top:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <strong>主页极简模式 (minimal_mode)</strong>
-              <div class="ld-card-meta">开启后首页主内容区只保留居中的 AI 对话容器，隐藏形象、摘要、数值、趋势、任务和成就卡片；关闭后自动恢复原固定顺序与输入草稿（偏好保存在服务器）</div>
+              <strong>主页极简模式</strong>
+              <div class="ld-card-meta">开启后首页只保留居中的快速记录输入框，关闭后恢复完整工作台</div>
             </div>
             <button type="button" class="ld-btn ${isMinimal ? 'ld-btn-primary' : ''}" id="ld-settings-minimal-toggle-btn" data-action="toggle-minimal-mode" data-minimal-mode="${String(isMinimal)}">
-              ${isMinimal ? '已开启极简模式（点击恢复标准首页）' : '已关闭（点击开启极简模式）'}
+              ${isMinimal ? '已开启极简模式（点击恢复）' : '开启极简模式'}
             </button>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
               <strong>界面主题配色</strong>
-              <div class="ld-card-meta">默认采用深色游戏面板风格，可随时切换浅色高对比主题（偏好自动保存在本机）</div>
+              <div class="ld-card-meta">切换日间浅色工作台或夜间复盘深色模式</div>
             </div>
             <button type="button" class="ld-btn" data-action="toggle-theme">
-              当前：${state.theme === 'dark' ? '🌙 深色主题 (点击切为浅色)' : '☀️ 浅色主题 (点击切为深色)'}
+              ${state.theme === 'dark' ? '深色模式（点击切为浅色）' : '浅色模式（点击切为深色）'}
             </button>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <strong>减少动态效果 (Reduced Motion)</strong>
-              <div class="ld-card-meta">关闭过渡动画与进度条动效</div>
+              <strong>减少动态效果</strong>
+              <div class="ld-card-meta">关闭界面过渡动画与进度条动效</div>
             </div>
             <button type="button" class="ld-btn" data-action="toggle-reduced-motion">
               ${state.reducedMotion ? '已开启减少动效' : '标准动效'}
@@ -1026,8 +1024,8 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <strong>成就解锁轻量提示</strong>
-              <div class="ld-card-meta">保存记录触发新成就解锁时在右下角展示非阻断提示</div>
+              <strong>成就解锁提示</strong>
+              <div class="ld-card-meta">达成新成就时在右下角显示轻量提示</div>
             </div>
             <button type="button" class="ld-btn" data-action="toggle-unlock-toast">
               ${state.unlockToastEnabled ? '已启用提示' : '已静默'}
@@ -1035,11 +1033,11 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <strong>面板筛选栏显示已停用/已归档模块</strong>
-              <div class="ld-card-meta">默认隐藏停用或归档模块入口，开启后可在各面板筛选查看历史归档模块数据</div>
+              <strong>显示已停用/已归档模块</strong>
+              <div class="ld-card-meta">开启后可在各页面筛选栏查看历史归档模块</div>
             </div>
             <button type="button" class="ld-btn" data-action="toggle-inactive-modules">
-              ${state.showInactiveModulesInFilter ? '显示全部状态模块' : '仅显示启用模块'}
+              ${state.showInactiveModulesInFilter ? '显示全部模块' : '仅显示启用模块'}
             </button>
           </div>
         </div>
@@ -1065,31 +1063,22 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
           : exportUi.status === 'exporting'
             ? '正在导出'
             : '尚未导出';
-    const exportStatusMessage =
-      exportUi.message ??
-      '尚未导出。导出文件是服务端返回的完整 JSON 快照（含 format / schema_version / checksum），可直接作为 CLI 恢复的输入；浏览器不会保存任何登录口令。';
+    const exportStatusMessage = exportUi.message ?? '可随时下载完整 JSON 备份文件保存在本机。';
 
     sectionHtml = `<div class="ld-card-list">
-      ${renderWalletSummaryCard(state, false)}
       <div class="ld-card">
         <div class="ld-card-top">
           <div>
-            <h3 class="ld-card-title">数据导出（人工备份）</h3>
+            <h3 class="ld-card-title">数据导出备份</h3>
             <p class="ld-panel-subtitle">
-              从服务器只读读取当前账户的完整数据快照（模块、模板、任务、记录、记录修订、数值、成就、变更日志与迁移版本），
-              并下载为带服务端 checksum 的 JSON 文件。这是「导出」，不是「恢复」：本页面不提供恢复入口，恢复需在本地用 CLI 对空数据库执行。
+              下载当前账户的完整数据备份文件（包含模块、模板、任务、记录、数值与成就；网页仅提供导出下载，不含在线覆盖恢复）。
             </p>
           </div>
           <button type="button" class="ld-btn ld-btn-primary" data-action="export-data" ${exportBusy || !exportSupported ? 'disabled' : ''}>
-            ${exportBusy ? '正在导出…' : '⭳ 导出数据'}
+            ${exportBusy ? '正在准备备份…' : '导出数据'}
           </button>
         </div>
-        ${
-          exportSupported
-            ? ''
-            : `<div class="ld-card-meta" style="color:var(--ld-text-muted);">当前服务端 capabilities 未声明 user_export，导出入口已禁用。</div>`
-        }
-        <div class="ld-card-meta" style="margin-top:8px;" data-export-status="${escapeHtml(exportUi.status)}">
+        <div class="ld-card-meta" style="margin-top:4px;" data-export-status="${escapeHtml(exportUi.status)}">
           <span class="ld-badge ${exportStatusTone}">${escapeHtml(exportStatusLabel)}</span>
           <span>${escapeHtml(exportStatusMessage)}</span>
         </div>
@@ -1098,48 +1087,17 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
             ? `<div class="ld-card-meta">已下载文件：<code data-export-file="${escapeHtml(exportUi.fileName)}">${escapeHtml(exportUi.fileName)}</code></div>`
             : ''
         }
-        <div class="ld-card-footer">
-          <div class="ld-card-meta">
-            <span>导出范围：当前登录账户的全部白名单数据表</span> ·
-            <span>恢复：CLI only（页面不提供）</span>
-          </div>
-          <span class="ld-badge">GET /api/v1/export</span>
-        </div>
       </div>
       <div class="ld-card">
         <div class="ld-card-top">
           <div>
-            <h3 class="ld-card-title">本地账户</h3>
-            <p class="ld-panel-subtitle">仅在本机使用；退出后需重新登录。</p>
+            <h3 class="ld-card-title">本地会话</h3>
+            <p class="ld-panel-subtitle">当前登录为<strong>${escapeHtml(state.user?.name ?? '本地用户')}</strong>（默认时区 ${escapeHtml(state.user?.timezone ?? 'Asia/Shanghai')}）。</p>
           </div>
-          <button type="button" class="ld-btn ld-btn-danger" data-action="logout">退出当前会话</button>
-        </div>
-        <div class="ld-form-row" style="margin-top:8px;">
-          <div class="ld-field">
-            <span class="ld-label">当前登录账户</span>
-            <div><strong>${escapeHtml(state.user?.name ?? '本地用户')}</strong> (<code>${escapeHtml(state.user?.id ?? '')}</code>)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="ld-btn" data-action="refresh-bootstrap">刷新数据</button>
+            <button type="button" class="ld-btn ld-btn-danger" data-action="logout">退出登录</button>
           </div>
-          <div class="ld-field">
-            <span class="ld-label">默认时区 (IANA)</span>
-            <div><code>${escapeHtml(state.user?.timezone ?? 'Asia/Shanghai')}</code></div>
-          </div>
-          <div class="ld-field">
-            <span class="ld-label">服务端变更日志游标 (cursor)</span>
-            <div><code>seq = ${escapeHtml(data.cursor)}</code></div>
-          </div>
-          <div class="ld-field">
-            <span class="ld-label">契约版本 / 阶段</span>
-            <div><code>${escapeHtml(state.capabilities?.contract_version ?? '0.2.0')}</code> / <code>${escapeHtml(state.capabilities?.stage ?? 'v0.2-phase2')}</code></div>
-          </div>
-        </div>
-        <div class="ld-card-footer">
-          <div class="ld-card-meta">
-            <span>local_session: <strong>${String(state.capabilities?.local_session ?? true)}</strong></span> ·
-            <span>sync: <strong>${String(state.capabilities?.sync ?? false)}</strong></span> ·
-            <span>cloud_ai: <strong>${String(state.capabilities?.cloud_ai ?? false)}</strong></span> ·
-            <span>recurring_tasks: <strong>${String(state.capabilities?.recurring_tasks ?? false)}</strong></span>
-          </div>
-          <button type="button" class="ld-btn ld-btn-sm" data-action="refresh-bootstrap">刷新服务器数据</button>
         </div>
       </div>
     </div>`;
@@ -1150,18 +1108,18 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
     ${state.error ? renderErrorBanner({ ...state.error, retryAction: 'refresh-bootstrap' }) : ''}
     <header class="ld-panel-header">
       <div class="ld-panel-title-group">
-        <h1 class="ld-panel-title">设置面板</h1>
-        <p class="ld-panel-subtitle">管理个人资料与观测绑定、代币钱包、模块、记录模板、内容依赖、显示偏好与本地账户会话</p>
+        <h1 class="ld-panel-title">设置</h1>
+        <p class="ld-panel-subtitle">管理个人资料、显示偏好、AI 授权与数据备份</p>
       </div>
     </header>
     ${
       pendingConfigOps.length > 0
         ? `<div class="ld-draft-status-bar" data-pending-config-ops="${pendingConfigOps.length}">
             <div>
-              <span class="ld-badge ld-badge-warning">存在待确认的配置提交 (${pendingConfigOps.length})</span>
-              <span style="margin-left:6px;color:var(--ld-text-secondary);">上次配置创建或资料更新未收到服务器回执，点击继续确认将沿用原 operation_id 与实体 ID。</span>
+              <span class="ld-badge ld-badge-warning">存在待确认的提交 (${pendingConfigOps.length})</span>
+              <span style="margin-left:6px;color:var(--ld-text-secondary);">上次保存未收到服务器确认，点击右侧按钮可继续完成。</span>
             </div>
-            <button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="resume-pending-config" data-config-kind="${escapeHtml(pendingConfigOps[0].kind)}">继续确认待定配置</button>
+            <button type="button" class="ld-btn ld-btn-sm ld-btn-primary" data-action="resume-pending-config" data-config-kind="${escapeHtml(pendingConfigOps[0].kind)}">继续确认</button>
           </div>`
         : ''
     }
@@ -1178,7 +1136,7 @@ export function renderSettingsPanel(state: AppState, data: BootstrapData, render
       </div>
     </div>
     <details class="ld-card" ${['wallet','modules','dependencies'].includes(subTab)?'open':''}><summary>模块、模板与钱包</summary>
-      ${[['modules','模块管理'],['dependencies','内容与依赖'],['wallet','代币钱包与流水']].map(([key,label])=>`<button class="ld-btn" data-action="panel-subtab" data-subtab="${key}">${label}</button>`).join(' ')}
+      ${[['modules','模块管理'],['dependencies','记录模板'],['wallet','代币钱包与流水']].map(([key,label])=>`<button class="ld-btn" data-action="panel-subtab" data-subtab="${key}">${label}</button>`).join(' ')}
     </details>
     ${sectionHtml}
   </div>`;

@@ -289,7 +289,7 @@ export function createInitialState(): AppState {
     modalError: null,
     loginError: null,
     route: '/',
-    theme: 'dark',
+    theme: 'light',
     reducedMotion: false,
     unlockToastEnabled: true,
     showInactiveModulesInFilter: false,
