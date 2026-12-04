@@ -4,7 +4,7 @@
 
 ## 工作边界
 
-- 应用目录：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/gemini/v0.2`。检查干净后从 **e6ff267** 创建 `v02/phase2-gemini`，不能接着原 eda3dcd 直接开发：后续集成修复只在 Codex 汇总分支。
+- 应用目录：`<repo-root>/v0.2/.runtime/worktrees/gemini/v0.2`。检查干净后从 **e6ff267** 创建 `v02/phase2-gemini`，不能接着原 eda3dcd 直接开发：后续集成修复只在 Codex 汇总分支。
 - 独占 `apps/web/**`、`packages/ui/**`、`log/v0.2/阶段二_Gemini.md`、`v0.2/docs/v02-phase2/web/**`；前端 api.ts/types.ts 也归你。
 - 不改 API、contracts/db/domain、迁移、共享 Compose/脚本、根依赖或 Codex 日志。后端问题写清复现交给 Codex。
 - 通过主版本 wrapper 的 gemini 项目工作，18182；不在18080写测试事实，不重复下载依赖，缓存留自身 .runtime。

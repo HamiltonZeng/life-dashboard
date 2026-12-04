@@ -4,7 +4,7 @@
 
 ## 开工目录与所有权
 
-目录：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/deepseek/v0.2`；分支 `v02/phase1-deepseek`；运行入口 18183。
+目录：`<repo-root>/v0.2/.runtime/worktrees/deepseek/v0.2`；分支 `v02/phase1-deepseek`；运行入口 18183。
 
 仅新增 `tests/v02-phase1/**`、`docs/v02-phase1/**` 及自己的阶段日志。不能改业务实现、旧测试、契约、根 package/lock、Compose 或共享验证脚本。需要工具接入由 Codex 合入，不通过直接改实现让测试通过。
 

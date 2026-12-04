@@ -5,7 +5,7 @@
 ## 输入与目标
 
 - 基准提交：`7552747`，接入 Codex C1 冻结契约后开发依赖部分。
-- 总计划：[第三阶段 MVP 收口计划](/Users/zhk/life_dashboard/design/第三阶段_v0.1最小MVP收口计划.md)。
+- 总计划：[第三阶段 MVP 收口计划](../第三阶段_v0.1最小MVP收口计划.md)。
 - 必读：阶段二 Gemini/DeepSeek 日志；`storage.ts/forms.ts/main.ts/api.ts` 的提交路径。
 - 目标：完成 M1–M6 的最小可靠记录闭环，发布 UI 仅保留已实现功能。无需新增主页。
 

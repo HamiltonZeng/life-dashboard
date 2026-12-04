@@ -5,7 +5,7 @@
 ## 输入与目标
 
 - 起始基准：`7552747`；最终验收以 Codex 已集成的提交为准。
-- 总计划：[第三阶段 MVP 收口计划](/Users/zhk/life_dashboard/design/第三阶段_v0.1最小MVP收口计划.md)。
+- 总计划：[第三阶段 MVP 收口计划](../第三阶段_v0.1最小MVP收口计划.md)。
 - 必读：阶段二集成日志、ADR 0002、Codex C1 契约、Gemini 第三阶段交付。
 - 目标：独立证明本地手动 MVP 可以使用和恢复，输出可重复的发布验收与准确文档。本卡“DeepSeek”指开发 agent，不要求应用调用真实 DeepSeek API。
 

@@ -4,7 +4,7 @@
 
 ## 工作边界
 
-- 应用目录：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/codex/v0.2`；共同基线 e6ff267，创建 `v02/phase2-codex`，保留旧分支。
+- 应用目录：`<repo-root>/v0.2/.runtime/worktrees/codex/v0.2`；共同基线 e6ff267，创建 `v02/phase2-codex`，保留旧分支。
 - 只改 API、contracts/db/domain/ai、后端及全链路测试、共享基础设施、公共第二阶段文档和自身日志。
 - 不改 `apps/web/**`、`packages/ui/**`、Gemini 日志。集成时合并其提交；UI 缺陷由 Gemini 修复。
 - wrapper 从主版本调用，专用项目 codex，测试只用 postgres-test。复用已有依赖；不能裸 Compose、清主库或下载包。

@@ -31,7 +31,7 @@ public-api.schema.json各$defs分别为ConversationCreateInput、ChatMessageInpu
 docker compose run --rm --no-deps --pull never \
   -e COREPACK_ENABLE_NETWORK=0 \
   -e DESIGN_VALIDATION_OUTPUT=/design/contracts/validation-result.json \
-  -v /Users/zhk/life_dashboard/design/v0.3:/design \
+  -v <repo-root>/design/v0.3:/design \
   tools node /design/contracts/validate.mjs
 ```
 

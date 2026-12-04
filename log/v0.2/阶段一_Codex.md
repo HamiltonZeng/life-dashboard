@@ -8,7 +8,7 @@
 
 - 共同起点：`7fda7f4`。
 - 开发分支：`v02/phase1-codex`。
-- 专用仓库：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/codex`。
+- 专用仓库：`<repo-root>/v0.2/.runtime/worktrees/codex`。
 - 业务代码提交：`4ecd665`（feat: implement v0.2 phase-one profile and home backend）。
 - 运行项目：`life-dashboard-v0-2-codex`，入口 `http://localhost:18181`。
 
@@ -43,7 +43,7 @@
 
 新增集成测试 `v0.2/tests/integration/v02-home-profile.test.ts` 覆盖：空首页不造数据；并发同键重放/异载荷；旧版本及冲突基线；session 业务名；非法类型与派生值整包回滚；跨用户模块/资料/pin；自定义模块七种字段类型、显式移除；真实事实统计与 null；今日任务及 pin 顺序去重；资料不改变事实/任务/授予；有效成就来源和待复核排除；归档失效提示；新表/修订/版本/回执完整恢复。全量旧测试另继续覆盖零值、证据修改与鉴权边界。
 
-复跑示例（工作目录主版本 `/Users/zhk/life_dashboard/v0.2`）：
+复跑示例（工作目录主版本 `<repo-root>/v0.2`）：
 
 ```sh
 sh scripts/agents/compose.sh codex --profile test up -d --wait --pull never postgres-test

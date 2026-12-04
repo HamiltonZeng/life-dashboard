@@ -7,7 +7,7 @@
 - [第二阶段代码复核](../../../log/2026-10-20_v0.2第二阶段代码复核.md)：4项可复现问题，不能只看旧全部PASS矩阵。
 - [第三阶段完整规划](../第三阶段测试清理合并与发布规划.md)：范围、环境、清理白名单、远端交付条件。
 - 第二阶段冻结契约和应用v0.2 PRD。
-- 起点d9ab408，Codex仓库 `/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/codex`；先检查clean，创建建议分支 `codex/v0.2-release`，保留旧分支。
+- 起点d9ab408，Codex仓库 `<repo-root>/v0.2/.runtime/worktrees/codex`；先检查clean，创建建议分支 `codex/v0.2-release`，保留旧分支。
 - main仍7fda7f4；a60c9f0已合入，无需重复合并。主工作区README与未跟踪文档先保存/比较；本轮新文档从主绝对路径读取再选择性纳入。
 
 ## 必须按顺序完成

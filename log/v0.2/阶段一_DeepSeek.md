@@ -4,7 +4,7 @@
 
 ## 基线与工作范围
 
-阅读第一阶段规划、接口契约、DeepSeek/Gemini 任务卡和 Codex 交付日志。DeepSeek 干净工作树从 `7fda7f4` 快进至后端交付基线 `f3203a7`（实现提交 `4ecd665`），确保测试 profile/home API 的实际实现。验收分支 `v02/phase1-deepseek`，仓库 `/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/deepseek`。
+阅读第一阶段规划、接口契约、DeepSeek/Gemini 任务卡和 Codex 交付日志。DeepSeek 干净工作树从 `7fda7f4` 快进至后端交付基线 `f3203a7`（实现提交 `4ecd665`），确保测试 profile/home API 的实际实现。验收分支 `v02/phase1-deepseek`，仓库 `<repo-root>/v0.2/.runtime/worktrees/deepseek`。
 
 本轮只新增 `v0.2/tests/v02-phase1/**`、`v0.2/docs/v02-phase1/**` 和本日志，没有修改业务实现、旧测试、公共契约、根依赖/lockfile 或共享 Compose。新增测试目录内的浏览器 overlay 用作验收夹具，经主 `scripts/agents/compose.sh deepseek` 追加；没有裸调用 Compose 或旧发布脚本。
 
@@ -22,7 +22,7 @@
 完整命令：
 
 ```sh
-sh /Users/zhk/life_dashboard/v0.2/.runtime/worktrees/deepseek/v0.2/tests/v02-phase1/run.sh
+sh <repo-root>/v0.2/.runtime/worktrees/deepseek/v0.2/tests/v02-phase1/run.sh
 ```
 
 | 检查 | 实际结果 |

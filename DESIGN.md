@@ -2,7 +2,7 @@
 
 人生面板是打开就能记一笔、回头查得清依据的个人工作台。首页优先服务一句话记录和规划。任务、数值、成就与记录面板承载日常执行和回顾，设置收纳连接、偏好、日程与数据管理。
 
-以仓库的 v0.3 前端为实现基线。本规范中的新增交互规则适用于后续修改，供 v0.4 视觉迭代沿用。业务行为与状态以[需求与交互设计](design/v0.3/需求与交互设计.md)和[接口与数据契约](design/v0.3/AI接口与数据契约.md)为准。
+以仓库的 v0.3 前端为实现基线（当前源码目录已整理至 [`v0.5/`](v0.5/)）。本规范中的新增交互规则适用于后续修改，供 v0.4 视觉迭代沿用。业务行为与状态以[需求与交互设计](design/v0.3/需求与交互设计.md)和[接口与数据契约](design/v0.3/AI接口与数据契约.md)为准。
 
 ## 页面与信息层级
 
@@ -22,9 +22,9 @@
 
 ## 色彩、表面与排版
 
-- 共用样式沿用 [`styles.ts`](v0.3/packages/ui/src/styles.ts) 的 `--ld-*` 变量与 `.ld-*` 组件样式。背景、卡片和浮层分别使用 `--ld-bg-base`、`--ld-bg-card` 和 `--ld-bg-elevated`。正文使用 `--ld-text-primary`，辅助信息使用 `--ld-text-secondary`，圆角复用 `--ld-radius-sm`、`--ld-radius-md` 和 `--ld-radius-lg`。
-- 全局主操作用 `--ld-accent`。模块标识用 [`tokens.ts`](v0.3/packages/ui/src/tokens.ts) 的 `MODULE_COLORS`，保留模块名或图标。成功、警告和错误使用共享状态色并搭配文字。浅色与深色主题都要检查正文、按钮和焦点的对比度。
-- 优先复用 [`components.ts`](v0.3/packages/ui/src/components.ts) 的模块标识、筛选、空状态与错误横幅。普通卡片用留白与分隔组织内容，弹窗和浮层才使用明显的层次与阴影。
+- 共用样式沿用 [`styles.ts`](v0.5/packages/ui/src/styles.ts) 的 `--ld-*` 变量与 `.ld-*` 组件样式。背景、卡片和浮层分别使用 `--ld-bg-base`、`--ld-bg-card` 和 `--ld-bg-elevated`。正文使用 `--ld-text-primary`，辅助信息使用 `--ld-text-secondary`，圆角复用 `--ld-radius-sm`、`--ld-radius-md` 和 `--ld-radius-lg`。
+- 全局主操作用 `--ld-accent`。模块标识用 [`tokens.ts`](v0.5/packages/ui/src/tokens.ts) 的 `MODULE_COLORS`，保留模块名或图标。成功、警告和错误使用共享状态色并搭配文字。浅色与深色主题都要检查正文、按钮和焦点的对比度。
+- 优先复用 [`components.ts`](v0.5/packages/ui/src/components.ts) 的模块标识、筛选、空状态与错误横幅。普通卡片用留白与分隔组织内容，弹窗和浮层才使用明显的层次与阴影。
 - 沿用当前系统字体与中文回退，正文延续 `14px / 1.5` 基线。标题用字号、字重和间距建立层级。同列数值用等宽数字并右对齐，单位贴近数字，任务名和长标签允许换行。放大文字后仍应读到状态和操作。
 
 ## 记录、AI 与数据可信度
@@ -35,7 +35,7 @@
 - 趋势图和报告区分「无记录」「0」「计划值」与「估算」。只有日期精度的记录按日期呈现。趋势筛选应显示排除范围和有效样本，报告保留原统计区间及来源。图表用文本摘要或可聚焦的数据点提供数值、单位和日期。
 - 句式优先采用用户可直接理解的动词，例如「继续补充」「查看记录」「确认修订」。后台状态码、算法名和调试细节放入可展开的详情。
 
-实现入口见 [`planning-ui.ts`](v0.3/apps/web/src/planning-ui.ts)、[`report-ui.ts`](v0.3/apps/web/src/report-ui.ts)、[`modals.ts`](v0.3/apps/web/src/modals.ts) 与 [`phase2-views.ts`](v0.3/apps/web/src/phase2-views.ts)。
+实现入口见 [`planning-ui.ts`](v0.5/apps/web/src/planning-ui.ts)、[`report-ui.ts`](v0.5/apps/web/src/report-ui.ts)、[`modals.ts`](v0.5/apps/web/src/modals.ts) 与 [`phase2-views.ts`](v0.5/apps/web/src/phase2-views.ts)。
 
 ## 手机、键盘与辅助功能
 
@@ -61,5 +61,5 @@
 - **原型比较。** 首页输入区、趋势图详情等改版若涉及布局或路径选择，用同一份合成数据比较两到三种结构，放进真实使用场景，按能否快速完成记录或读懂数据来选。确认后再应用到正式界面。
 - **极端数据。** 检查空、单条、大列表、长中文任务名、无断点字符串、emoji、缺少单位或日期、负数、零和大数值。标题可读，按钮可点，固定导航和状态提示不遮挡内容。
 - **核心流程。** 检查记录成功、未收到回执后重试、冲突、AI 不可用后改手动、一次追问和确认前预览。桌面用键盘走一遍，移动端用 `360px` 视口和实际手机软键盘各走一遍，切换深浅色及减少动效。
-- **已有验证。** 以 [`verify:web`](v0.3/package.json) 检查前端逻辑，以[浏览器核验脚本](v0.3/apps/web/scripts/verify-browser.mjs)补查浏览器行为。实际手机上的键盘、安全区和触摸回归单独记录。
+- **已有验证。** 以 [`package.json`](v0.5/package.json) 中的 `typecheck` 与 `build:web` 检查类型及前端打包。实际手机上的键盘、安全区和触摸回归单独记录。
 - **维护。** 动效出现问题时优先排查高频操作、无法中断的过渡和减少动效。重复出现的设计纠正，在确认适用范围与原因后记到对应章节。

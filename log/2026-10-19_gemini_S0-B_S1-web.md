@@ -66,7 +66,7 @@
 
 执行命令：
 ```bash
-/usr/bin/python3 /Users/zhk/life_dashboard/v0.1/apps/web/scripts/verify-web.mjs
+/usr/bin/python3 <repo-root>/v0.1/apps/web/scripts/verify-web.mjs
 ```
 
 执行输出摘要（详细 JSON 报告已落盘至 `v0.1/.runtime/test-artifacts/stage2-web/s0b-s1-verification-report.json`）：

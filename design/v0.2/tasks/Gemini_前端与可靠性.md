@@ -4,7 +4,7 @@
 
 ## 开工目录与所有权
 
-目录：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/gemini/v0.2`；分支 `v02/phase1-gemini`；运行入口 18182。
+目录：`<repo-root>/v0.2/.runtime/worktrees/gemini/v0.2`；分支 `v02/phase1-gemini`；运行入口 18182。
 
 仅可改 `apps/web/**`、`packages/ui/**` 和自己的阶段日志。Web 的 types/api/storage/main/panels 都归本任务；不得改后端 Schema、数据库、根 package/lock、Compose 和 DeepSeek 测试。
 
