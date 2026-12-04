@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><title>人生面板</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist,+PingFang+SC,+sans-serif:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-fixed-variant":"#6b3a24","elevated-slate-surface":"#1E2E37","cool-mist-secondary":"#A3B3BA","error-container":"#ffdad6","on-secondary-fixed-variant":"#374953","surface-container-lowest":"#ffffff","inverse-on-surface":"#eff1f0","surface-tint":"#286863","deep-verdigris-teal":"#23645F","deep-verdigris-wash":"#1F3B3A","secondary-fixed":"#d1e6f1","on-surface-variant":"#3f4947","on-secondary-container":"#546771","slate-hairline":"#2B3E48","surface":"#f8faf8","secondary-fixed-dim":"#b5cad5","outline":"#6f7977","verdigris-wash":"#E4F0EE","on-error-container":"#93000a","tertiary-fixed-dim":"#fdb699","deep-harbor-ink":"#182B35","on-primary-fixed-variant":"#03504b","on-background":"#191c1c","muted-slate-ink":"#52656F","on-tertiary":"#ffffff","tertiary":"#663621","on-primary":"#ffffff","surface-bright":"#f8faf8","terracotta-alert-light":"#B43E34","on-primary-fixed":"#00201e","terracotta-alert-dark":"#F0796E","on-secondary":"#ffffff","tertiary-fixed":"#ffdbcd","surface-container-high":"#e7e9e7","warm-linen-canvas":"#F7F7F2","outline-variant":"#bfc8c6","abyssal-slate-canvas":"#17242B","soft-mineral-white":"#F2F4F2","primary-container":"#23645f","surface-container-low":"#f2f4f3","inverse-primary":"#93d2cb","on-tertiary-container":"#ffc6af","on-primary-container":"#9fded7","mist-hairline":"#DCE1DF","secondary-container":"#d1e6f1","tertiary-container":"#824d36","surface-container-highest":"#e1e3e1","pending-ochre-light":"#8F5E00","on-secondary-fixed":"#0a1e26","primary-fixed-dim":"#93d2cb","background":"#f8faf8","inverse-surface":"#2e3130","on-surface":"#191c1c","crisp-paper-surface":"#FCFBF8","pure-alabaster":"#FFFFFF","error":"#ba1a1a","surface-variant":"#e1e3e1","surface-dim":"#d8dad9","pending-ochre-dark":"#E0A82E","secondary":"#4e616b","primary":"#004c47","primary-fixed":"#afeee7","on-tertiary-fixed":"#351001","surface-container":"#eceeed","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-sm":"8px","space-xs":"4px","space-xl":"32px","margin-mobile":"16px","space-lg":"24px","space-md":"16px","gutter":"24px","margin":"32px"},"fontFamily":{"body-copy":["\"Geist, PingFang SC, sans-serif\""],"meta-copy":["\"JetBrains Mono, Geist Mono, monospace\""],"desktop-page-title":["\"Geist, PingFang SC, sans-serif\""],"mobile-page-title":["\"Geist, PingFang SC, sans-serif\""],"section-heading":["\"Geist, PingFang SC, sans-serif\""]},"fontSize":{"body-copy":["16px",{"lineHeight":"24px","fontWeight":"400"}],"meta-copy":["14px",{"lineHeight":"20px","fontWeight":"400"}],"desktop-page-title":["30px",{"lineHeight":"38px","letterSpacing":"-0.015em","fontWeight":"600"}],"mobile-page-title":["26px",{"lineHeight":"34px","fontWeight":"600"}],"section-heading":["20px",{"lineHeight":"28px","fontWeight":"600"}]}}}};</script></head><body class="bg-warm-linen-canvas font-body-copy text-body-copy text-deep-harbor-ink antialiased"><aside class="fixed left-0 top-0 h-full w-[236px] bg-crisp-paper-surface border-r border-mist-hairline z-50 flex flex-col justify-between py-space-lg px-space-md"><div class="flex flex-col gap-space-lg"><div class="px-space-sm pt-space-xs"><span class="font-section-heading text-section-heading text-deep-harbor-ink tracking-tight">人生面板</span></div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-verdigris-wash text-deep-verdigris-teal font-semibold rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-space-sm transition-colors rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink" data-path="今天" href="#"><span class="material-symbols-outlined text-[20px]">today</span><span>今天</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="任务" href="#"><span class="material-symbols-outlined text-[20px]">check_box</span><span>任务</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="记录" href="#"><span class="material-symbols-outlined text-[20px]">edit_note</span><span>记录</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg transition-colors bg-verdigris-wash text-deep-verdigris-teal font-semibold" data-path="数值" href="#"><span class="material-symbols-outlined text-[20px]">monitoring</span><span>数值</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="成就" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span>成就</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="报告" href="#"><span class="material-symbols-outlined text-[20px]">summarize</span><span>报告</span></a></nav></div><nav class="pt-space-md border-t border-mist-hairline" data-active-classes="bg-verdigris-wash text-deep-verdigris-teal font-semibold rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-muted-slate-ink hover:bg-surface-container-low hover:text-deep-harbor-ink transition-colors" data-path="设置" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>设置</span></a></nav></aside><div class="pl-[236px]"><header class="fixed top-0 left-[236px] right-0 h-16 bg-warm-linen-canvas/80 backdrop-blur-xl border-b border-mist-hairline z-40 flex items-center justify-end px-margin gap-space-md"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></header><main class="relative pt-16 px-margin bg-warm-linen-canvas min-h-screen"><div class="flex flex-col w-full">
+<div class="flex flex-wrap items-center justify-between gap-space-md pb-space-lg">
+<h1 class="font-desktop-page-title text-desktop-page-title text-deep-harbor-ink">数值</h1>
+<div class="flex flex-wrap items-center gap-space-md">
+<div aria-label="时间范围" class="inline-flex items-center bg-surface-container-low p-space-xs rounded-xl" role="tablist">
+<button class="range-btn px-space-md py-space-sm rounded-lg font-meta-copy text-meta-copy bg-pure-alabaster text-deep-harbor-ink shadow-sm transition-colors" data-range="7d" type="button">近 7 天</button>
+<button class="range-btn px-space-md py-space-sm rounded-lg font-meta-copy text-meta-copy text-muted-slate-ink hover:text-deep-harbor-ink transition-colors" data-range="30d" type="button">近 30 天</button>
+<button class="range-btn px-space-md py-space-sm rounded-lg font-meta-copy text-meta-copy text-muted-slate-ink hover:text-deep-harbor-ink transition-colors" data-range="quarter" type="button">本季度</button>
+</div>
+<button class="inline-flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container text-deep-harbor-ink font-meta-copy text-meta-copy transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-deep-verdigris-teal">tune</span>
+<span>管理首页固定趋势（已固定 1 / 2）</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter items-start">
+<div class="lg:col-span-2 flex flex-col gap-space-lg min-w-0">
+<section class="bg-crisp-paper-surface rounded-xl p-space-lg flex flex-col gap-space-lg border border-mist-hairline">
+<div class="flex flex-wrap items-start justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink">日语学习时长</h2>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-meta-copy text-desktop-page-title text-deep-harbor-ink tabular-nums">95 分钟</span>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink">分钟 · 近 7 天累计</span>
+</div>
+</div>
+<button class="inline-flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-verdigris-wash text-deep-verdigris-teal font-meta-copy text-meta-copy transition-colors" id="pin-toggle-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">push_pin</span>
+<span>已固定在首页</span>
+</button>
+</div>
+<div class="w-full overflow-x-auto">
+<svg aria-label="日语学习时长近 7 天诚实趋势折线图" class="w-full h-auto min-w-[520px] select-none" role="img" viewbox="0 0 640 220">
+<line class="text-mist-hairline" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1" x1="48" x2="608" y1="32" y2="32"></line>
+<line class="text-mist-hairline" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1" x1="48" x2="608" y1="101" y2="101"></line>
+<line class="text-outline-variant" stroke="currentColor" stroke-width="1.5" x1="48" x2="608" y1="170" y2="170"></line>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="end" x="38" y="36">40</text>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="end" x="38" y="105">20</text>
+<text class="fill-deep-harbor-ink font-meta-copy text-[11px]" text-anchor="end" x="38" y="174">0</text>
+<polyline class="text-deep-verdigris-teal" fill="none" points="80,101 168,49" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<polyline class="text-deep-verdigris-teal" fill="none" points="344,170 432,32 520,170" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<g class="chart-point cursor-pointer" data-day="11/26">
+<circle cx="80" cy="101" fill="transparent" r="14"></circle>
+<circle class="fill-deep-verdigris-teal" cx="80" cy="101" r="5"></circle>
+</g>
+<g class="chart-point cursor-pointer" data-day="11/27">
+<circle cx="168" cy="49" fill="transparent" r="14"></circle>
+<circle class="fill-deep-verdigris-teal" cx="168" cy="49" r="5"></circle>
+</g>
+<g class="chart-point cursor-pointer" data-day="11/28">
+<circle cx="256" cy="170" fill="transparent" r="14"></circle>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="256" y="154">缺测</text>
+</g>
+<g class="chart-point cursor-pointer" data-day="11/29">
+<circle cx="344" cy="170" fill="transparent" r="16"></circle>
+<circle class="fill-deep-verdigris-teal" cx="344" cy="170" r="5.5"></circle>
+</g>
+<g class="chart-point cursor-pointer" data-day="11/30">
+<circle cx="432" cy="32" fill="transparent" r="16"></circle>
+<circle class="text-pending-ochre-light" cx="432" cy="32" fill="none" r="9" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1.5"></circle>
+<circle class="fill-deep-verdigris-teal" cx="432" cy="32" r="5"></circle>
+<text class="fill-pending-ochre-light font-meta-copy text-[11px]" text-anchor="middle" x="432" y="16">40 含估算</text>
+</g>
+<g class="chart-point cursor-pointer" data-day="12/01" id="active-chart-dot">
+<circle cx="520" cy="170" fill="transparent" r="18"></circle>
+<circle class="fill-verdigris-wash" cx="520" cy="170" r="11"></circle>
+<circle class="fill-deep-verdigris-teal" cx="520" cy="170" r="6"></circle>
+</g>
+<g class="chart-point cursor-pointer" data-day="12/02">
+<circle cx="608" cy="170" fill="transparent" r="14"></circle>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="608" y="154">缺测</text>
+</g>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="80" y="198">11/26 周四</text>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="168" y="198">11/27 周五</text>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="256" y="198">11/28 周六</text>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="344" y="198">11/29 周日</text>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="432" y="198">11/30 周一</text>
+<text class="fill-deep-harbor-ink font-meta-copy text-[11px] font-semibold" text-anchor="middle" x="520" y="198">12/01 周二</text>
+<text class="fill-muted-slate-ink font-meta-copy text-[11px]" text-anchor="middle" x="608" y="198">12/02 周三</text>
+</svg>
+</div>
+<p class="font-meta-copy text-meta-copy text-muted-slate-ink bg-surface-container-low rounded-lg px-space-md py-space-sm">
+          空缺日期断开折线；明确记录为 0 时落在零基线上；含估算来源的日期带文字说明
+        </p>
+</section>
+<section class="bg-crisp-paper-surface rounded-xl p-space-lg flex flex-col gap-space-md border border-mist-hairline">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink">
+          按日期核对明细（支持方向键或点击选择同一数据点）
+        </h2>
+<div aria-label="按日期核对明细" class="flex flex-col gap-space-xs" id="daily-list" role="listbox" tabindex="0">
+<div aria-selected="false" class="daily-row flex flex-wrap items-center justify-between gap-space-md px-space-md py-space-md rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer" data-day="12/02" role="option">
+<span class="font-body-copy text-body-copy text-muted-slate-ink">12/02 周三 · 暂无记录</span>
+<a class="font-meta-copy text-meta-copy text-deep-verdigris-teal hover:underline" href="#">补记这一天</a>
+</div>
+<div aria-selected="true" class="daily-row flex flex-wrap items-center justify-between gap-space-md px-space-md py-space-md rounded-lg bg-verdigris-wash transition-colors cursor-pointer" data-day="12/01" role="option">
+<span class="font-body-copy text-body-copy text-deep-harbor-ink font-semibold">12/01 周二（当前选中） · 0 分钟 · 1 条真实记录</span>
+<button class="px-space-md py-space-xs rounded-lg bg-pure-alabaster text-deep-verdigris-teal font-meta-copy text-meta-copy shadow-sm" type="button">查看 1 条来源</button>
+</div>
+<div aria-selected="false" class="daily-row flex flex-wrap items-center justify-between gap-space-md px-space-md py-space-md rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer" data-day="11/30" role="option">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-body-copy text-body-copy text-deep-harbor-ink">11/30 周一 · 40 分钟 · 2 条记录（含 1 条估算）</span>
+<span class="px-space-sm py-space-xs rounded-lg bg-surface-container-low text-pending-ochre-light font-meta-copy text-meta-copy">估算</span>
+</div>
+<button class="px-space-md py-space-xs rounded-lg bg-surface-container-low text-deep-harbor-ink font-meta-copy text-meta-copy hover:bg-surface-container" type="button">查看 2 条来源</button>
+</div>
+<div aria-selected="false" class="daily-row flex flex-wrap items-center justify-between gap-space-md px-space-md py-space-md rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer" data-day="11/29" role="option">
+<span class="font-body-copy text-body-copy text-deep-harbor-ink">11/29 周日 · 0 分钟 · 1 条真实记录</span>
+<button class="px-space-md py-space-xs rounded-lg bg-surface-container-low text-deep-harbor-ink font-meta-copy text-meta-copy hover:bg-surface-container" type="button">查看 1 条来源</button>
+</div>
+<div aria-selected="false" class="daily-row flex flex-wrap items-center justify-between gap-space-md px-space-md py-space-md rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer" data-day="11/28" role="option">
+<span class="font-body-copy text-body-copy text-muted-slate-ink">11/28 周六 · 暂无记录</span>
+<a class="font-meta-copy text-meta-copy text-deep-verdigris-teal hover:underline" href="#">补记这一天</a>
+</div>
+</div>
+</section>
+</div>
+<div class="lg:col-span-1 flex flex-col gap-space-lg min-w-0">
+<section class="bg-crisp-paper-surface rounded-xl p-space-lg flex flex-col gap-space-md border border-mist-hairline" id="provenance-panel">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink" id="provenance-title">
+          12 月 1 日 周二 · 来源明细
+        </h2>
+<p class="font-body-copy text-body-copy text-deep-harbor-ink" id="provenance-summary">
+          当日数值：0 分钟（明确记录为 0，非缺测）
+        </p>
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-md" id="provenance-source-card">
+<p class="font-meta-copy text-meta-copy text-deep-harbor-ink" id="provenance-source-text">
+            20:10 · 日语听力 · 0 分钟 · 已保存第 1 版
+          </p>
+<div>
+<button class="px-space-md py-space-sm rounded-lg bg-deep-verdigris-teal text-on-primary font-meta-copy text-meta-copy hover:opacity-95 transition-opacity" type="button">
+              打开记录详情
+            </button>
+</div>
+</div>
+<p class="font-meta-copy text-meta-copy text-muted-slate-ink">
+          提示：若来源字段为估算（如 11/30 NHK 泛听 25 分钟），记录详情会标注「估算」及折算依据。
+        </p>
+</section>
+<section class="bg-crisp-paper-surface rounded-xl p-space-lg flex flex-col gap-space-md border border-mist-hairline">
+<h2 class="font-section-heading text-section-heading text-deep-harbor-ink">其他指标</h2>
+<div class="flex flex-col gap-space-sm">
+<a class="flex items-center justify-between gap-space-sm px-space-md py-space-md rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors" href="#">
+<span class="font-body-copy text-body-copy text-deep-harbor-ink">晨间体重 · 最新 66.4 kg · 近 7 天记录 5 次</span>
+<span class="material-symbols-outlined text-[18px] text-muted-slate-ink">chevron_right</span>
+</a>
+<a class="flex items-center justify-between gap-space-sm px-space-md py-space-md rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors" href="#">
+<span class="font-body-copy text-body-copy text-deep-harbor-ink">每周运动时长 · 本周 45 分钟 · 目标 120 分钟</span>
+<span class="material-symbols-outlined text-[18px] text-muted-slate-ink">chevron_right</span>
+</a>
+</div>
+</section>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    const provenanceData = {
+      '12/02': {
+        title: '12 月 2 日 周三 · 来源明细',
+        summary: '当日数值：暂无记录（未补记）',
+        source: '暂无来源记录，可点击左侧「补记这一天」补充。'
+      },
+      '12/01': {
+        title: '12 月 1 日 周二 · 来源明细',
+        summary: '当日数值：0 分钟（明确记录为 0，非缺测）',
+        source: '20:10 · 日语听力 · 0 分钟 · 已保存第 1 版'
+      },
+      '11/30': {
+        title: '11 月 30 日 周一 · 来源明细',
+        summary: '当日数值：40 分钟（含 1 条估算来源）',
+        source: '21:15 · NHK 泛听 · 25 分钟（估算） · 已保存第 1 版'
+      },
+      '11/29': {
+        title: '11 月 29 日 周日 · 来源明细',
+        summary: '当日数值：0 分钟（明确记录为 0，非缺测）',
+        source: '19:40 · 日语阅读 · 0 分钟 · 已保存第 1 版'
+      },
+      '11/28': {
+        title: '11 月 28 日 周六 · 来源明细',
+        summary: '当日数值：暂无记录（未补记）',
+        source: '暂无来源记录，可点击左侧「补记这一天」补充。'
+      }
+    };
+
+    const rows = Array.from(document.querySelectorAll('.daily-row'));
+    const titleEl = document.getElementById('provenance-title');
+    const summaryEl = document.getElementById('provenance-summary');
+    const sourceEl = document.getElementById('provenance-source-text');
+
+    function selectDay(day) {
+      rows.forEach((row) => {
+        const isTarget = row.dataset.day === day;
+        row.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        row.classList.toggle('bg-verdigris-wash', isTarget);
+      });
+      if (provenanceData[day]) {
+        titleEl.textContent = provenanceData[day].title;
+        summaryEl.textContent = provenanceData[day].summary;
+        sourceEl.textContent = provenanceData[day].source;
+      }
+    }
+
+    rows.forEach((row) => {
+      row.addEventListener('click', () => selectDay(row.dataset.day));
+    });
+
+    document.querySelectorAll('.chart-point').forEach((pt) => {
+      pt.addEventListener('click', () => {
+        if (provenanceData[pt.dataset.day]) {
+          selectDay(pt.dataset.day);
+        }
+      });
+    });
+
+    const listEl = document.getElementById('daily-list');
+    listEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const currentIndex = rows.findIndex((r) => r.getAttribute('aria-selected') === 'true');
+      const nextIndex = e.key === 'ArrowDown'
+        ? Math.min(rows.length - 1, currentIndex + 1)
+        : Math.max(0, currentIndex - 1);
+      selectDay(rows[nextIndex].dataset.day);
+    });
+
+    document.querySelectorAll('.range-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.range-btn').forEach((b) => {
+          b.classList.remove('bg-pure-alabaster', 'text-deep-harbor-ink', 'shadow-sm');
+          b.classList.add('text-muted-slate-ink');
+        });
+        btn.classList.add('bg-pure-alabaster', 'text-deep-harbor-ink', 'shadow-sm');
+        btn.classList.remove('text-muted-slate-ink');
+      });
+    });
+  })();
+</script></main></div></body></html>

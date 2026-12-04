@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist,+PingFang+SC,+sans-serif:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-primary-fixed-variant":"#03504b","inverse-surface":"#2e3130","deep-harbor-ink":"#182B35","on-background":"#191c1c","surface-tint":"#286863","surface-dim":"#d8dad9","surface-container-low":"#f2f4f3","primary":"#004c47","on-error-container":"#93000a","primary-container":"#23645f","terracotta-alert-light":"#B43E34","crisp-paper-surface":"#FCFBF8","primary-fixed-dim":"#93d2cb","surface-container-lowest":"#ffffff","secondary-container":"#d1e6f1","on-tertiary-fixed-variant":"#6b3a24","outline":"#6f7977","verdigris-wash":"#E4F0EE","on-tertiary-container":"#ffc6af","terracotta-alert-dark":"#F0796E","on-surface-variant":"#3f4947","on-surface":"#191c1c","on-secondary-fixed":"#0a1e26","secondary-fixed":"#d1e6f1","primary-fixed":"#afeee7","tertiary":"#663621","pure-alabaster":"#FFFFFF","surface-container-high":"#e7e9e7","surface-container-highest":"#e1e3e1","surface-bright":"#f8faf8","on-primary":"#ffffff","surface":"#f8faf8","error-container":"#ffdad6","pending-ochre-light":"#8F5E00","cool-mist-secondary":"#A3B3BA","on-secondary-container":"#546771","mist-hairline":"#DCE1DF","secondary-fixed-dim":"#b5cad5","pending-ochre-dark":"#E0A82E","warm-linen-canvas":"#F7F7F2","on-secondary":"#ffffff","secondary":"#4e616b","inverse-primary":"#93d2cb","surface-variant":"#e1e3e1","tertiary-fixed-dim":"#fdb699","on-secondary-fixed-variant":"#374953","on-primary-fixed":"#00201e","deep-verdigris-wash":"#1F3B3A","on-tertiary-fixed":"#351001","error":"#ba1a1a","background":"#f8faf8","slate-hairline":"#2B3E48","inverse-on-surface":"#eff1f0","elevated-slate-surface":"#1E2E37","tertiary-container":"#824d36","deep-verdigris-teal":"#23645F","surface-container":"#eceeed","on-tertiary":"#ffffff","on-primary-container":"#9fded7","on-error":"#ffffff","soft-mineral-white":"#F2F4F2","muted-slate-ink":"#52656F","outline-variant":"#bfc8c6","abyssal-slate-canvas":"#17242B","tertiary-fixed":"#ffdbcd"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-xl":"32px","space-lg":"24px","space-md":"16px","space-sm":"8px","margin-mobile":"16px","space-xs":"4px","margin":"32px","gutter":"24px"},"fontFamily":{"section-heading":["\"Geist, PingFang SC, sans-serif\""],"body-copy":["\"Geist, PingFang SC, sans-serif\""],"desktop-page-title":["\"Geist, PingFang SC, sans-serif\""],"mobile-page-title":["\"Geist, PingFang SC, sans-serif\""],"meta-copy":["\"JetBrains Mono, Geist Mono, monospace\""]},"fontSize":{"section-heading":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-copy":["16px",{"lineHeight":"24px","fontWeight":"400"}],"desktop-page-title":["30px",{"lineHeight":"38px","letterSpacing":"-0.015em","fontWeight":"600"}],"mobile-page-title":["26px",{"lineHeight":"34px","fontWeight":"600"}],"meta-copy":["14px",{"lineHeight":"20px","fontWeight":"400"}]}}}};</script></head><body class="bg-warm-linen-canvas font-body-copy text-body-copy text-on-surface"><main class="w-full min-h-screen px-margin py-space-xl"><div class="max-w-[720px] mx-auto"><div class="flex flex-col w-full">
+<!-- Minimal Top Bar -->
+<header class="flex items-center justify-between gap-space-md pb-space-xl">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2 h-2 rounded-full bg-deep-verdigris-teal shrink-0"></span>
+<p class="font-meta-copy text-meta-copy text-muted-slate-ink truncate">
+        今天 · 12 月 2 日 周三 · 极简模式
+      </p>
+</div>
+<button class="inline-flex items-center justify-center min-h-[44px] px-space-md bg-crisp-paper-surface border border-mist-hairline text-deep-harbor-ink font-meta-copy text-meta-copy rounded-xl hover:bg-verdigris-wash/50 transition-colors shrink-0" id="exit-minimal-btn" type="button">
+      返回标准首页
+    </button>
+</header>
+<!-- Centered Focus Entry Workspace -->
+<section class="flex flex-col mt-space-lg">
+<div class="flex items-baseline justify-between mb-space-md">
+<h1 class="font-section-heading text-section-heading text-deep-harbor-ink">
+        记一条
+      </h1>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink" id="draft-status">
+        草稿已同步
+      </span>
+</div>
+<div class="flex flex-col bg-pure-alabaster border border-mist-hairline rounded-xl focus-within:border-deep-verdigris-teal transition-colors">
+<textarea aria-label="记一条" class="w-full bg-transparent p-space-lg font-body-copy text-body-copy text-deep-harbor-ink placeholder:text-cool-mist-secondary resize-none focus:outline-none" id="minimal-composer" placeholder="写下今天发生的事、练了什么、或者一个想法..." rows="5">今天练了 20 分钟日语，顺便整理了 5 个生词</textarea>
+</div>
+<!-- Action & Live State Row -->
+<div class="flex flex-wrap items-center justify-between gap-space-md mt-space-md">
+<div class="flex flex-wrap items-center gap-space-md min-w-0">
+<button class="inline-flex items-center justify-center min-h-[44px] px-space-md bg-crisp-paper-surface border border-mist-hairline text-deep-harbor-ink font-meta-copy text-meta-copy rounded-xl hover:bg-verdigris-wash/50 transition-colors shrink-0" id="manual-entry-btn" type="button">
+          手动记一条
+        </button>
+<span class="font-meta-copy text-meta-copy text-muted-slate-ink">
+          草稿仅保存在本机 · 与标准首页实时共用草稿与回执
+        </span>
+</div>
+<button class="inline-flex items-center justify-center min-h-[44px] px-space-lg bg-deep-verdigris-teal text-pure-alabaster font-body-copy text-body-copy rounded-xl hover:bg-primary transition-colors shrink-0" id="send-entry-btn" type="button">
+        发送
+      </button>
+</div>
+</section>
+<!-- Inline Current-Session Feedback & Receipt Strip -->
+<section class="flex flex-col mt-space-xl">
+<div class="flex flex-col bg-crisp-paper-surface border border-mist-hairline rounded-xl px-space-md py-space-sm" id="receipt-strip">
+<div class="flex items-center justify-between gap-space-md min-h-[36px]">
+<div class="flex items-center gap-space-md min-w-0">
+<span class="font-body-copy text-body-copy text-deep-harbor-ink truncate" id="receipt-label">
+            已记录 · 日语听力 20 分钟
+          </span>
+<span class="font-meta-copy text-meta-copy tabular-nums text-muted-slate-ink shrink-0" id="receipt-time">
+            19:20
+          </span>
+</div>
+<button class="inline-flex items-center justify-center min-h-[36px] px-space-sm font-meta-copy text-meta-copy text-deep-verdigris-teal hover:underline shrink-0" id="view-record-btn" type="button">
+          查看记录
+        </button>
+</div>
+<!-- Expandable Provenance Detail -->
+<div class="hidden pt-space-sm mt-space-xs border-t border-mist-hairline font-meta-copy text-meta-copy text-muted-slate-ink" id="record-detail">
+<div class="flex items-center justify-between">
+<span>归档维度：语言学习 · 日语</span>
+<span class="tabular-nums">今日累计 20 分钟</span>
+</div>
+</div>
+</div>
+<p class="mt-space-md font-meta-copy text-meta-copy text-muted-slate-ink">
+      切换极简模式或返回标准首页时，未发送原文、正在处理的请求与当次回执均完整保留。
+    </p>
+</section>
+</div>
+<script>
+  (function () {
+    const composer = document.getElementById('minimal-composer');
+    const draftStatus = document.getElementById('draft-status');
+    const sendBtn = document.getElementById('send-entry-btn');
+    const receiptLabel = document.getElementById('receipt-label');
+    const receiptTime = document.getElementById('receipt-time');
+    const viewRecordBtn = document.getElementById('view-record-btn');
+    const recordDetail = document.getElementById('record-detail');
+
+    composer.addEventListener('input', function () {
+      draftStatus.textContent = composer.value.trim() ? '草稿已保存在本机' : '等待输入';
+    });
+
+    sendBtn.addEventListener('click', function () {
+      const text = composer.value.trim();
+      if (!text) return;
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = '记录中...';
+      draftStatus.textContent = '正在处理';
+
+      setTimeout(function () {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const preview = text.length > 22 ? text.slice(0, 22) + '…' : text;
+
+        receiptLabel.textContent = '已记录 · ' + preview;
+        receiptTime.textContent = hh + ':' + mm;
+        composer.value = '';
+        draftStatus.textContent = '已生成回执';
+        sendBtn.disabled = false;
+        sendBtn.textContent = '发送';
+      }, 320);
+    });
+
+    viewRecordBtn.addEventListener('click', function () {
+      const isHidden = recordDetail.classList.contains('hidden');
+      if (isHidden) {
+        recordDetail.classList.remove('hidden');
+        viewRecordBtn.textContent = '收起记录';
+      } else {
+        recordDetail.classList.add('hidden');
+        viewRecordBtn.textContent = '查看记录';
+      }
+    });
+  })();
+</script></div></main></body></html>
