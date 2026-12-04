@@ -92,9 +92,13 @@ try{
   const periodicUrl = '**/api/v1/task-instances/materialize';
   await page.route(periodicUrl, route => route.fulfill({status:503, contentType:'application/json',
     body:JSON.stringify({error:{code:'UNAVAILABLE',message:'合成验收刷新失败'}})}));
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   const warning = page.locator('#ld-home-tasks [data-periodic-status=error]');
-  await warning.waitFor();
+  // A focus event can share the previous navigation's in-flight check. Exercise focus again after it settles.
+  await page.waitForFunction(() => {
+    if (document.querySelector('#ld-home-tasks [data-periodic-status=error]')) return true;
+    window.dispatchEvent(new Event('focus'));
+    return false;
+  }, undefined, {polling: 250});
   assert.ok(await todayTask.isVisible());
   assert.equal(await receipt.getAttribute('data-record-id'), recordId);
   await page.unroute(periodicUrl);
