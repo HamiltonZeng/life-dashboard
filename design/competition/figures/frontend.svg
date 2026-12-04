@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="605" height="427" viewBox="0 0 605 427" role="img" aria-labelledby="title desc">
+<title id="title">从表单到保存回执的前端流程</title>
+<desc id="desc">视图进入表单，状态与本机存储持有草稿和操作编号，API 客户端校验服务端回执。</desc>
+<rect x="0" y="0" width="605" height="427" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<g id="step-0">
+<circle cx="38" cy="36" r="24" fill="#E9EEFF" stroke="none" stroke-width="1"/>
+<text x="38" y="44" font-family="Microsoft YaHei" font-size="22" font-weight="700" text-anchor="middle" fill="#2449E6">1</text>
+<text x="87" y="39" font-family="Microsoft YaHei" font-size="28" font-weight="700" text-anchor="start" fill="#111A30">视图与导航</text>
+<text x="87" y="74" font-family="Microsoft YaHei" font-size="20" font-weight="400" text-anchor="start" fill="#4B5B73">同一套 DOM 视图适配手机和桌面。</text>
+</g>
+<path d="M38 67 L38 120" stroke="#98AED4" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M33.84398742012665 112.01704569498645L38 120L42.15601257987335 112.01704569498644" stroke="#98AED4" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M88 100L600 100" stroke="#DBE2EF" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g id="step-1">
+<circle cx="38" cy="153" r="24" fill="#E9EEFF" stroke="none" stroke-width="1"/>
+<text x="38" y="161" font-family="Microsoft YaHei" font-size="22" font-weight="700" text-anchor="middle" fill="#2449E6">2</text>
+<text x="87" y="156" font-family="Microsoft YaHei" font-size="28" font-weight="700" text-anchor="start" fill="#111A30">草稿与本机状态</text>
+<text x="87" y="191" font-family="Microsoft YaHei" font-size="20" font-weight="400" text-anchor="start" fill="#4B5B73">保存表单内容和本次操作编号。</text>
+</g>
+<path d="M38 184 L38 237" stroke="#98AED4" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M33.84398742012665 229.01704569498645L38 237L42.15601257987335 229.01704569498645" stroke="#98AED4" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M88 217L600 217" stroke="#DBE2EF" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g id="step-2">
+<circle cx="38" cy="270" r="24" fill="#2449E6" stroke="none" stroke-width="1"/>
+<text x="38" y="278" font-family="Microsoft YaHei" font-size="22" font-weight="700" text-anchor="middle" fill="#FFFFFF">3</text>
+<text x="87" y="273" font-family="Microsoft YaHei" font-size="28" font-weight="700" text-anchor="start" fill="#111A30">API 客户端与回执</text>
+<text x="87" y="308" font-family="Microsoft YaHei" font-size="20" font-weight="400" text-anchor="start" fill="#4B5B73">核对操作编号和版本，再展示保存结果。</text>
+</g>
+<rect x="0" y="366" width="603" height="57" rx="10" fill="#E9EEFF" stroke="none" stroke-width="0"/>
+<text x="18" y="402" font-family="Microsoft YaHei" font-size="20" font-weight="700" text-anchor="start" fill="#2449E6">断网重试时，用同一操作编号查询上次提交。</text>
+</svg>

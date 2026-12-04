@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="356" viewBox="0 0 1140 356" role="img" aria-labelledby="title desc">
+<title id="title">记录、修订与任务的六表关系</title>
+<desc id="desc">记录类型到记录、记录到修订、任务模板到任务均为一对多。记录与任务通过 record_tasks 关联形成多对多。</desc>
+<rect x="0" y="0" width="1140" height="356" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<path d="M268 97 L408 97" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M400.01704569498645 101.15601257987335L408 97L400.01704569498645 92.84398742012665" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="340" y="79" font-family="Microsoft YaHei" font-size="17" font-weight="700" text-anchor="middle" fill="#4B5B73">1 对多</text>
+<path d="M669 97 L832 97" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M824.0170456949865 101.15601257987335L832 97L824.0170456949865 92.84398742012665" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="755" y="79" font-family="Microsoft YaHei" font-size="17" font-weight="700" text-anchor="middle" fill="#4B5B73">1 对多</text>
+<path d="M268 292 L408 292" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M400.01704569498645 296.15601257987333L408 292L400.01704569498645 287.84398742012667" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="340" y="274" font-family="Microsoft YaHei" font-size="17" font-weight="700" text-anchor="middle" fill="#4B5B73">1 对多</text>
+<path d="M669 292 L832 292" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M824.0170456949865 296.15601257987333L832 292L824.0170456949865 287.84398742012667" stroke="#2449E6" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="755" y="274" font-family="Microsoft YaHei" font-size="17" font-weight="700" text-anchor="middle" fill="#4B5B73">1 对多</text>
+<path d="M575 146 L575 185 L1045 185 L1045 242" stroke="#AC3B16" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M1040.8439874201267 234.01704569498645L1045 242L1049.1560125798733 234.01704569498645" stroke="#AC3B16" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="741" y="176" font-family="Microsoft YaHei" font-size="17" font-weight="700" text-anchor="start" fill="#AC3B16">1 对多</text>
+<g id="record-types">
+<rect x="0" y="50" width="268" height="94" rx="10" fill="#F2F5FC" stroke="#CBD6EA" stroke-width="2"/>
+<text x="18" y="89" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">record_types</text>
+<text x="18" y="122" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#4B5B73">记录类型与字段</text>
+</g>
+<g id="records">
+<rect x="411" y="50" width="258" height="94" rx="10" fill="#2449E6" stroke="#2449E6" stroke-width="2"/>
+<text x="429" y="89" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#FFFFFF">records</text>
+<text x="429" y="122" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#E4ECFF">记录的当前值</text>
+</g>
+<g id="revisions">
+<rect x="835" y="50" width="300" height="94" rx="10" fill="#F2F5FC" stroke="#CBD6EA" stroke-width="2"/>
+<text x="853" y="89" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">record_revisions</text>
+<text x="853" y="122" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#4B5B73">每个版本的快照</text>
+</g>
+<g id="task-templates">
+<rect x="0" y="245" width="268" height="94" rx="10" fill="#F2F5FC" stroke="#CBD6EA" stroke-width="2"/>
+<text x="18" y="284" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">task_templates</text>
+<text x="18" y="317" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#4B5B73">周期与验收规则</text>
+</g>
+<g id="tasks">
+<rect x="411" y="245" width="258" height="94" rx="10" fill="#F2F5FC" stroke="#CBD6EA" stroke-width="2"/>
+<text x="429" y="284" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">tasks</text>
+<text x="429" y="317" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#4B5B73">当期任务</text>
+</g>
+<g id="record-tasks">
+<rect x="835" y="245" width="300" height="94" rx="10" fill="#F2F5FC" stroke="#CBD6EA" stroke-width="2"/>
+<text x="853" y="284" font-family="Microsoft YaHei" font-size="25" font-weight="700" text-anchor="start" fill="#111A30">record_tasks</text>
+<text x="853" y="317" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#4B5B73">记录与任务的关联</text>
+</g>
+</svg>

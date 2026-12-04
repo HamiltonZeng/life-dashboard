@@ -10,6 +10,7 @@
 - [Stitch 视觉改版与双版本交付](log/v0.5/Stitch视觉改版与双版本交付_2026-12-04.md)
 - [开发与运维交接](design/v0.5/开发与运维交接.md)
 - [离线验收与基线对照](log/v0.5/验收结果.json)
+- [参赛演讲 PPT](design/competition/人生面板-参赛演讲.pptx)（[演讲与答辩交接](design/competition/参赛演讲交接.md)）
 
 ## 规划与历史进展
 

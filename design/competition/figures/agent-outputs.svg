@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1122" height="351" viewBox="0 0 1122 351" role="img" aria-labelledby="title desc">
+<title id="title">三种助手的典型交付物</title>
+<desc id="desc">Notion Agent 可以整理页面和数据库，Todoist Task Assist 可拆分子任务，人生面板从实际记录生成可回查的任务进度与趋势。</desc>
+<rect x="0" y="0" width="1122" height="351" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<g id="product-0">
+<rect x="0" y="8" width="347" height="333" rx="14" fill="#F2F5FC" stroke="none" stroke-width="0"/>
+<text x="24" y="51" font-family="Microsoft YaHei" font-size="26" font-weight="700" text-anchor="start" fill="#111A30">Notion Agent</text>
+<rect x="27" y="76" width="176" height="131" rx="5" fill="#FFFFFF" stroke="#A7B7D2" stroke-width="2"/>
+<rect x="46" y="96" width="40" height="7" rx="0" fill="#2449E6" stroke="none" stroke-width="1"/>
+<path d="M46 125L167 125" stroke="#ADC0E5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M46 144L146 144" stroke="#ADC0E5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M46 163L160 163" stroke="#ADC0E5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="136" y="152" width="133" height="64" rx="5" fill="#FFFFFF" stroke="#A7B7D2" stroke-width="2"/>
+<path d="M136 174L269 174" stroke="#A7B7D2" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M185 153L185 215" stroke="#A7B7D2" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M136 195L269 195" stroke="#A7B7D2" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="24" y="268" font-family="Microsoft YaHei" font-size="24" font-weight="700" text-anchor="start" fill="#111A30">整理学习材料</text>
+<text x="24" y="308" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#4B5B73">可继续编辑的页面和数据库</text>
+</g>
+<g id="product-1">
+<rect x="387" y="8" width="347" height="333" rx="14" fill="#F2F5FC" stroke="none" stroke-width="0"/>
+<text x="411" y="51" font-family="Microsoft YaHei" font-size="26" font-weight="700" text-anchor="start" fill="#111A30">Todoist Task Assist</text>
+<rect x="421" y="99" width="22" height="22" rx="4" fill="#2449E6" stroke="#2449E6" stroke-width="2"/>
+<path d="M460 111L595 111" stroke="#9CAFCF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M425.96 110l3.5999999999999996 3.5999999999999996l7.199999999999999 -8.64" stroke="#FFFFFF" stroke-width="2.16" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="421" y="141" width="22" height="22" rx="4" fill="#FFFFFF" stroke="#A7B7D2" stroke-width="2"/>
+<path d="M460 153L631 153" stroke="#9CAFCF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="421" y="183" width="22" height="22" rx="4" fill="#FFFFFF" stroke="#A7B7D2" stroke-width="2"/>
+<path d="M460 195L563 195" stroke="#9CAFCF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="411" y="268" font-family="Microsoft YaHei" font-size="24" font-weight="700" text-anchor="start" fill="#111A30">拆解备考目标</text>
+<text x="411" y="308" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#4B5B73">可以放进清单的子任务</text>
+</g>
+<g id="product-2">
+<rect x="774" y="8" width="347" height="333" rx="14" fill="#243EDD" stroke="none" stroke-width="0"/>
+<text x="798" y="51" font-family="Microsoft YaHei" font-size="26" font-weight="700" text-anchor="start" fill="#FFFFFF">人生面板</text>
+<text x="799" y="155" font-family="Microsoft YaHei" font-size="57" font-weight="700" text-anchor="start" fill="#FFFFFF">20/20</text>
+<text x="989" y="154" font-family="Microsoft YaHei" font-size="22" font-weight="400" text-anchor="start" fill="#D7E0FF">分钟</text>
+<path d="M802 192L1077 192" stroke="#90A7FF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="802" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="815.8" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="829.6" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="843.4" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="857.2" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="871" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="884.8" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="898.6" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="912.4" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="926.2" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="940" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="953.8" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="967.6" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="981.4" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="995.2" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="1009" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="1022.8" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="1036.6" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="1050.4" y="179" width="7" height="23" rx="2" fill="#E8EEFF" stroke="none" stroke-width="0"/>
+<rect x="1064.2" y="179" width="7" height="23" rx="2" fill="#FF8951" stroke="none" stroke-width="0"/>
+<text x="798" y="268" font-family="Microsoft YaHei" font-size="24" font-weight="700" text-anchor="start" fill="#FFFFFF">累计实际练习</text>
+<text x="798" y="308" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#D7E0FF">任务进度、趋势和来源记录</text>
+</g>
+</svg>

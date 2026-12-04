@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="401" viewBox="0 0 1140 401" role="img" aria-labelledby="title desc">
+<title id="title">Harness 的候选校验与三种结果</title>
+<desc id="desc">用户缺目标时追问，候选错误且允许修复时在单作业最多两次模型调用的预算内重试，通过预检后按确认策略应用。</desc>
+<rect x="0" y="0" width="1140" height="401" rx="0" fill="#121D39" stroke="none" stroke-width="1"/>
+<path d="M180 199 L220 199" stroke="#92AFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M212.01704569498645 203.15601257987333L220 199L212.01704569498645 194.84398742012667" stroke="#92AFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M416 199 L460 199" stroke="#92AFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M452.01704569498645 203.15601257987333L460 199L452.01704569498645 194.84398742012667" stroke="#92AFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M707 199H763V65H810" stroke="#B5C8EA" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M763 65 L810 65" stroke="#B5C8EA" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M802.0170456949865 69.15601257987335L810 65L802.0170456949865 60.84398742012665" stroke="#B5C8EA" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M707 199 L810 199" stroke="#FF8951" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M802.0170456949865 203.15601257987333L810 199L802.0170456949865 194.84398742012667" stroke="#FF8951" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M763 199V334H811" stroke="#8DA9FF" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M763 334 L810 334" stroke="#8DA9FF" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M802.0170456949865 338.15601257987333L810 334L802.0170456949865 329.84398742012667" stroke="#8DA9FF" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g id="context">
+<rect x="0" y="153" width="180" height="91" rx="10" fill="#121D39" stroke="#415477" stroke-width="2"/>
+<text x="90" y="192" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">授权上下文</text>
+<text x="90" y="222" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CFE0FF">限定模块和用途</text>
+</g>
+<g id="candidate">
+<rect x="223" y="153" width="193" height="91" rx="10" fill="#121D39" stroke="#415477" stroke-width="2"/>
+<text x="319.5" y="192" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">模型候选</text>
+<text x="319.5" y="222" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CFE0FF">结构化 JSON</text>
+</g>
+<g id="preflight">
+<rect x="463" y="153" width="244" height="91" rx="10" fill="#2449E6" stroke="#7190FF" stroke-width="2"/>
+<text x="585" y="192" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">编译与业务预检</text>
+<text x="585" y="222" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CFE0FF">字段、单位、引用</text>
+</g>
+<g id="outcome-0">
+<rect x="813" y="18" width="324" height="94" rx="10" fill="#1D2C4B" stroke="#455B82" stroke-width="1.4"/>
+<rect x="815" y="32" width="4" height="63" rx="2" fill="#B5C8EA" stroke="none" stroke-width="0"/>
+<text x="834" y="55" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="start" fill="#FFFFFF">用户目标未给全</text>
+<text x="834" y="89" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#D7E0F1">追问怎样才算完成</text>
+</g>
+<g id="outcome-1">
+<rect x="813" y="152" width="324" height="94" rx="10" fill="#1D2C4B" stroke="#455B82" stroke-width="1.4"/>
+<rect x="815" y="166" width="4" height="63" rx="2" fill="#FF8951" stroke="none" stroke-width="0"/>
+<text x="834" y="189" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="start" fill="#FFFFFF">候选字段可修复</text>
+<text x="834" y="223" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#D7E0F1">在预算内再生成一次</text>
+</g>
+<g id="outcome-2">
+<rect x="813" y="287" width="324" height="94" rx="10" fill="#1D2C4B" stroke="#455B82" stroke-width="1.4"/>
+<rect x="815" y="301" width="4" height="63" rx="2" fill="#9DB7FF" stroke="none" stroke-width="0"/>
+<text x="834" y="324" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="start" fill="#FFFFFF">通过预检</text>
+<text x="834" y="358" font-family="Microsoft YaHei" font-size="19" font-weight="400" text-anchor="start" fill="#D7E0F1">按需确认后，事务写入</text>
+</g>
+</svg>

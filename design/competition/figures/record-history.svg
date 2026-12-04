@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="665" height="407" viewBox="0 0 665 407" role="img" aria-labelledby="title desc">
+<title id="title">20 分钟更正为 0 分钟</title>
+<desc id="desc">2026 年 11 月 26 日至 12 月 1 日没有数据，12 月 2 日保存了数值为 0 的记录。</desc>
+<rect x="0" y="0" width="665" height="407" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="0" y="27" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="start" fill="#111A30">同一条听力记录</text>
+<text x="0" y="70" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">初次保存</text>
+<text x="285" y="70" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">更正后</text>
+<text x="0" y="139" font-family="Microsoft YaHei" font-size="70" font-weight="700" text-anchor="start" fill="#111A30">20</text>
+<text x="102" y="128" font-family="Microsoft YaHei" font-size="22" font-weight="400" text-anchor="start" fill="#4B5B73">分钟</text>
+<path d="M171 111 L254 111" stroke="#2449E6" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M246.01704569498645 115.15601257987335L254 111L246.01704569498645 106.84398742012665" stroke="#2449E6" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="283" y="139" font-family="Microsoft YaHei" font-size="70" font-weight="700" text-anchor="start" fill="#2449E6">0</text>
+<text x="339" y="128" font-family="Microsoft YaHei" font-size="22" font-weight="400" text-anchor="start" fill="#2449E6">分钟</text>
+<path d="M0 167L657 167" stroke="#CDD7E8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="0" y="215" font-family="Microsoft YaHei" font-size="24" font-weight="700" text-anchor="start" fill="#111A30">七日内，只有一天有记录</text>
+<g id="day-0">
+<path d="M44 253L44 293" stroke="#E0E6F0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="44" cy="274" r="8" fill="#FFFFFF" stroke="#8290AA" stroke-width="2.3"/>
+<text x="44" y="328" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#4B5B73">11/26</text>
+</g>
+<g id="day-1">
+<path d="M138 253L138 293" stroke="#E0E6F0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="138" cy="274" r="8" fill="#FFFFFF" stroke="#8290AA" stroke-width="2.3"/>
+<text x="138" y="328" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#4B5B73">11/27</text>
+</g>
+<g id="day-2">
+<path d="M232 253L232 293" stroke="#E0E6F0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="232" cy="274" r="8" fill="#FFFFFF" stroke="#8290AA" stroke-width="2.3"/>
+<text x="232" y="328" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#4B5B73">11/28</text>
+</g>
+<g id="day-3">
+<path d="M326 253L326 293" stroke="#E0E6F0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="326" cy="274" r="8" fill="#FFFFFF" stroke="#8290AA" stroke-width="2.3"/>
+<text x="326" y="328" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#4B5B73">11/29</text>
+</g>
+<g id="day-4">
+<path d="M420 253L420 293" stroke="#E0E6F0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="420" cy="274" r="8" fill="#FFFFFF" stroke="#8290AA" stroke-width="2.3"/>
+<text x="420" y="328" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#4B5B73">11/30</text>
+</g>
+<g id="day-5">
+<path d="M514 253L514 293" stroke="#E0E6F0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="514" cy="274" r="8" fill="#FFFFFF" stroke="#8290AA" stroke-width="2.3"/>
+<text x="514" y="328" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#4B5B73">12/01</text>
+</g>
+<g id="day-6">
+<path d="M608 253L608 293" stroke="#E0E6F0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="608" cy="274" r="11" fill="#FF8951" stroke="#AC3B16" stroke-width="2.1"/>
+<text x="608" y="328" font-family="Microsoft YaHei" font-size="17" font-weight="700" text-anchor="middle" fill="#111A30">12/02</text>
+</g>
+<circle cx="10" cy="376" r="6" fill="#FFFFFF" stroke="#8290AA" stroke-width="2"/>
+<text x="27" y="383" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">空心圈  当天没有记录</text>
+<circle cx="306" cy="376" r="7" fill="#FF8951" stroke="#AC3B16" stroke-width="1.3"/>
+<text x="323" y="383" font-family="Microsoft YaHei" font-size="18" font-weight="400" text-anchor="start" fill="#4B5B73">实心点  当天记录为 0</text>
+</svg>

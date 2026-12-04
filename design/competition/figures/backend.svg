@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1138" height="412" viewBox="0 0 1138 412" role="img" aria-labelledby="title desc">
+<title id="title">后端的同步写入与异步作业</title>
+<desc id="desc">同步路径为同源入口、Fastify、业务服务、PostgreSQL。AI 和报告作业持久化后由 Worker 领取并提交结果。</desc>
+<rect x="0" y="0" width="1138" height="412" rx="0" fill="#121D39" stroke="none" stroke-width="1"/>
+<text x="0" y="27" font-family="Microsoft YaHei" font-size="21" font-weight="700" text-anchor="start" fill="#AEC5FF">同步写入</text>
+<text x="0" y="229" font-family="Microsoft YaHei" font-size="21" font-weight="700" text-anchor="start" fill="#FF8951">异步作业</text>
+<path d="M223 96 L298 96" stroke="#8FAAFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M290.01704569498645 100.15601257987335L298 96L290.01704569498645 91.84398742012665" stroke="#8FAAFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M527 96 L608 96" stroke="#8FAAFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M600.0170456949865 100.15601257987335L608 96L600.0170456949865 91.84398742012665" stroke="#8FAAFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M839 96 L924 96" stroke="#8FAAFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M916.0170456949865 100.15601257987335L924 96L916.0170456949865 91.84398742012665" stroke="#8FAAFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M410 137 L410 264" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M405.84398742012667 256.01704569498645L410 264L414.15601257987333 256.01704569498645" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M527 305 L608 305" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M600.0170456949865 309.15601257987333L608 305L600.0170456949865 300.84398742012667" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M839 305 L924 305" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M916.0170456949865 309.15601257987333L924 305L916.0170456949865 300.84398742012667" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M1030 264 L1030 138" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M1034.1560125798733 145.98295430501355L1030 138L1025.8439874201267 145.98295430501355" stroke="#FF8951" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g id="browser">
+<rect x="0" y="56" width="223" height="79" rx="10" fill="#121D39" stroke="#415477" stroke-width="2"/>
+<text x="111.5" y="89" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">同源 Web 入口</text>
+<text x="111.5" y="116" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CEE0FF">来自浏览器</text>
+</g>
+<g id="api">
+<rect x="299" y="56" width="225" height="79" rx="10" fill="#121D39" stroke="#415477" stroke-width="2"/>
+<text x="411.5" y="89" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">Fastify API</text>
+<text x="411.5" y="116" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CEE0FF">解析请求与契约</text>
+</g>
+<g id="service">
+<rect x="610" y="56" width="226" height="79" rx="10" fill="#233963" stroke="#6D88BC" stroke-width="2"/>
+<text x="723" y="89" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">业务服务</text>
+<text x="723" y="116" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CEE0FF">校验并写入事务</text>
+</g>
+<g id="db">
+<rect x="926" y="56" width="210" height="79" rx="10" fill="#2449E6" stroke="#7190FF" stroke-width="2"/>
+<text x="1031" y="89" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">PostgreSQL</text>
+<text x="1031" y="116" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CEE0FF">记录与回执</text>
+</g>
+<g id="jobs">
+<rect x="299" y="266" width="225" height="79" rx="10" fill="#121D39" stroke="#415477" stroke-width="2"/>
+<text x="411.5" y="299" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">持久化作业</text>
+<text x="411.5" y="326" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CEE0FF">AI 规划或报告</text>
+</g>
+<g id="worker">
+<rect x="610" y="266" width="226" height="79" rx="10" fill="#121D39" stroke="#415477" stroke-width="2"/>
+<text x="723" y="299" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">后台 Worker</text>
+<text x="723" y="326" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CEE0FF">领取作业与续租</text>
+</g>
+<g id="result">
+<rect x="926" y="266" width="210" height="79" rx="10" fill="#121D39" stroke="#415477" stroke-width="2"/>
+<text x="1031" y="299" font-family="Microsoft YaHei" font-size="23" font-weight="700" text-anchor="middle" fill="#FFFFFF">结果事务</text>
+<text x="1031" y="326" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="middle" fill="#CEE0FF">写回作业状态</text>
+</g>
+<text x="0" y="390" font-family="Microsoft YaHei" font-size="20" font-weight="400" text-anchor="start" fill="#D5E2FA">同一操作编号可取回原回执。后台作业的租约到期后可重新领取。</text>
+</svg>
