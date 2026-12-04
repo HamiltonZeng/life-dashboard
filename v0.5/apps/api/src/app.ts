@@ -17,6 +17,7 @@ import { AiService } from '../../../packages/ai/src/service.js';
 import { DeepSeekAdapter, MockAdapter, type ModelAdapter } from '../../../packages/ai/src/adapter.js';
 import { loadAiConfig, type AiConfig } from '../../../packages/ai/src/config.js';
 import {loadAppProfile,type AppProfile} from './profile.js';
+import {loadCloudflareAccess} from './cloudflare-access.js';
 
 const hash = (s:string)=>createHash('sha256').update(s).digest('hex');
 const credentialInput=z.discriminatedUnion('action',[
@@ -25,8 +26,9 @@ const credentialInput=z.discriminatedUnion('action',[
 ]);
 export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecret?:string; origin?:string; profile?:AppProfile; ai?:AiService; aiConfig?:AiConfig; aiAdapter?:ModelAdapter; now?:()=>Date;planning?:PlanningService}={}) {
   const profile=loadAppProfile(options.profile??process.env.APP_PROFILE);
-  const secret=options.loginSecret??process.env.LOCAL_LOGIN_SECRET;
-  if(!secret || secret.length<32) throw new Error('LOCAL_LOGIN_SECRET must contain at least 32 characters');
+  const access=loadCloudflareAccess();
+  const secret=options.loginSecret??process.env.LOCAL_LOGIN_SECRET??'';
+  if(!access && secret.length<32) throw new Error('LOCAL_LOGIN_SECRET must contain at least 32 characters');
   const origin=options.origin??process.env.APP_ORIGIN??'http://localhost:18080';
   const secure=new URL(origin).protocol==='https:';
   const service=new Service(pool,options.now);
@@ -49,6 +51,7 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
   });
   await app.register(rateLimit,{global:false});
   app.decorateRequest('accountId','');
+  app.decorateRequest('accessViewer',false);
   app.setErrorHandler((error,request,reply)=>{
     if(error instanceof ZodError) return reply.code(error.issues.some(i=>i.code==='too_big' && ['pinned_metric_ids','pinned_task_ids'].includes(String(i.path[0])))?422:400).send({error:{code:'VALIDATION_ERROR',message:'Request failed validation',details:error.issues.map(i=>({path:i.path,message:i.message})),request_id:request.id}});
     if(error instanceof DomainError) return reply.code(error.status).send({error:{code:error.code,message:error.message,details:error.details,request_id:request.id}});
@@ -62,13 +65,21 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
     reply.header('Cache-Control','no-store');
     if(req.url.startsWith('/health/')) return;
     if(!['GET','HEAD','OPTIONS'].includes(req.method)) requireThat(req.headers.origin===origin,'INVALID_ORIGIN','Origin is not allowed',403);
-    if(req.url.split('?')[0]==='/api/v1/session' && req.method==='POST') return;
+    const path=req.url.split('?')[0];
+    if(access){
+      const role=await access(req.headers['cf-access-jwt-assertion']);
+      requireThat(role,'ACCESS_LOGIN_REQUIRED','Cloudflare Access sign-in is required',401);
+      req.accountId=LOCAL_USER_ID;
+      req.accessViewer=role==='viewer';
+      if(req.accessViewer) requireThat(['GET','HEAD','OPTIONS'].includes(req.method) && path!=='/api/v1/export','READ_ONLY','This account has view-only access',403);
+    } else {
+      if(path==='/api/v1/session' && req.method==='POST') return;
     const cookie=req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith('life_session='))?.slice('life_session='.length);
     requireThat(cookie && /^[a-f0-9]{64}$/.test(cookie),'UNAUTHENTICATED','Local login required',401);
     const row=(await pool.query('SELECT user_id FROM sessions WHERE token_hash=$1 AND expires_at>now()',[hash(cookie)])).rows[0];
     requireThat(row,'UNAUTHENTICATED','Session expired or revoked',401);
-    req.accountId=row.user_id;
-    const path=req.url.split('?')[0];
+      req.accountId=row.user_id;
+    }
     if(/^\/api\/v1\/(ai\/(chat|recording|profile-update|reward-pricing)|avatar\/(render|redeem))(\/|$)/.test(path)) throw new DomainError('FEATURE_DISABLED','This capability is not available',409);
     if(path.startsWith('/api/v1/wallet')&&req.method!=='GET')throw new DomainError('FEATURE_DISABLED','Wallet writes are internal only',409);
     if(profile==='mvp' && path.startsWith('/api/v1/ai/') && !/^\/api\/v1\/ai\/(config|credential|usage|preferences|conversations|runs|proposals|applications|context\/search)(\/|$)/.test(path)) {
@@ -80,6 +91,7 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
     try {await service.ready();await pool.query('SELECT 1 FROM schema_migrations LIMIT 1');return {status:'ok'};} catch {return reply.code(503).send({status:'unavailable'});}
   });
   app.post('/api/v1/session',{config:{rateLimit:{max:5,timeWindow:'1 minute'}}},async(req,reply)=>{
+    requireThat(!access,'LOCAL_SESSION_DISABLED','Local login is disabled in Cloudflare Access mode',403);
     const body=z.strictObject({login_secret:z.string().max(256)}).parse(req.body);
     requireThat(timingSafeEqual(Buffer.from(hash(body.login_secret)),Buffer.from(hash(secret))),'INVALID_CREDENTIALS','Invalid local login secret',401);
     const token=randomBytes(32).toString('hex');
@@ -88,12 +100,16 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
     return {data:{user_id:LOCAL_USER_ID,expires_in:604800}};
   });
   app.delete('/api/v1/session',async(req,reply)=>{
+    requireThat(!access,'LOCAL_SESSION_DISABLED','Sign out through Cloudflare Access',403);
     const cookie=req.headers.cookie!.split(';').map(x=>x.trim()).find(x=>x.startsWith('life_session='))!.slice('life_session='.length);
     await pool.query('DELETE FROM sessions WHERE token_hash=$1',[hash(cookie)]);
     reply.header('Set-Cookie',`life_session=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0${secure?'; Secure':''}`);
     return {data:{signed_out:true}};
   });
-  app.get('/api/v1/me',async req=>({data:(await pool.query('SELECT id,name,timezone FROM users WHERE id=$1',[req.accountId])).rows[0]}));
+  app.get('/api/v1/me',async req=>{
+    const user=(await pool.query('SELECT id,name,timezone FROM users WHERE id=$1',[req.accountId])).rows[0];
+    return {data:access && user?{...user,auth_mode:'cloudflare',read_only:req.accessViewer}:user};
+  });
   app.get('/api/v1/capabilities',async req=>{
     const currentAI=await planning.configView(req.accountId);
     return {data:{
@@ -101,7 +117,7 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
     cloud_ai:profile==='mvp'?currentAI.enabled:ai?.configSummary().cloud_ai??false,ai_planning:profile==='mvp'?currentAI.enabled:false,legacy_ai_generation:ai!==null,ai_generation:profile==='mvp'?currentAI.enabled:ai!==null,ai_provider:profile==='mvp'?(currentAI.enabled?'deepseek':'disabled'):ai?.configSummary().provider??'disabled',
     ai_schema_version:'1.0',ai_preview:ai!==null,
     app_version:'0.5.0',home:true,home_preferences:true,profile_fields:true,ai_chat:profile==='mvp'?currentAI.enabled:false,ai_recording:currentAI.enabled,ai_profile_update:currentAI.enabled,ai_reward_pricing:currentAI.enabled&&currentAI.reward_pricing,reports:true,report_schedules:true,daily_statistics:true,avatar_renderer:false,avatar_redemption:false,
-    recurring_tasks:true,trends:true,achievement_milestones:true,token_wallet:true,profile_observations:true,observation_binding_precondition:true,ai_task_generation:currentAI.enabled,ai_metric_analysis:currentAI.enabled,ai_achievement_generation:currentAI.enabled,professional_ledger:false,local_session:true,user_export:true,user_restore:'cli',
+    recurring_tasks:true,trends:true,achievement_milestones:true,token_wallet:true,profile_observations:true,observation_binding_precondition:true,ai_task_generation:currentAI.enabled,ai_metric_analysis:currentAI.enabled,ai_achievement_generation:currentAI.enabled,professional_ledger:false,local_session:!access,user_export:!req.accessViewer,user_restore:'cli',
     aggregations:['count','sum','avg','latest'],windows:['day','week','month','all_time']
   }};});
   const idempotency=(req:any)=>uuid.parse(req.headers['idempotency-key']);
@@ -147,6 +163,7 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
   app.get('/api/v1/export',async req=>({data:await exportUserData(pool,req.accountId)}));
   app.get('/api/v1/ai/config',async req=>({data:profile==='development'?ai?.configView():await planning.configView(req.accountId)}));
   app.post('/api/v1/ai/credential',{bodyLimit:4096,config:{rateLimit:{max:5,timeWindow:'1 minute'}}},async req=>{
+    requireThat(!access,'CREDENTIAL_SETTINGS_DISABLED','Configure AI credentials on the server in Cloudflare Access mode',403);
     const vault=planning.localCredentials;
     requireThat(profile==='mvp'&&req.accountId===LOCAL_USER_ID&&vault,'CREDENTIAL_SETTINGS_DISABLED','此部署无法从网页管理 DeepSeek 密钥。',403);
     // This request bypasses mutation receipts, drafts and all AI processing.
@@ -202,4 +219,4 @@ export async function buildApp(pool:pg.Pool, options:{logger?:boolean; loginSecr
   app.post('/api/v1/tasks/:id/complete',async req=>service.mutate(req.accountId,uuid.parse(req.headers['idempotency-key']),'POST',`tasks/${z.object({id:uuid}).parse(req.params).id}/complete`,req.body));
   return app;
 }
-declare module 'fastify' { interface FastifyRequest {accountId:string;} }
+declare module 'fastify' { interface FastifyRequest {accountId:string;accessViewer:boolean;} }
