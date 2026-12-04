@@ -4,7 +4,7 @@
 
 ## 开工目录与所有权
 
-目录：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/codex/v0.2`；分支 `v02/phase1-codex`；运行入口 18181。只在自己的工作树开发。
+目录：`<repo-root>/v0.2/.runtime/worktrees/codex/v0.2`；分支 `v02/phase1-codex`；运行入口 18181。只在自己的工作树开发。
 
 可改 API、contracts、db、domain、ai、`tests/integration/**`、根依赖/共享 Compose/脚本，以及自己的阶段日志。禁止直接改 Gemini 的 Web/UI 或 DeepSeek 新测试。主版本共享依赖只读，无本阶段新增依赖授权。
 

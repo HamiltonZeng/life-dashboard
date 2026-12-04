@@ -1,0 +1,13 @@
+.git
+.runtime
+.secrets
+.stitch
+node_modules
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.env
+**/.env
+.DS_Store
+.env.*
+**/.env.*

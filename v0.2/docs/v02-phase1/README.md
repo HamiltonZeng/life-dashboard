@@ -14,7 +14,7 @@
 ## 一条命令复跑
 
 ```sh
-sh /Users/zhk/life_dashboard/v0.2/.runtime/worktrees/deepseek/v0.2/tests/v02-phase1/run.sh
+sh <repo-root>/v0.2/.runtime/worktrees/deepseek/v0.2/tests/v02-phase1/run.sh
 ```
 
 执行顺序：专用 postgres-test → 迁移 → 类型/单元/Web/构建 → 原后端集成 → 独立 API → 真实浏览器 → 准备重启探针 → restart api/web → readiness → 重启后读取和界面验证。任一步失败整体非零，不以 SKIP 放行。

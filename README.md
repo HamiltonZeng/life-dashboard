@@ -2,14 +2,13 @@
 
 ## v0.5 本机 Docker 版
 
-在 `v0.3/` 目录执行 `node scripts/init.mjs` 和 `docker compose -f compose.local.yaml up -d --build --wait`。浏览器访问 [本机人生面板](http://127.0.0.1:18385/)。登录口令由初始化脚本生成，保存在本机 `v0.3/.secrets/development.env` 的 `LOCAL_LOGIN_SECRET` 项。
+在 `v0.5/` 目录执行 `node scripts/init.mjs` 和 `docker compose -f compose.local.yaml up -d --build --wait`。浏览器访问 [本机人生面板](http://127.0.0.1:18385/)。登录口令由初始化脚本生成，保存在本机 `v0.5/.secrets/development.env` 的 `LOCAL_LOGIN_SECRET` 项。
 
-首页集中处理今日任务、手动记录、提交回执与固定趋势。手机底部的「回顾」可进入报告、数值和成就。运行目录沿用 `v0.3/`，应用版本为 `0.5.0`，备份格式继续使用 v3。
+首页集中处理今日任务、手动记录、提交回执与固定趋势。手机底部的「回顾」可进入报告、数值和成就。应用目录为 `v0.5/`，应用版本为 `0.5.0`，备份格式继续使用 v3。
 
 - [前端界面设计稿（桌面、手机与交互状态）](design/v0.5/前端界面设计稿.md)
 - [Stitch 视觉改版与双版本交付](log/v0.5/Stitch视觉改版与双版本交付_2026-12-04.md)
 - [开发与运维交接](design/v0.5/开发与运维交接.md)
-- [离线验收与基线对照](log/v0.5/验收结果.json)
 
 ## 规划与历史进展
 

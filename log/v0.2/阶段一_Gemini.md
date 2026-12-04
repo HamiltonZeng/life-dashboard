@@ -2,8 +2,8 @@
 
 - **日期**：2026-10-19
 - **执行角色**：Gemini（前端与可靠性）
-- **所属工作树**：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/gemini`
-- **应用目录**：`/Users/zhk/life_dashboard/v0.2/.runtime/worktrees/gemini/v0.2`
+- **所属工作树**：`<repo-root>/v0.2/.runtime/worktrees/gemini`
+- **应用目录**：`<repo-root>/v0.2/.runtime/worktrees/gemini/v0.2`
 - **Git 分支**：`v02/phase1-gemini`（基线提交 `7fda7f4`）
 - **隔离运行入口**：`http://localhost:18182`（Compose 项目 `life-dashboard-v0-2-gemini`）
 - **阶段状态**：已完成（18/18 前端验证套件通过，134 项断言全绿，TypeScript 0 错误）
